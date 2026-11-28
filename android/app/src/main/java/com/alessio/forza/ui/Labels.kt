@@ -1,0 +1,54 @@
+package com.alessio.forza.ui
+
+import androidx.annotation.StringRes
+import com.alessio.forza.R
+
+// Backend vocabularies (app/schemas/enum.py) -> localized labels
+object Labels {
+    val GROUPS = listOf("petto", "dorso", "lombari", "trapezi", "spalle", "bicipiti", "tricipiti", "avambracci", "addominali", "obliqui", "glutei", "quadricipiti",
+        "femorali", "adduttori", "abduttori", "polpacci", "collo", "cardio")
+    val EQUIPMENT = listOf("bilanciere", "bilanciere_ez", "trap_bar", "manubri", "kettlebell", "macchina", "smith", "cavi", "corpo_libero", "sbarra", "parallele",
+        "elastici", "palla_medica", "cardio_macchina", "altro")
+    val EXERCISE_TYPES = listOf("carico_reps", "corpo_libero", "tempo")
+    val SET_TYPES = listOf("normale", "riscaldamento", "drop", "cedimento")
+
+    @StringRes fun group(g: String): Int = when (g) {
+        "petto" -> R.string.grp_petto; "dorso" -> R.string.grp_dorso; "lombari" -> R.string.grp_lombari
+        "trapezi" -> R.string.grp_trapezi; "spalle" -> R.string.grp_spalle; "bicipiti" -> R.string.grp_bicipiti
+        "tricipiti" -> R.string.grp_tricipiti; "avambracci" -> R.string.grp_avambracci;
+        "addominali" -> R.string.grp_addominali; "obliqui" -> R.string.grp_obliqui; "glutei" -> R.string.grp_glutei
+        "quadricipiti" -> R.string.grp_quadricipiti; "femorali" -> R.string.grp_femorali;
+        "adduttori" -> R.string.grp_adduttori; "abduttori" -> R.string.grp_abduttori; "polpacci" -> R.string.grp_polpacci
+        "collo" -> R.string.grp_collo; "cardio" -> R.string.grp_cardio;
+        else -> R.string.unknown
+    }
+
+    @StringRes fun equipment(a: String): Int = when (a) {
+        "bilanciere" -> R.string.eq_bilanciere; "bilanciere_ez" -> R.string.eq_bilanciere_ez
+        "trap_bar" -> R.string.eq_trap_bar; "manubri" -> R.string.eq_manubri; "kettlebell" -> R.string.eq_kettlebell
+        "macchina" -> R.string.eq_macchina; "smith" -> R.string.eq_smith; "cavi" -> R.string.eq_cavi
+        "corpo_libero" -> R.string.eq_corpo_libero; "sbarra" -> R.string.eq_sbarra; "parallele" -> R.string.eq_parallele
+        "cardio_macchina" -> R.string.eq_cardio_macchina
+        else -> R.string.eq_altro
+    }
+
+    @StringRes fun exerciseType(t: String): Int = when (t) {
+        "corpo_libero" -> R.string.ext_corpo_libero; "tempo" -> R.string.ext_tempo
+        else -> R.string.ext_carico_reps
+    }
+
+    @StringRes fun setType(t: String): Int = when (t) {
+        "riscaldamento" -> R.string.set_riscaldamento; "drop" -> R.string.set_drop
+        "cedimento" -> R.string.set_cedimento
+        else -> R.string.set_normale
+    }
+
+    // One letter abbreviation in the set badge
+    @StringRes fun setTypeShort(t: String): Int = when (t) {
+        "riscaldamento" -> R.string.set_riscaldamento_short; "drop" -> R.string.set_drop_short
+        "cedimento" -> R.string.set_cedimento_short
+        else -> R.string.set_normale_short
+    }
+
+
+}
