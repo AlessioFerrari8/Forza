@@ -1,11 +1,20 @@
-package com.alessio.forza.ui.theme;
+package com.alessio.forza.ui.theme
+
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.dp
 
 object ForzaIcons {
-    private fun icon(name: String, vararg paths: String, filled: Boolean = false): ImageVector = 
+    private fun icon(name: String, vararg paths: String, filled: Boolean = false): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
             for (p in paths) {
                 addPath(
-                    pathData = appPathNodes(p),
+                    pathData = addPathNodes(p),
                     fill = if (filled) SolidColor(Color.Black) else null,
                     stroke = if (filled) null else SolidColor(Color.Black),
                     strokeLineWidth = 2f,

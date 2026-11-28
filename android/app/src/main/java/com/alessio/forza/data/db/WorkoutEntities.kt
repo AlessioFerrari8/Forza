@@ -25,7 +25,7 @@ data class ExerciseCustom(
     val nome: String,
     @SerialName("nome_en") val nomeEn: String? = null,
     @SerialName("gruppo_primario") val gruppoPrimario: String,
-    @SerialName("gruppo_secondario") val gruppoSecondario: List<String> = emptyList(),
+    @SerialName("gruppi_secondari") val gruppiSecondari: List<String> = emptyList(),
     val attrezzo: String,
     val tipo: String,
     val note: String? = null,

@@ -66,7 +66,7 @@ fun ForzaTopBar(title: String, onBack: (() -> Unit)? = null, actions: @Composabl
     TopAppBar(
         title = {
             Text(title.uppercase(), style = MaterialTheme.typography.titleLarge, maxLines = 1,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics() { heading() })
+                overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
         },
         navigationIcon = {
             if (onBack != null) {
@@ -95,7 +95,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, trailing: @Composa
 
 @Composable
 fun ForzaCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val base = modifier.fillMaxWidth();
+    val base = modifier.fillMaxWidth()
     Surface(
         modifier = if (onClick != null) base.clickable(role = Role.Button, onClick = onClick) else base,
         shape = CardShape,
@@ -124,8 +124,22 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 }
 
 @Composable
+fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+                    icon: ImageVector? = null) {
+    OutlinedButton(
+        onClick = onClick, enabled = enabled, shape = TagShape, modifier = modifier.heightIn(min = TouchMin),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+    ) {
+        if (icon != null) { Icon(icon, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
+        Text(text.uppercase(), style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+
+@Composable
 fun GhostButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
-    TextButton(onClick = onClick, modifier = Modifier.heightIn(min = TouchMin)) {
+    TextButton(onClick = onClick, modifier = modifier.heightIn()) {
         Text(text.uppercase(), style = MaterialTheme.typography.labelLarge, color = color)
     }
 }
@@ -140,7 +154,7 @@ fun SquareIconButton(icon: ImageVector, contentDescription: String, onClick: () 
 // Selectable chip with a tag shape
 @Composable
 fun TagChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, color: Color? = null) {
-    val accent = color ?: MaterialTheme.colorScheme.primary;
+    val accent = color ?: MaterialTheme.colorScheme.primary
     Surface(
         onClick = onClick,
         shape = TagShape,
@@ -183,7 +197,7 @@ fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifie
         Text(body, style = MaterialTheme.typography.bodyMedium, color = LocalForzaColors.current.muted, textAlign = TextAlign.Center)
         if (action != null && onAction != null) {
             Spacer(Modifier.height(20.dp))
-            PrimaryButton(action, onAction);
+            PrimaryButton(action, onAction)
         }
     }
 }
@@ -206,6 +220,17 @@ fun FullLoading() {
 fun ErrorBanner(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
     Surface(color = MaterialTheme.colorScheme.errorContainer, shape = CardShape, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(text, Modifier.weight(1f).padding(vertical = 8.dp), color = MaterialTheme.colorScheme.onErrorContainer,
+                style = MaterialTheme.typography.bodyMedium)
+            if (action != null && onAction != null) GhostButton(action, onAction, color = MaterialTheme.colorScheme.onErrorContainer)
+        }
+    }
+}
+
+@Composable
+fun InfoBanner(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = CardShape, modifier = modifier.fillMaxWidth()) {
+        Row(Modifier.padding(start = 16.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(ForzaIcons.Info, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(10.dp))
             Text(text, Modifier.weight(1f).padding(vertical = 8.dp), style = MaterialTheme.typography.bodyMedium)
@@ -213,6 +238,7 @@ fun ErrorBanner(text: String, modifier: Modifier = Modifier, action: String? = n
         }
     }
 }
+
 
 // Decimal number field; accepts comma or dopt
 @Composable

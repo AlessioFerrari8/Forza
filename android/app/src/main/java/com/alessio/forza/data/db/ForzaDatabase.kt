@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
+import androidx.room.TypeConverters
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -23,7 +24,7 @@ class Converters {
     entities = [ExerciseCustom::class, Routine::class, RoutineExercise::class, Workout::class, WorkoutSet::class,],
     version = 1, exportSchema = true,
 )
-@TypeConverter(Converters::class)
+@TypeConverters(Converters::class)
 abstract class ForzaDatabase : RoomDatabase() {
     abstract fun exerciseCustom(): ExerciseCustomDao
     abstract fun routines(): RoutineDao

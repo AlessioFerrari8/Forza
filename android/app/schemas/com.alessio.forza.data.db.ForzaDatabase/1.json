@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "3a7c0fd616de66f6356da4a01b5c4b51",
+    "identityHash": "58fcd1bbdee0cd452346b7884a6b6422",
     "entities": [
       {
         "tableName": "exercise_custom",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `nome` TEXT NOT NULL, `nomeEn` TEXT, `gruppoPrimario` TEXT NOT NULL, `gruppoSecondario` TEXT NOT NULL, `attrezzo` TEXT NOT NULL, `tipo` TEXT NOT NULL, `note` TEXT, `dirty` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `nome` TEXT NOT NULL, `nomeEn` TEXT, `gruppoPrimario` TEXT NOT NULL, `gruppiSecondari` TEXT NOT NULL, `attrezzo` TEXT NOT NULL, `tipo` TEXT NOT NULL, `note` TEXT, `dirty` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -43,8 +43,8 @@
             "notNull": true
           },
           {
-            "fieldPath": "gruppoSecondario",
-            "columnName": "gruppoSecondario",
+            "fieldPath": "gruppiSecondari",
+            "columnName": "gruppiSecondari",
             "affinity": "TEXT",
             "notNull": true
           },
@@ -412,7 +412,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3a7c0fd616de66f6356da4a01b5c4b51')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '58fcd1bbdee0cd452346b7884a6b6422')"
     ]
   }
 }

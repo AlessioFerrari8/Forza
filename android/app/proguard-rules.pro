@@ -3,7 +3,7 @@
 
 # WorkManager
 -keep class * extends androidx.work.ListenableWorker {
-    public <init>(android.content.Context, android.work.WorkerParameters);
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
 }
 
 # Serialized DTOs and entities

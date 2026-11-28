@@ -21,7 +21,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import java.time.format.TextStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.material3.Typography
+import androidx.compose.material3.dynamicLightColorScheme
+import androidx.compose.ui.unit.sp
+
 
 @Immutable
 data class ForzaColors(
@@ -37,7 +41,7 @@ data class ForzaColors(
 )
 
 private val DarkScheme = darkColorScheme(
-    primary = Color(0xFFFF6B2C), onPrimary = Color(0XFF1A0A00),
+    primary = Color(0xFFFF6B2C), onPrimary = Color(0xFF1A0A00),
     primaryContainer = Color(0xFF3A1A0A), onPrimaryContainer = Color(0xFFFFD9C7),
     secondary = Color(0xFFEDEBE4), onSecondary = Color(0xFF0F0F0D),
     secondaryContainer = Color(0xFF2A2B26), onSecondaryContainer = Color(0xFFEDEBE4),
@@ -126,12 +130,12 @@ private val ForzaShapes = Shapes(
 fun ForzaTheme(dark: Boolean, dynamic: Boolean, content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val scheme: ColorScheme = when {
-        dynamic && Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicDarkColorScheme(ctx)
+        dynamic && Build.VERSION.SDK_INT >= 31 -> if (dark) dynamicDarkColorScheme(ctx) else dynamicLightColorScheme(ctx)
         dark -> DarkScheme
         else -> LightScheme
     }
-    val reduced = remember() {
-        Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) = 0f
+    val reduced = remember(ctx) {
+        Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
     CompositionLocalProvider(
         LocalForzaColors provides if (dark) DarkExtra else LightExtra,

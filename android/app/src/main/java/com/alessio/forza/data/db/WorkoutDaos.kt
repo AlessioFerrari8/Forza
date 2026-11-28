@@ -38,7 +38,7 @@ interface RoutineDao {
     fun observe(id: String): Flow<Routine?>
 
     @Query("SELECT * FROM routine WHERE dirty = 1")
-    suspend fun dirty(): Flow<Routine>
+    suspend fun dirty(): List<Routine>
 
     @Upsert
     suspend fun upsert(items: List<Routine>)
