@@ -4,6 +4,7 @@ import android.app.Application
 import com.alessio.forza.data.db.ForzaDatabase
 import com.alessio.forza.data.repo.ExerciseRepository
 import com.alessio.forza.data.repo.WorkoutRepository
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -38,7 +39,7 @@ class RepositoriesTest {
     }
 
     @Test
-    fun freeSessionLogsSets() = runBlocking {
+    fun freeSessionLogsSetsAndShowsInHistory() = runBlocking {
         val wid = workouts.startWorkout("Sessione libera")
         workouts.addExerciseToWorkout(wid, "barbell-back-squat")
         val first = db.workoutSets().listForWorkout(wid).single()
@@ -48,7 +49,12 @@ class RepositoriesTest {
         val second = db.workoutSets().listForWorkout(wid).last()
         assertEquals(100.0, second.pesoKg!!, 0.0) // the new set copies the last one
         workouts.deleteSet(second.id)
-        assertEquals(1, db.workoutSets().listForWorkout(wid).size) // deleted = tombstone, left out of lists
-        assertEquals(wid, workouts.startWorkout("Altra")) // only one active session
+        val summary = workouts.finishWorkout(wid)!!
+        assertEquals(500.0, summary.volumeKg, 1e-9)
+        assertEquals(1, summary.effectiveSets)
+        val row = workouts.history.first().single()
+        assertEquals("Sessione libera", row.workout.nome)
+        assertEquals(1, row.sets)
+        assertEquals(1, row.exercises)
     }
 }

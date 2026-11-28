@@ -2,11 +2,23 @@ package com.alessio.forza.data.repo
 
 import androidx.room.withTransaction
 import com.alessio.forza.data.db.ForzaDatabase
+import com.alessio.forza.data.db.SetWithTime
 import com.alessio.forza.data.db.Workout
 import com.alessio.forza.data.db.WorkoutSet
+import com.alessio.forza.domain.Formulas
 import com.alessio.forza.domain.Ids
 import com.alessio.forza.domain.SetData
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+
+data class WorkoutSummary(
+    val workoutId: String,
+    val durationMs: Long,
+    val volumeKg: Double,
+    val effectiveSets: Int,
+)
+
+data class HistoryRow(val workout: Workout, val volumeKg: Double, val sets: Int, val exercises: Int)
 
 class WorkoutRepository(
     private val db: ForzaDatabase,
@@ -103,6 +115,24 @@ class WorkoutRepository(
         onChange()
     }
 
+    // Finishes the session: deletes incomplete sets, computes the volume
+    suspend fun finishWorkout(workoutId: String): WorkoutSummary? {
+        val t = now()
+        var summary: WorkoutSummary? = null
+        db.withTransaction {
+            val w = workouts.get(workoutId) ?: return@withTransaction
+            val all = sets.listForWorkout(workoutId)
+            sets.upsert(all.filter { !it.completato }.map { it.copy(deletedAt = t, updatedAt = t, dirty = true) })
+            val done = all.filter { it.completato }
+            val end = maxOf(t, w.inizioMs)
+            workouts.upsert(listOf(w.copy(fineMs = end, updatedAt = t, dirty = true)))
+            val sd = done.map { it.toSetData() }
+            summary = WorkoutSummary(workoutId, end - w.inizioMs, Formulas.workoutVolume(sd), sd.count(Formulas::isEffective))
+        }
+        onChange
+        return summary
+    }
+
     suspend fun deleteWorkout(workoutId: String) {
         val t = now()
         db.withTransaction {
@@ -112,6 +142,18 @@ class WorkoutRepository(
         }
         onChange()
     }
+
+    // history and stats
+    val history: Flow<List<HistoryRow>> =
+        combine(workouts.observeFinished(), sets.observeFinishedSince(0)) { ws, ss, ->
+            val byW = ss.groupBy { it.workoutId }
+            ws.map { w ->
+                val list = byW[w.id].orEmpty().map { it.toSetData() }
+                HistoryRow(w, Formulas.workoutVolume(list), list.count(Formulas::isEffective),
+                    byW[w.id].orEmpty().map { it.exerciseId }.distinct().size)
+            }
+        }
 }
 
 fun WorkoutSet.toSetData() = SetData(tipo, pesoKg, reps, completato, workoutId)
+fun SetWithTime.toSetData() = SetData(tipo, pesoKg, reps, completato, workoutId)
