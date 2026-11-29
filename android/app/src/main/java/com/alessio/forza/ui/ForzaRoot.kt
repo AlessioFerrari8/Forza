@@ -1,0 +1,58 @@
+package com.alessio.forza.ui
+
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.alessio.forza.AppContainer
+import com.alessio.forza.ui.theme.ForzaTheme
+import com.alessio.forza.ui.workout.ExerciseLibraryScreen
+import com.alessio.forza.ui.workout.TrainScreen
+
+object Routes {
+    const val TRAIN = "train"
+    const val SESSION = "session"
+    const val HISTORY = "history"
+
+    // mode: browse | routine | workout; target: routine or workoutId
+    fun library(mode: String = "browse", target: String = "-") = "library/$mode/$target"
+}
+
+@Composable
+fun ForzaRoot(container: AppContainer) {
+    ForzaTheme(dark = true, dynamic = false) {
+        CompositionLocalProvider(LocalContainer provides container) {
+            MainNav()
+        }
+    }
+}
+
+@Composable
+private fun MainNav() {
+    val nav = rememberNavController()
+    Scaffold { pad ->
+        NavHost(nav, startDestination = Routes.TRAIN, modifier = Modifier.padding(pad)) {
+            composable(Routes.TRAIN) { TrainScreen(nav) }
+            composable("library/{mode}/{target}", listOf(navArgument("mode") { type = NavType.StringType },
+                navArgument("target") { type = NavType.StringType })) { e ->
+                ExerciseLibraryScreen(nav, e.arguments?.getString("mode") ?: "browse", e.arguments?.getString("target") ?: "-")
+            }
+        }
+    }
+}
+
+fun NavHostController.navigateTab(route: String) {
+    navigate(route) {
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
