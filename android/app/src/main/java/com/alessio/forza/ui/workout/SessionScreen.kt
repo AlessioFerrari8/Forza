@@ -1,0 +1,274 @@
+package com.alessio.forza.ui.workout
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavHostController
+import com.alessio.forza.AppContainer
+import com.alessio.forza.R
+import com.alessio.forza.data.db.Workout
+import com.alessio.forza.data.db.WorkoutSet
+import com.alessio.forza.data.repo.Exercise
+import com.alessio.forza.domain.Units
+import com.alessio.forza.ui.Labels
+import com.alessio.forza.ui.LocalUseLb
+import com.alessio.forza.ui.Routes
+import com.alessio.forza.ui.components.EmptyState
+import com.alessio.forza.ui.components.ForzaTopBar
+import com.alessio.forza.ui.components.GhostButton
+import com.alessio.forza.ui.components.SecondaryButton
+import com.alessio.forza.ui.components.TouchGym
+import com.alessio.forza.ui.fmtDuration
+import com.alessio.forza.ui.fmtWeight
+import com.alessio.forza.ui.forzaViewModel
+import com.alessio.forza.ui.theme.CardShape
+import com.alessio.forza.ui.theme.ForzaIcons
+import com.alessio.forza.ui.theme.LocalForzaColors
+import com.alessio.forza.ui.theme.NumberStyle
+import com.alessio.forza.ui.theme.TagShape
+import com.alessio.forza.ui.weightUnit
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class SessionViewModel(private val c: AppContainer):  ViewModel() {
+    private val repo = c.workouts
+    val workout: StateFlow<Workout?> = repo.activeWorkout.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val loaded = MutableStateFlow(false)
+    val sets: StateFlow<List<WorkoutSet>> = repo.activeWorkout.flatMapLatest { w ->
+        loaded.value = true
+        if (w == null) flowOf(emptyList()) else repo.observeSets(w.id)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val exercises = c.exercises.all.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val previous = MutableStateFlow<Map<String, List<WorkoutSet>>>(emptyMap())
+    val selected = MutableStateFlow<String?>(null)
+
+    // Loads last time's values for the current exercises (once per exercise)
+    fun ensurePrevious(workoutId: String, exerciseIds: List<String>) = viewModelScope.launch {
+        val missing = exerciseIds.filter { it !in previous.value }
+        if (missing.isEmpty()) return@launch
+        val add = missing.associateWith { repo.previousSets(it, workoutId) }
+        previous.value += add
+    }
+
+    fun select(id: String?) { selected.value = id }
+
+    fun update(s: WorkoutSet) = viewModelScope.launch { repo.updateSet(s) }
+
+    fun complete(s: WorkoutSet) = viewModelScope.launch {
+        val done = !s.completato
+        repo.setCompleted(s.id, done)
+        if (done) {
+            // Move on to the next set to do
+            val next = sets.value.sortedBy { it.setIndex }.firstOrNull() { !it.completato && it.id != s.id }
+            selected.value = next?.id
+        }
+    }
+
+    fun addSet(workoutId: String, exerciseId: String) = viewModelScope.launch { repo.addSet(workoutId, exerciseId) }
+    fun deleteSet(id: String) = viewModelScope.launch { repo.deleteSet(id) }
+    fun removeExercise(workoutId: String, exerciseId: String) = viewModelScope.launch {
+        repo.removeExerciseFromWorkout(workoutId, exerciseId)
+    }
+}
+
+@Composable
+fun SessionScreen(nav: NavHostController) {
+    val vm = forzaViewModel { SessionViewModel(it) }
+    val workout by vm.workout.collectAsStateWithLifecycle()
+    val sets by vm.sets.collectAsStateWithLifecycle()
+    val loaded by vm.loaded.collectAsStateWithLifecycle()
+    val exercises by vm.previous.collectAsStateWithLifecycle()
+    val previous by vm.selected.collectAsStateWithLifecycle()
+    val selected by vm.selected.collectAsStateWithLifecycle()
+    val byId = remember (exercises) { exercises.associateBy { it.id } }
+
+    val w = workout
+    if (w == null) {
+        Column (Modifier.fillMaxSize()) {
+            ForzaTopBar(stringResource(R.string.session_title))
+            if (loaded) {
+                EmptyState(ForzaIcons.Train, stringResource(R.string.session_none_title), stringResource(R.string.session_none_body),
+                    action = stringResource(R.string.action_back), onAction = { nav.popBackStack() })
+            }
+        }
+        return
+    }
+    val groups = remember(sets) { sets.sortedBy { it.setIndex }.groupBy { it.exerciseId } }
+    LaunchedEffect(w.id, groups.keys) { vm.ensurePrevious(w.id, groups.keys.toList()) }
+    val activeId = selected?.takeIf { id -> sets.any { it.id == id } } ?: sets.sortedBy { it.setIndex }.firstOrNull { !it.completato }?.id
+    val elapsed by produceState(System.currentTimeMillis() - w.inizioMs; w.inizioMs) {
+        while (true) { value = System.currentTimeMillis() - w.inizioMs; delay(1000) }
+    }
+
+    BackHandler { nav.popBackStack() }
+    Column(Modifier.fillMaxSize().imePadding()) {
+        ForzaTopBar(w.nome, onBack = { nav.popBackStack() }) {
+            Text(fmtDuration(elapsed), style = NumberStyle, modifier = Modifier.padding(end = 4.dp))
+        }
+        LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+            if (groups.isEmpty()) {
+                item {
+                    EmptyState(ForzaIcons.Plus, stringResource(R.string.session_empty_title), stringResource(R.string.session_empty_body),
+                        action = stringResource(R.string.session_add_exercise), onAction = { nav.navigate(Routes.library("workout", w.id)) })
+                }
+            }
+            groups.forEach { (exId, exSets) ->
+                item(key = "ex-$exId") {
+                    ExerciseBlock(
+                        ex = byId[exId], sets = exSets, previous = previous[exId].orEmpty(), activeId = activeId,
+                        onSeelct = vm::select, onUpdate = vm::update, onComplete = vm::complete,
+                        onAddSet = { vm.addSet(w.id, exId ) }, onDeleteSet = vm::deleteSet,
+                        onRemove = { vm.removeExercise(w.id, exId) },
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
+            }
+            if (groups.isNotEmpty()) {
+                item {
+                    SecondaryButton(stringResource(R.string.session_add_exercise), { nav.navigate(Routes.library("workout", w.id)) },
+                        icon = ForzaIcons.Plus, modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(24.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExerciseBlock(
+    ex: Exercise?, sets: List<WorkoutSet>, previous: List<WorkoutSet>, activeId: String?,
+    onSelect: (String?) -> Unit, onUpdate: (WorkoutSet) -> Unit, onComplete: (WorkoutSet) -> Unit,
+    onAddSet: () -> Unit, onDeleteSet: (String) -> Unit, onRemove: () -> Unit,
+) {
+    var menu by remember { mutableStateOf(false) }
+    val unit = weightUnit()
+    val lb = LocalUseLb.current
+    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(exerciseName(ex), style = MaterialTheme.typography.titleLarge)
+                    if (previous.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.session_previous) + ": " + previous.joinToString("  ") {
+                                p -> prevText(p, ex, unit, lb)
+                            },
+                            style = MaterialTheme.typography.bodySmall, color = LocalForzaColors.current.muted, maxLines = 2
+                        )
+                    }
+                }
+                Box {
+                    IconButton(onClick = { menu = true }) { Icon(ForzaIcons.More, stringResource(R.string.action_more)) }
+                    DropdownMenu(menu, { menu = false }) {
+                        DropdownMenu({ Text(stringResource(R.string.session_remove_exercise)) }, { menu = false; onRemove() })
+                    }
+                }
+            }
+            Spacer(Modifier.height(6.dp))
+            sets.forEachIndexed { i, s ->
+                CompactSet(i + 1, s, ex, onClick = { onSelect(s.id) }, onComplete = { onComplete(s) })
+                Spacer(Modifier.height(6.dp))
+            }
+            GhostButton(stringResource(R.string.session_add_set), onAddSet)
+        }
+    }
+}
+
+private fun prevText(p: WorkoutSet, ex: Exercise?, unit: String, lb: Boolean): String = when {
+    ex?.tipo == "tempo" -> "${p.durataS ?: 0}s"
+    p.pesoKg != null && p.pesoKg > 0 -> "${Units.format(Units.toDisplay(p.pesoKg, lb))}$unit×${p.reps ?: 0}"
+    else -> "×${p.reps ?: 0}"
+}
+
+@Composable
+private fun SetBadge(n: Int, tipo: String, done: Boolean) {
+    val bg = if (done) LocalForzaColors.current.success else MaterialTheme.colorScheme.surfaceContainerHighest
+    Box(Modifier.size(36.dp).background(bg, TagShape), contentAlignment = Alignment.Center) {
+        Text(if (tipo == "normale") n.toString() else stringResource(Labels.setTypeShort(tipo)),
+            style = NumberStyle, color = if (done) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
+private fun CompactSet(n: Int, s: WorkoutSet, ex: Exercise?, onClick: () -> Unit, onComplete: () -> Unit) {
+    val unit = weightUnit()
+    val doneDesc = stringResource(if (s.completato) R.string.set_done else R.string.set_todo)
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = TouchGym).clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) { stateDescription = doneDesc },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        SetBadge(n, s.tipo, s.completato)
+        Spacer(Modifier.width(12.dp))
+        val txt = when {
+            ex?.tipo == "tempo" -> "${s.durataS ?: 0} s"
+            else -> buildString {
+                if (s.pesoKg != null && s.pesoKg > 0) append("${fmtWeight(s.pesoKg)} $unit × ") else append("× ")
+                append(s.reps ?: 0)
+                s.rpe?.let { append("  @${Units.format(it)}")}
+            }
+        }
+        Text(txt, style = NumberStyle.copy(fontSize = 18.sp), Modifier.weight(1f),
+            color = if (s.completato) LocalForzaColors.current.muted else MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+@Composable
+private fun CompleteButton(done: Boolean, onClick: () -> Unit) {
+    val desc = stringResource(if (done) R.string.set_undo else R.string.set_complete)
+    Surface(
+        onClick = onClick, shape = TagShape,
+        color = if (done) LocalForzaColors.current.success else Color.Transparent,
+        border = BorderStroke(2.dp, if (done) LocalForzaColors.current.success else MaterialTheme.colorScheme.outline),
+        modifier = Modifier.size(TouchGym).semantics { contentDescription = desc },
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(ForzaIcons.Check, null, tint = if (done) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
