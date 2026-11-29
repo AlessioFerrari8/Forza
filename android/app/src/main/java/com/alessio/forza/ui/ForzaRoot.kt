@@ -15,6 +15,7 @@ import androidx.navigation.navArgument
 import com.alessio.forza.AppContainer
 import com.alessio.forza.ui.theme.ForzaTheme
 import com.alessio.forza.ui.workout.ExerciseLibraryScreen
+import com.alessio.forza.ui.workout.HistoryScreen
 import com.alessio.forza.ui.workout.SessionScreen
 import com.alessio.forza.ui.workout.TrainScreen
 
@@ -43,6 +44,7 @@ private fun MainNav() {
         NavHost(nav, startDestination = Routes.TRAIN, modifier = Modifier.padding(pad)) {
             composable(Routes.TRAIN) { TrainScreen(nav) }
             composable(Routes.SESSION) { SessionScreen(nav) }
+            composable(Routes.HISTORY) { HistoryScreen(nav) }
             composable("library/{mode}/{target}", listOf(navArgument("mode") { type = NavType.StringType },
                 navArgument("target") { type = NavType.StringType })) { e ->
                 ExerciseLibraryScreen(nav, e.arguments?.getString("mode") ?: "browse", e.arguments?.getString("target") ?: "-")
