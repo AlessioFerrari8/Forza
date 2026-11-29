@@ -10,18 +10,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import com.alessio.forza.ui.ForzaRoot
 import com.alessio.forza.ui.theme.ForzaTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val container = (application as ForzaApp).container
         setContent {
-            ForzaTheme(dark = true, dynamic = false) {
-                Surface(Modifier.fillMaxSize().systemBarsPadding(), color = MaterialTheme.colorScheme.background) {
-                    Text("FORZA", style = MaterialTheme.typography.displayMedium)
-                }
-            }
+            ForzaRoot(container)
         }
     }
 }

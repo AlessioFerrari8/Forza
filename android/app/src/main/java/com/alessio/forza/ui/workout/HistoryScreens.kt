@@ -43,7 +43,7 @@ import kotlinx.coroutines.flow.stateIn
 
 
 class HistoryViewModel(c: AppContainer) : ViewModel() {
-    val rows: StateFlow<List<HistoryRow>?> = c.workouts.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val rows: StateFlow<List<HistoryRow>?> = c.workouts.history.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 }
 
 @Composable
