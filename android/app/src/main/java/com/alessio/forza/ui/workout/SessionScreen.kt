@@ -17,7 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,8 +27,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -53,11 +58,15 @@ import com.alessio.forza.ui.Routes
 import com.alessio.forza.ui.components.EmptyState
 import com.alessio.forza.ui.components.ForzaTopBar
 import com.alessio.forza.ui.components.GhostButton
+import com.alessio.forza.ui.components.NumberField
+import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.SecondaryButton
+import com.alessio.forza.ui.components.Stepper
 import com.alessio.forza.ui.components.TouchGym
 import com.alessio.forza.ui.fmtDuration
 import com.alessio.forza.ui.fmtWeight
 import com.alessio.forza.ui.forzaViewModel
+import com.alessio.forza.ui.parseDecimal
 import com.alessio.forza.ui.theme.CardShape
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.LocalForzaColors
@@ -65,6 +74,7 @@ import com.alessio.forza.ui.theme.NumberStyle
 import com.alessio.forza.ui.theme.TagShape
 import com.alessio.forza.ui.weightUnit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -121,15 +131,15 @@ fun SessionScreen(nav: NavHostController) {
     val workout by vm.workout.collectAsStateWithLifecycle()
     val sets by vm.sets.collectAsStateWithLifecycle()
     val loaded by vm.loaded.collectAsStateWithLifecycle()
-    val exercises by vm.previous.collectAsStateWithLifecycle()
-    val previous by vm.selected.collectAsStateWithLifecycle()
+    val exercises by vm.exercises.collectAsStateWithLifecycle()
+    val previous by vm.previous.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
     val byId = remember (exercises) { exercises.associateBy { it.id } }
 
     val w = workout
     if (w == null) {
         Column (Modifier.fillMaxSize()) {
-            ForzaTopBar(stringResource(R.string.session_title))
+            ForzaTopBar(stringResource(R.string.session_title), onBack = { nav.popBackStack() })
             if (loaded) {
                 EmptyState(ForzaIcons.Train, stringResource(R.string.session_none_title), stringResource(R.string.session_none_body),
                     action = stringResource(R.string.action_back), onAction = { nav.popBackStack() })
@@ -140,7 +150,7 @@ fun SessionScreen(nav: NavHostController) {
     val groups = remember(sets) { sets.sortedBy { it.setIndex }.groupBy { it.exerciseId } }
     LaunchedEffect(w.id, groups.keys) { vm.ensurePrevious(w.id, groups.keys.toList()) }
     val activeId = selected?.takeIf { id -> sets.any { it.id == id } } ?: sets.sortedBy { it.setIndex }.firstOrNull { !it.completato }?.id
-    val elapsed by produceState(System.currentTimeMillis() - w.inizioMs; w.inizioMs) {
+    val elapsed by produceState(System.currentTimeMillis() - w.inizioMs, w.inizioMs) {
         while (true) { value = System.currentTimeMillis() - w.inizioMs; delay(1000) }
     }
 
@@ -160,7 +170,7 @@ fun SessionScreen(nav: NavHostController) {
                 item(key = "ex-$exId") {
                     ExerciseBlock(
                         ex = byId[exId], sets = exSets, previous = previous[exId].orEmpty(), activeId = activeId,
-                        onSeelct = vm::select, onUpdate = vm::update, onComplete = vm::complete,
+                        onSelect = vm::select, onUpdate = vm::update, onComplete = vm::complete,
                         onAddSet = { vm.addSet(w.id, exId ) }, onDeleteSet = vm::deleteSet,
                         onRemove = { vm.removeExercise(w.id, exId) },
                     )
@@ -205,13 +215,17 @@ private fun ExerciseBlock(
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(ForzaIcons.More, stringResource(R.string.action_more)) }
                     DropdownMenu(menu, { menu = false }) {
-                        DropdownMenu({ Text(stringResource(R.string.session_remove_exercise)) }, { menu = false; onRemove() })
+                        DropdownMenuItem({ Text(stringResource(R.string.session_remove_exercise)) }, { menu = false; onRemove() })
                     }
                 }
             }
             Spacer(Modifier.height(6.dp))
             sets.forEachIndexed { i, s ->
-                CompactSet(i + 1, s, ex, onClick = { onSelect(s.id) }, onComplete = { onComplete(s) })
+                if (s.id == activeId) {
+                    ActiveSet(i + 1, s, ex, previous.getOrNull(i), onUpdate, onComplete, onDelete = { onDeleteSet(s.id) })
+                } else {
+                    CompactSet(i+1, s, ex, onClick = { onSelect(s.id) }, onComplete = { onComplete(s) })
+                }
                 Spacer(Modifier.height(6.dp))
             }
             GhostButton(stringResource(R.string.session_add_set), onAddSet)
@@ -253,8 +267,9 @@ private fun CompactSet(n: Int, s: WorkoutSet, ex: Exercise?, onClick: () -> Unit
                 s.rpe?.let { append("  @${Units.format(it)}")}
             }
         }
-        Text(txt, style = NumberStyle.copy(fontSize = 18.sp), Modifier.weight(1f),
+        Text(txt, style = NumberStyle.copy(fontSize = 18.sp), modifier = Modifier.weight(1f),
             color = if (s.completato) LocalForzaColors.current.muted else MaterialTheme.colorScheme.onSurface)
+            CompleteButton(s.completato, onComplete)
     }
 }
 
@@ -270,5 +285,70 @@ private fun CompleteButton(done: Boolean, onClick: () -> Unit) {
         Box(contentAlignment = Alignment.Center) {
             Icon(ForzaIcons.Check, null, tint = if (done) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface)
         }
+    }
+}
+
+@Composable
+private fun ActiveSet(
+    n: Int, s: WorkoutSet, ex: Exercise?, prev: WorkoutSet?, onUpdate: (WorkoutSet) -> Unit,
+    onComplete: (WorkoutSet) -> Unit, onDelete: () -> Unit,
+) {
+    val lb = LocalUseLb.current
+    val unit = weightUnit()
+    val step = Units.step(lb)
+    val editWeight by remember { mutableStateOf(false) }
+    val minus = stringResource(R.string.action_decrease)
+    val plus = stringResource(R.string.action_increase)
+    Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)) {
+        Column(Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SetBadge(n, s.tipo, s.completato)
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.session_set_n, n).uppercase(), style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.weight(1f))
+                IconButton(onClick = onDelete) { Icon(ForzaIcons.Trash, stringResource(R.string.set_delete)) }
+            }
+            Spacer(Modifier.height(8.dp))
+            if (ex?.tipo == "tempo") {
+                val d = s.durataS ?: prev?.durataS ?: 30
+                Stepper("${d}s", stringResource(R.string.field_duration),
+                    { onUpdate(s.copy(durataS = (d - 5).coerceAtLeast(0))) }, { onUpdate(s.copy(durataS = d + 5))},
+                    minusDesc = minus, plusDesc = plus, modifier = Modifier.fillMaxWidth())
+            } else {
+                val shownW = s.pesoKg?.let { Units.toDisplay(it, lb) } ?: 0.0
+                Stepper(Units.format(shownW), stringResource(if (ex?.tipo == "corpo_libero") R.string.field_extra_load else R.string.field_weight) + " ($unit)",
+                    { onUpdate(s.copy(pesoKg = Units.fromDisplay((shownW - step).coerceAtLeast(0.0), lb))) },
+                    { onUpdate(s.copy(pesoKg = Units.fromDisplay(shownW + step, lb))) },
+                    minusDesc = minus, plusDesc = plus, onValueClick = { editWeight = true },
+                    modifier = Modifier.fillMaxWidth())
+                Spacer(Modifier.height(8.dp))
+                val r = s.reps ?: 0
+                Stepper(r.toString(), stringResource(R.string.field_reps),
+                    { onUpdate(s.copy(reps = (r - 1).coerceAtLeast(0)))}, { onUpdate(s.copy(reps = r+ 1)) },
+                    minusDesc = minus, plusDesc = plus, modifier = Modifier.fillMaxWidth())
+            }
+            Spacer(Modifier.height(12.dp))
+            PrimaryButton(
+                stringResource(if (s.completato) R.string.set_undo else R.string.set_complete_cta),
+                { onComplete(s) }, icon = ForzaIcons.Check, modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+    if (editWeight) {
+        var txt by remember { mutableStateOf(s.pesoKg?.let { Units.format(Units.toDisplay(it, lb), 2) } ?: "") }
+        AlertDialog(
+            onDismissRequest = { editWeight = false },
+            title = { Text(stringResource(R.string.field_weight)) },
+            text = { NumberField(txt, { txt = it }, unit, suffix = unit) },
+            confirmButton = {
+                GhostButton(stringResource(R.string.action_save), {
+                    val v = parseDecimal(txt)
+                    onUpdate(s.copy(pesoKg = v?.let { Units.fromDisplay(it, lb).coerceIn(0.0, 1000.0) }))
+                    editWeight = false
+                })
+            },
+            dismissButton = { GhostButton(stringResource(R.string.action_cancel), { editWeight = false }) },
+        )
     }
 }
