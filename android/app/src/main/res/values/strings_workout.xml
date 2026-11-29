@@ -81,10 +81,9 @@
     <string name="set_riscaldamento_short">R</string>
     <string name="set_todo">da fare</string>
     <string name="set_undo">Segna da fare</string>
-    <string name="set_duration">Durata</string>
-    <string name="set_sets">Serie</string>
-    <string name="set_volume">Volume</string>
+    <string name="stat_duration">Durata</string>
+    <string name="stat_sets">Serie</string>
+    <string name="stat_volume">Volume</string>
     <string name="summary_title">Sessione salvata</string>
     <string name="unkown_exercise">Esercizio sconosciuto</string>
-
 </resources>
