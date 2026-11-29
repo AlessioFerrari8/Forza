@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,15 +32,19 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
@@ -51,6 +56,7 @@ import com.alessio.forza.R
 import com.alessio.forza.data.db.Workout
 import com.alessio.forza.data.db.WorkoutSet
 import com.alessio.forza.data.repo.Exercise
+import com.alessio.forza.data.repo.WorkoutSummary
 import com.alessio.forza.domain.Units
 import com.alessio.forza.ui.Labels
 import com.alessio.forza.ui.LocalUseLb
@@ -95,6 +101,7 @@ class SessionViewModel(private val c: AppContainer):  ViewModel() {
     val exercises = c.exercises.all.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val previous = MutableStateFlow<Map<String, List<WorkoutSet>>>(emptyMap())
     val selected = MutableStateFlow<String?>(null)
+    val summary = MutableStateFlow<WorkoutSummary?>(null)
 
     // Loads last time's values for the current exercises (once per exercise)
     fun ensurePrevious(workoutId: String, exerciseIds: List<String>) = viewModelScope.launch {
@@ -123,6 +130,9 @@ class SessionViewModel(private val c: AppContainer):  ViewModel() {
     fun removeExercise(workoutId: String, exerciseId: String) = viewModelScope.launch {
         repo.removeExerciseFromWorkout(workoutId, exerciseId)
     }
+    fun finish(id: String) = viewModelScope.launch {
+        summary.value = repo.finishWorkout(id)
+    }
 }
 
 @Composable
@@ -134,7 +144,14 @@ fun SessionScreen(nav: NavHostController) {
     val exercises by vm.exercises.collectAsStateWithLifecycle()
     val previous by vm.previous.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
+    val summary by vm.summary.collectAsStateWithLifecycle()
     val byId = remember (exercises) { exercises.associateBy { it.id } }
+    var confirmFinish by rememberSaveable { mutableStateOf(false) }
+
+    summary?.let { s ->
+        SummaryDialog(s, byId) { nav.popBackStack(Routes.TRAIN, inclusive = false) }
+        return
+    }
 
     val w = workout
     if (w == null) {
@@ -181,10 +198,28 @@ fun SessionScreen(nav: NavHostController) {
                 item {
                     SecondaryButton(stringResource(R.string.session_add_exercise), { nav.navigate(Routes.library("workout", w.id)) },
                         icon = ForzaIcons.Plus, modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(12.dp))
+                    PrimaryButton(stringResource(R.string.session_finish), { confirmFinish = true}, icon = ForzaIcons.Check,
+                        modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(24.dp))
                 }
             }
         }
+    }
+
+    if (confirmFinish) {
+        val pending = sets.count { !it.completato }
+        AlertDialog(
+            onDismissRequest = { confirmFinish = false },
+            title = { Text(stringResource(R.string.session_finish_q)) },
+            text = {
+                Text(if (pending > 0) stringResource(R.string.session_finish_pending, pending)
+                else stringResource(R.string.session_finish_body))
+            },
+            confirmButton = { GhostButton(stringResource(R.string.session_finish), { confirmFinish = false; vm.finish(w.id) }) },
+            dismissButton = { GhostButton(stringResource(R.string.action_cancel), { confirmFinish = false }) },
+
+        )
     }
 }
 
@@ -350,5 +385,25 @@ private fun ActiveSet(
             },
             dismissButton = { GhostButton(stringResource(R.string.action_cancel), { editWeight = false }) },
         )
+    }
+}
+
+@Composable
+private fun SummaryDialog(s: WorkoutSummary, byId: Map<String, Exercise>, onDone: () -> Unit) {
+    val unit = weightUnit()
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(R.string.summary_title).uppercase(), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            Spacer(Modifier.height(24.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                com.alessio.forza.ui.components.StatBlock(fmtDuration(s.durationMs), stringResource(R.string.stat_duration))
+                com.alessio.forza.ui.components.StatBlock(Units.format(Units.toDisplay(s.volumeKg, LocalUseLb.current), 0),
+                    stringResource(R.string.stat_volume), unit = unit)
+                com.alessio.forza.ui.components.StatBlock(s.effectiveSets.toString(), stringResource(R.string.stat_sets))
+            }
+            Spacer(Modifier.height(32.dp))
+            PrimaryButton(stringResource(R.string.action_done), onDone, modifier = Modifier.fillMaxWidth())
+        }
     }
 }
