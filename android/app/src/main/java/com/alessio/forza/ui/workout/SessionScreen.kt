@@ -331,7 +331,7 @@ private fun ActiveSet(
     val lb = LocalUseLb.current
     val unit = weightUnit()
     val step = Units.step(lb)
-    val editWeight by remember { mutableStateOf(false) }
+    var editWeight by remember { mutableStateOf(false) }
     val minus = stringResource(R.string.action_decrease)
     val plus = stringResource(R.string.action_increase)
     Surface(shape = CardShape, color = MaterialTheme.colorScheme.surfaceContainerHigh,
