@@ -20,7 +20,7 @@
     <string name="exercise_none_title">Nessun esercizio</string>
     <string name="exercise_pick">Scegli esercizio</string>
     <string name="exercise_search">Cerca esercizio</string>
-    <string name="exercise_title">Esercizi</string>
+    <string name="exercises_title">Esercizi</string>
     <string name="ext_carico_reps">Carico e ripetizioni</string>
     <string name="ext_corpo_libero">Corpo libero</string>
     <string name="ext_tempo">A tempo</string>
@@ -85,5 +85,5 @@
     <string name="stat_sets">Serie</string>
     <string name="stat_volume">Volume</string>
     <string name="summary_title">Sessione salvata</string>
-    <string name="unkown_exercise">Esercizio sconosciuto</string>
+    <string name="unknown_exercise">Esercizio sconosciuto</string>
 </resources>
