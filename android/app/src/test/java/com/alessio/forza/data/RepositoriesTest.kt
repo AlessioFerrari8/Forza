@@ -7,6 +7,7 @@ import com.alessio.forza.data.repo.WorkoutRepository
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
@@ -40,7 +41,7 @@ class RepositoriesTest {
 
     @Test
     fun freeSessionLogsSetsAndShowsInHistory() = runBlocking {
-        val wid = workouts.startWorkout("Sessione libera")
+        val wid = workouts.startWorkout(null, "Sessione libera")
         workouts.addExerciseToWorkout(wid, "barbell-back-squat")
         val first = db.workoutSets().listForWorkout(wid).single()
         workouts.updateSet(first.copy(pesoKg = 100.0, reps = 5))
@@ -56,5 +57,19 @@ class RepositoriesTest {
         assertEquals("Sessione libera", row.workout.nome)
         assertEquals(1, row.sets)
         assertEquals(1, row.exercises)
+    }
+
+    @Test
+    fun routineReorderAndDuplicate() = runBlocking {
+        val a = workouts.createRoutine("A")
+        val b = workouts.createRoutine("B")
+        workouts.moveRoutine(b, -1)
+        assertEquals(listOf("B", "A"), db.routines().listAll().map { it.nome })
+        workouts.addExerciseToRoutine(a, "pull-up")
+        val copy = workouts.duplicateRoutine(a, "(copia)")!!
+        assertEquals("pull-up", db.routineExercises().listForRoutine(copy).single().exerciseId)
+        workouts.deleteRoutine(a)
+        assertEquals(listOf("B", "A (copia)"), db.routines().listAll().map { it.nome })
+        assertTrue(db.routineExercises().listForRoutine(a).isEmpty())
     }
 }

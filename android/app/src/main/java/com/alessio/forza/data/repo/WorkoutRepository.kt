@@ -2,6 +2,8 @@ package com.alessio.forza.data.repo
 
 import androidx.room.withTransaction
 import com.alessio.forza.data.db.ForzaDatabase
+import com.alessio.forza.data.db.Routine
+import com.alessio.forza.data.db.RoutineExercise
 import com.alessio.forza.data.db.SetWithTime
 import com.alessio.forza.data.db.Workout
 import com.alessio.forza.data.db.WorkoutSet
@@ -10,6 +12,9 @@ import com.alessio.forza.domain.Ids
 import com.alessio.forza.domain.SetData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+
+
+data class RoutineSummary(val routine: Routine, val exercises: List<RoutineExercise>)
 
 data class WorkoutSummary(
     val workoutId: String,
@@ -25,8 +30,136 @@ class WorkoutRepository(
     private val exercises: ExerciseRepository,
     private val onChange: () -> Unit,
 ) {
+    private val routines = db.routines()
+    private val routineEx = db.routineExercises()
     private val workouts = db.workouts()
     private val sets = db.workoutSets()
+
+    // Routines
+    val routineSummaries: Flow<List<RoutineSummary>> =
+        combine(routines.observeAll(), routineEx.observeAll()) { rs, items ->
+            val byRoutine = items.groupBy { it.routineId }
+            rs.map { r -> RoutineSummary(r, byRoutine[r.id].orEmpty().sortedBy { it.posizione }) }
+        }
+
+    fun observeRoutine(id: String): Flow<Routine?> = routines.observe(id)
+    fun observeRoutineExercises(id: String): Flow<List<RoutineExercise>> = routineEx.observeForRoutine(id)
+
+    suspend fun createRoutine(nome: String): String {
+        val id = Ids.random()
+        val pos = (routines.listAll().maxOfOrNull { it.posizione } ?: -1) + 1
+        routines.upsert(listOf(Routine(id, now(), nome = nome.trim().take(120), posizione = pos, dirty = true)))
+        onChange()
+        return id
+    }
+
+    suspend fun renameRoutine(id: String, nome: String, note: String?) {
+        val r = routines.get(id) ?: return
+        routines.upsert(listOf(r.copy(nome = nome.trim().take(120), note = note?.trim()?.takeIf { it.isNotEmpty() },
+            updatedAt = now(), dirty = true)))
+        onChange()
+    }
+
+    suspend fun deleteRoutine(id: String) {
+        val t = now()
+        db.withTransaction {
+            val r = routines.get(id) ?: return@withTransaction
+            routines.upsert(listOf(r.copy(deletedAt = t, updatedAt = t, dirty = true)))
+            routineEx.upsert(routineEx.listForRoutine(id).map { it.copy(deletedAt = t, updatedAt = t, dirty = true )})
+        }
+        onChange
+    }
+
+    suspend fun duplicateRoutine(id: String, suffix: String): String? {
+        val t = now()
+        var newId: String? = null
+        db.withTransaction {
+            val r = routines.get(id) ?: return@withTransaction
+            val nid = Ids.random()
+            val pos = (routines.listAll().maxOfOrNull { it.posizione } ?: -1) + 1
+            routines.upsert(listOf(r.copy(id = nid, nome = "${r.nome} $suffix".take(120), posizione = pos, updatedAt = t,
+                deletedAt = null, dirty = true)))
+            routineEx.upsert(routineEx.listForRoutine(id).map {
+                it.copy(id = Ids.random(), routineId = nid, updatedAt = t, deletedAt = null, dirty = true)
+            })
+            newId = nid
+        }
+        onChange()
+        return newId
+    }
+
+    // Moves a routine by [delta] positions and renumbers all positions
+    suspend fun moveRoutine(id: String, delta: Int) {
+        val t = now()
+        db.withTransaction {
+            val list = routines.listAll().toMutableList()
+            val i = list.indexOfFirst { it.id == id }
+            val j = (i + delta).coerceIn(0, list.lastIndex)
+            if (i < 0 || i == j) return@withTransaction
+            list.add(j, list.removeAt(i))
+            routines.upsert(list.mapIndexedNotNull { idx, r ->
+                if (r.posizione == idx) null else r.copy(posizione = idx, updatedAt = t, dirty = true)
+            })
+        }
+        onChange
+    }
+
+    suspend fun addExerciseToRoutine(routineId: String, exerciseId: String) {
+        val list = routineEx.listForRoutine(routineId)
+        val ex = exercises.byId(exerciseId)
+        val timed = ex?.tipo == "tempo"
+        routineEx.upsert(listOf(RoutineExercise(
+            id = Ids.random(), updatedAt = now(), routineId = routineId, exerciseId = exerciseId,
+            posizione = (list.maxOfOrNull { it.posizione } ?: -1) + 1, serieTarget = 3,
+            repsMin = if (timed) null else 8, repsMax = if (timed) null else 12,
+            durataTargetS = if (timed) 60 else null, recuperoS = DEFAULT_REST_S, dirty = true,
+        )))
+        onChange
+    }
+
+    suspend fun updateRoutineExercise(item: RoutineExercise) {
+        val fixed = item.copy(
+            serieTarget = item.serieTarget.coerceIn(1, 20),
+            repsMin = item.repsMin?.coerceIn(1, 100),
+            repsMax = item.repsMax?.coerceIn(1, 100)?.let { mx -> item.repsMin?.let { maxOf(mx, it) } ?: mx},
+            recuperoS = item.recuperoS?.coerceIn(0, 3600),
+            durataTargetS = item.durataTargetS?.coerceIn(1, 86_400),
+            updatedAt = now(), dirty = true,
+        )
+        routineEx.upsert(listOf(fixed))
+        onChange()
+    }
+
+    suspend fun removeRoutineExercise(id: String) {
+        val e = routineEx.get(id) ?: return
+        val t = now()
+        routineEx.upsert(listOf(e.copy(deletedAt = t, updatedAt = t, dirty = true)))
+        onChange
+    }
+
+    suspend fun moveRoutineExercise(routineId: String, id: String, delta: Int) {
+        val t = now()
+        db.withTransaction {
+            val list = routineEx.listForRoutine(routineId).toMutableList()
+            val i = list.indexOfFirst { it.id == id }
+            val j = (i + delta).coerceIn(0, list.lastIndex)
+            if (i < 0 || i == j) return@withTransaction
+            list.add(j, list.removeAt(i))
+            routineEx.upsert(list.mapIndexedNotNull { idx, r ->
+                if (r.posizione == idx) null else r.copy(posizione = idx, updatedAt = t, dirty = true)
+            })
+        }
+        onChange
+    }
+
+    // Next suggested routine: the one after the last's
+    suspend fun nextRoutine(): Routine? {
+        val all = routines.listAll()
+        if (all.isEmpty()) return null
+        val last = workouts.lastWithRoutine()?.routineId ?: return all.first()
+        val i = all.indexOfFirst { it.id == last }
+        return if (i < 0) all.first() else all[(i + 1) % all.size]
+    }
 
     // Live session
     val activeWorkout: Flow<Workout?> = workouts.observeActive()
@@ -35,15 +168,43 @@ class WorkoutRepository(
 
     suspend fun previousSets(exerciseId: String, excludeWorkout: String): List<WorkoutSet> = sets.previousSets(exerciseId, excludeWorkout)
 
-    // Starts an empty session. If one is already in progress, returns it
-    suspend fun startWorkout(defaultName: String): String {
+    // Starts a session (from a routine or empty). If one is already in progress, returns it
+    suspend fun startWorkout(routineId: String?, defaultName: String): String {
         workouts.active()?.let { return it.id }
         val id = Ids.random()
         val t = now()
-        workouts.upsert(listOf(Workout(id, t, nome = defaultName, inizioMs = t, dirty = true)))
+        db.withTransaction {
+            val routine = routineId?.let { routines.get(it) }
+            workouts.upsert(listOf(Workout(id, t, routineId = routine?.id, nome = routine?.nome ?: defaultName, inizioMs = t, dirty = true)))
+            if (routine != null) {
+                val newSets = mutableListOf<WorkoutSet>()
+                var idx = 0
+                for (re in routineEx.listForRoutine(routine.id)) {
+                    val prev = sets.previousSets(re.exerciseId, id)
+                    repeat(re.serieTarget) { k ->
+                        val p = prev.getOrNull(k) ?: prev.lastOrNull()
+                        newSets += WorkoutSet(
+                            id = Ids.random(), updatedAt = t, workoutId = id, exerciseId = re.exerciseId,
+                            setIndex = idx++, tipo = p?.tipo?.takeIf { it != "riscaldamento" } ?: "normale",
+                            pesoKg = p?.pesoKg, reps = p?.reps ?: re.repsMax ?: re.repsMin,
+                            durataS = p?.durataS ?: re.durataTargetS, completato = false, dirty = true,
+                        )
+                    }
+                }
+                sets.upsert(newSets)
+            }
+        }
         onChange()
         return id
     }
+
+    // Rest (seconds) per exercise from the soruce routine; default [DEFAULT_REST_S]
+    suspend fun restSecondsFor(workoutId: String): Map<String, Int> {
+        val w = workouts.get(workoutId) ?: return emptyMap()
+        val rid = w.routineId ?: return emptyMap()
+        return routineEx.listForRoutine(rid).associate { it.exerciseId to (it.recuperoS ?: DEFAULT_REST_S) }
+    }
+
 
     suspend fun addExerciseToWorkout(workoutId: String, exerciseId: String) {
         val current = sets.listForWorkout(workoutId)
@@ -144,15 +305,18 @@ class WorkoutRepository(
     }
 
     // history and stats
-    val history: Flow<List<HistoryRow>> =
-        combine(workouts.observeFinished(), sets.observeFinishedSince(0)) { ws, ss, ->
-            val byW = ss.groupBy { it.workoutId }
-            ws.map { w ->
-                val list = byW[w.id].orEmpty().map { it.toSetData() }
-                HistoryRow(w, Formulas.workoutVolume(list), list.count(Formulas::isEffective),
-                    byW[w.id].orEmpty().map { it.exerciseId }.distinct().size)
-            }
+    val history: Flow<List<HistoryRow>> = combine(workouts.observeFinished(), sets.observeFinishedSince(0)) { ws, ss, ->
+        val byW = ss.groupBy { it.workoutId }
+        ws.map { w ->
+            val list = byW[w.id].orEmpty().map { it.toSetData() }
+            HistoryRow(w, Formulas.workoutVolume(list), list.count(Formulas::isEffective),
+                byW[w.id].orEmpty().map { it.exerciseId }.distinct().size)
         }
+    }
+
+    companion object {
+        const val DEFAULT_REST_S = 90
+    }
 }
 
 fun WorkoutSet.toSetData() = SetData(tipo, pesoKg, reps, completato, workoutId)

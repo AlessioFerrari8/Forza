@@ -42,14 +42,14 @@ class TrainViewModel(private val c: AppContainer) : ViewModel() {
     val active = c.workouts.activeWorkout.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     fun start(name: String, then: () -> Unit) = viewModelScope.launch {
-        c.workouts.startWorkout(name)
+        c.workouts.startWorkout(null, name)
         then()
     }
 }
 
 @Composable
 fun exerciseName(ex: Exercise?): String {
-    if (ex == null) return stringResource(R .string.unkown_exercise)
+    if (ex == null) return stringResource(R .string.unknown_exercise)
     return ex.name(LocalConfiguration.current.locales[0].language)
 }
 
@@ -82,7 +82,7 @@ fun TrainScreen(nav: NavHostController) {
                         PrimaryButton(stringResource(R.string.session_start_empty),
                             { vm.start(emptyName) { nav.navigate(Routes.SESSION) } },
                             icon = ForzaIcons.Play, modifier = Modifier.weight(1f))
-                        SecondaryButton(stringResource(R.string.exercise_title), { nav.navigate(Routes.library()) })
+                        SecondaryButton(stringResource(R.string.exercises_title), { nav.navigate(Routes.library()) })
                     }
                 }
             }
