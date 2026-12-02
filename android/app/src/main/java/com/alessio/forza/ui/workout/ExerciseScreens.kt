@@ -55,6 +55,7 @@ class LibraryViewModel(private val c: AppContainer) : ViewModel() {
 
     fun pick(mode: String, target: String, exerciseId: String, then: () -> Unit) = viewModelScope.launch {
         when (mode) {
+            "routine" -> c.workouts.addExerciseToRoutine(target, exerciseId)
             "workout" -> c.workouts.addExerciseToWorkout(target, exerciseId)
         }
         then()
@@ -77,7 +78,7 @@ fun ExerciseLibraryScreen(nav: NavHostController, mode: String, target: String) 
         }.sortedBy { it.name(lang).lowercase() }
     }
     Column(Modifier.fillMaxSize().imePadding()) {
-        ForzaTopBar(stringResource(if (picking) R.string.exercise_pick else R.string.exercise_title), onBack = { nav.popBackStack() })
+        ForzaTopBar(stringResource(if (picking) R.string.exercise_pick else R.string.exercises_title), onBack = { nav.popBackStack() })
         OutlinedTextField(
             query, { query = it.take(60) }, singleLine = true,
             leadingIcon = { Icon(ForzaIcons.Search, null) },

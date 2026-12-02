@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
+    <string name="field_reps_target">Reps obiettivo</string>
+    <string name="field_rest">Recupero</string>
+    <string name="field_sets">Serie</string>
+    <string name="routine_add_exercise">Aggiungi esercizio</string>
+    <string name="routine_empty_body">Aggiungi gli esercizi nell\'ordine in cui li farai.</string>
+    <string name="routine_empty_title">Scheda vuota</string>
+    <string name="routine_title">Scheda</string>
+</resources>

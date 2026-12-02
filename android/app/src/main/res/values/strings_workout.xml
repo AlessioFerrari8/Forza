@@ -65,6 +65,7 @@
     <string name="session_remove_exercise">Rimuovi esercizio</string>
     <string name="session_resume">Riprendi</string>
     <string name="session_set_n">Serie %1$d</string>
+    <string name="session_start">Inizia</string>
     <string name="session_start_empty">Sessione libera</string>
     <string name="session_title">Sessione</string>
     <string name="set_cedimento">A cedimento</string>

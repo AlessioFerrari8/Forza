@@ -16,6 +16,7 @@ import com.alessio.forza.AppContainer
 import com.alessio.forza.ui.theme.ForzaTheme
 import com.alessio.forza.ui.workout.ExerciseLibraryScreen
 import com.alessio.forza.ui.workout.HistoryScreen
+import com.alessio.forza.ui.workout.RoutineEditorScreen
 import com.alessio.forza.ui.workout.SessionScreen
 import com.alessio.forza.ui.workout.TrainScreen
 
@@ -26,6 +27,7 @@ object Routes {
 
     // mode: browse | routine | workout; target: routine or workoutId
     fun library(mode: String = "browse", target: String = "-") = "library/$mode/$target"
+    fun routine(id: String) = "routine/$id"
 }
 
 @Composable
@@ -49,6 +51,7 @@ private fun MainNav() {
                 navArgument("target") { type = NavType.StringType })) { e ->
                 ExerciseLibraryScreen(nav, e.arguments?.getString("mode") ?: "browse", e.arguments?.getString("target") ?: "-")
             }
+            composable("routine/$id") { e -> RoutineEditorScreen(nav, e.arguments?.getString("id").orEmpty()) }
         }
     }
 }

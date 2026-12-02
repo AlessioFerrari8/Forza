@@ -13,9 +13,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
@@ -88,6 +92,24 @@ fun TrainScreen(nav: NavHostController) {
             }
         }
     }
+}
+
+@Composable
+fun NameDialog(title: String, initial: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+    var name by rememberSaveable { mutableStateOf(initial) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            OutlinedTextField(name, { name = it.take(120) }, label = { Text(stringResource(R.string.field_name)) },
+                singleLine = true, modifier = Modifier.fillMaxWidth())
+        },
+        confirmButton = {
+            com.alessio.forza.ui.components.GhostButton(stringResource(R.string.action_save),
+                { if (name.isNotBlank()) onConfirm(name.trim()) })
+        },
+        dismissButton = { com.alessio.forza.ui.components.GhostButton(stringResource(R.string.action_cancel), onDismiss) },
+    )
 }
 
 @Composable
