@@ -20,6 +20,7 @@ import com.alessio.forza.ui.workout.NewExerciseScreen
 import com.alessio.forza.ui.workout.RoutineEditorScreen
 import com.alessio.forza.ui.workout.SessionScreen
 import com.alessio.forza.ui.workout.TrainScreen
+import com.alessio.forza.ui.workout.WorkoutDetailScreen
 
 object Routes {
     const val TRAIN = "train"
@@ -30,6 +31,7 @@ object Routes {
     // mode: browse | routine | workout; target: routine or workoutId
     fun library(mode: String = "browse", target: String = "-") = "library/$mode/$target"
     fun routine(id: String) = "routine/$id"
+    fun workout(id: String) = "workout/$id"
 }
 
 @Composable
@@ -55,6 +57,7 @@ private fun MainNav() {
                 ExerciseLibraryScreen(nav, e.arguments?.getString("mode") ?: "browse", e.arguments?.getString("target") ?: "-")
             }
             composable("routine/$id") { e -> RoutineEditorScreen(nav, e.arguments?.getString("id").orEmpty()) }
+            composable("workout/$id") { e -> WorkoutDetailScreen(nav, e.arguments?.getString("id").orEmpty()) }
         }
     }
 }
