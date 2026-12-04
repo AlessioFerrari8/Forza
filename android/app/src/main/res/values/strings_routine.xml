@@ -4,7 +4,15 @@
     <string name="field_rest">Recupero</string>
     <string name="field_sets">Serie</string>
     <string name="routine_add_exercise">Aggiungi esercizio</string>
+    <string name="routine_copy_suffix">(copia)</string>
+    <string name="routine_delete_body">Gli allenamenti già fatti restano nello storico.</string>
+    <string name="routine_delete_q">Eliminare la scheda?</string>
     <string name="routine_empty_body">Aggiungi gli esercizi nell\'ordine in cui li farai.</string>
     <string name="routine_empty_title">Scheda vuota</string>
+    <string name="routine_new">Nuova scheda</string>
+    <string name="routine_no_exercises">Nessun esercizio</string>
     <string name="routine_title">Scheda</string>
+    <string name="routines_empty_body">Crea la tua prima scheda, oppure inizia una sessione libera.</string>
+    <string name="routines_empty_title">Nessuna scheda</string>
+    <string name="routines_title">Schede</string>
 </resources>
