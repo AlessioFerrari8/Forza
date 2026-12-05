@@ -16,11 +16,14 @@ import kotlinx.coroutines.flow.combine
 
 data class RoutineSummary(val routine: Routine, val exercises: List<RoutineExercise>)
 
+data class ExercisePr(val exerciseId: String, val types: List<PrType>)
+
 data class WorkoutSummary(
     val workoutId: String,
     val durationMs: Long,
     val volumeKg: Double,
     val effectiveSets: Int,
+    val prs: List<ExercisePr>
 )
 
 data class HistoryRow(val workout: Workout, val volumeKg: Double, val sets: Int, val exercises: Int)
@@ -276,7 +279,7 @@ class WorkoutRepository(
         onChange()
     }
 
-    // Finishes the session: deletes incomplete sets, computes the volume
+    // Finishes the session: deletes incomplete sets, computes the volume and PRs
     suspend fun finishWorkout(workoutId: String): WorkoutSummary? {
         val t = now()
         var summary: WorkoutSummary? = null
@@ -287,8 +290,14 @@ class WorkoutRepository(
             val done = all.filter { it.completato }
             val end = maxOf(t, w.inizioMs)
             workouts.upsert(listOf(w.copy(fineMs = end, updatedAt = t, dirty = true)))
+            val prs = done.map { it.exerciseId }.distinct().mapNotNull { ex ->
+                val hist = sets.historyForExercise(ex, workoutId).map { it.toSetData() }
+                val types = Formulas.detectPrs(hist, done.filter { it.exerciseId == ex }.map { it.toSetData() })
+                if (types.isEmpty()) null else ExercisePr(ex, types)
+            }
             val sd = done.map { it.toSetData() }
-            summary = WorkoutSummary(workoutId, end - w.inizioMs, Formulas.workoutVolume(sd), sd.count(Formulas::isEffective))
+            summary = WorkoutSummary(workoutId, end - w.inizioMs, Formulas.workoutVolume(sd),
+                sd.count(Formulas::isEffective), prs)
         }
         onChange
         return summary
