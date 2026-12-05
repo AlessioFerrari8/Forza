@@ -1,12 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
+    <string name="chart_desc_progress">Grafico con %1$d punti: da %2$s a %3$s %4$s</string>
     <string name="field_reps_target">Reps obiettivo</string>
     <string name="field_rest">Recupero</string>
     <string name="field_sets">Serie</string>
+    <string name="metric_e1rm">1RM stimato</string>
+    <string name="metric_volume">Volume</string>
+    <string name="metric_weight">Peso max</string>
     <string name="pr_e1rm">1RM stimato</string>
     <string name="pr_peso_max">peso massimo</string>
     <string name="pr_reps_max">più ripetizioni</string>
     <string name="pr_volume">volume</string>
+    <string name="progress_empty_body">Completa una sessione con questo esercizio per vedere i progressi.</string>
+    <string name="progress_empty_title">Ancora nessun dato</string>
+    <string name="progress_title">Progressione</string>
     <string name="rest_channel_done">Fine recupero</string>
     <string name="rest_channel_running">Recupero in corso</string>
     <string name="rest_go">Via!</string>
@@ -29,4 +36,7 @@
     <string name="routines_empty_body">Crea la tua prima scheda, oppure inizia una sessione libera.</string>
     <string name="routines_empty_title">Nessuna scheda</string>
     <string name="routines_title">Schede</string>
+    <string name="stat_best_e1rm">1RM stimato</string>
+    <string name="stat_max_weight">Peso max</string>
+    <string name="stat_sessions">Sessioni</string>
 </resources>

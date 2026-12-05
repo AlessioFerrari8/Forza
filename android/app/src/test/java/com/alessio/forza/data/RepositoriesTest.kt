@@ -6,6 +6,7 @@ import com.alessio.forza.data.db.Workout
 import com.alessio.forza.data.db.WorkoutSet
 import com.alessio.forza.data.repo.ExerciseRepository
 import com.alessio.forza.data.repo.WorkoutRepository
+import com.alessio.forza.domain.Formulas
 import com.alessio.forza.domain.Ids
 import com.alessio.forza.domain.PrType
 import kotlinx.coroutines.flow.first
@@ -20,6 +21,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
+import java.time.ZoneOffset
 
 
 @RunWith(RobolectricTestRunner::class)
@@ -36,7 +38,7 @@ class RepositoriesTest {
          db = memoryDb()
          val seed = File(System.getProperty("forza.assetsDir") ?: "src/main/assets", "exercises-seed.json").readText()
          exercises = ExerciseRepository(db, { seed }, onChange)
-         workouts = WorkoutRepository(db, exercises, onChange)
+         workouts = WorkoutRepository(db, exercises, onChange, zone = { ZoneOffset.UTC })
      }
 
     @After
@@ -113,5 +115,15 @@ class RepositoriesTest {
         workouts.deleteRoutine(a)
         assertEquals(listOf("B", "A (copia)"), db.routines().listAll().map { it.nome })
         assertTrue(db.routineExercises().listForRoutine(a).isEmpty())
+    }
+
+    @Test
+    fun progressPointsUseEffectiveSetsOnly() = runBlocking {
+        pastWorkout("p1", 1_000_000, 100.0 to 5)
+        pastWorkout("p2", 90_000_000, 110.0 to 3)
+        val pts = workouts.progress("barbell-bench-press").first()
+        assertEquals(2, pts.size)
+        assertEquals(Formulas.empley1rm(100.0, 5), pts[0].bestE1rm, 1e-9)
+        assertEquals(110.0, pts[1].maxWeight, 0.0)
     }
 }

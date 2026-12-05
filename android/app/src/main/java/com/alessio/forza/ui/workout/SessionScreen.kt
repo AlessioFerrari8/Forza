@@ -245,7 +245,7 @@ fun SessionScreen(nav: NavHostController) {
                         ex = byId[exId], sets = exSets, previous = previous[exId].orEmpty(), activeId = activeId,
                         onSelect = vm::select, onUpdate = vm::update, onComplete = vm::complete,
                         onAddSet = { vm.addSet(w.id, exId ) }, onDeleteSet = vm::deleteSet,
-                        onRemove = { vm.removeExercise(w.id, exId) },
+                        onRemove = { vm.removeExercise(w.id, exId) }, onProgress = { nav.navigate(Routes.exercise(exId)) },
                     )
                     Spacer(Modifier.height(12.dp))
                 }
@@ -321,7 +321,7 @@ private fun NotificationPermissionOnce() {
 private fun ExerciseBlock(
     ex: Exercise?, sets: List<WorkoutSet>, previous: List<WorkoutSet>, activeId: String?,
     onSelect: (String?) -> Unit, onUpdate: (WorkoutSet) -> Unit, onComplete: (WorkoutSet) -> Unit,
-    onAddSet: () -> Unit, onDeleteSet: (String) -> Unit, onRemove: () -> Unit,
+    onAddSet: () -> Unit, onDeleteSet: (String) -> Unit, onRemove: () -> Unit, onProgress: () -> Unit
 ) {
     var menu by remember { mutableStateOf(false) }
     val unit = weightUnit()
@@ -344,6 +344,7 @@ private fun ExerciseBlock(
                 Box {
                     IconButton(onClick = { menu = true }) { Icon(ForzaIcons.More, stringResource(R.string.action_more)) }
                     DropdownMenu(menu, { menu = false }) {
+                        DropdownMenuItem({ Text(stringResource(R.string.progress_title)) }, { menu = false; onProgress() })
                         DropdownMenuItem({ Text(stringResource(R.string.session_remove_exercise)) }, { menu = false; onRemove() })
                     }
                 }

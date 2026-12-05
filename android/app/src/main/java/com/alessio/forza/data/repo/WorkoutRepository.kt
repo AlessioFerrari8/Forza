@@ -9,9 +9,14 @@ import com.alessio.forza.data.db.Workout
 import com.alessio.forza.data.db.WorkoutSet
 import com.alessio.forza.domain.Formulas
 import com.alessio.forza.domain.Ids
+import com.alessio.forza.domain.PrType
 import com.alessio.forza.domain.SetData
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 
 data class RoutineSummary(val routine: Routine, val exercises: List<RoutineExercise>)
@@ -28,10 +33,13 @@ data class WorkoutSummary(
 
 data class HistoryRow(val workout: Workout, val volumeKg: Double, val sets: Int, val exercises: Int)
 
+data class ProgressPoint(val date: LocalDate, val bestE1rm: Double, val maxWeight: Double, val volume: Double)
+
 class WorkoutRepository(
     private val db: ForzaDatabase,
     private val exercises: ExerciseRepository,
     private val onChange: () -> Unit,
+    private val zone: () -> ZoneId = { ZoneId.systemDefault() }
 ) {
     private val routines = db.routines()
     private val routineEx = db.routineExercises()
@@ -322,6 +330,23 @@ class WorkoutRepository(
                 byW[w.id].orEmpty().map { it.exerciseId }.distinct().size)
         }
     }
+
+    fun progress(exerciseId: String): Flow<List<ProgressPoint>> =
+        sets.observeExerciseHistory(exerciseId).map { rows ->
+            rows.groupBy { it.workoutId }.values.mapNotNull { ws ->
+                val eff = ws.map { it.toSetData() }.filter(Formulas::isEffective)
+                val loaded = eff.filter { (it.pesoKg ?: 0.0) > 0 && (it.reps ?: 0) >= 1 }
+                if (eff.isEmpty()) return@mapNotNull null
+                ProgressPoint(
+                    ws.first().inizioMs.toDate(),
+                    loaded.maxOfOrNull { Formulas.empley1rm(it.pesoKg!!, it.reps!!) } ?: 0.0,
+                    loaded.maxOfOrNull { it.pesoKg!! } ?: 0.0,
+                    Formulas.workoutVolume(eff),
+                )
+            }.sortedBy { it.date }
+        }
+
+    private fun Long.toDate(): LocalDate = Instant.ofEpochMilli(this).atZone(zone()).toLocalDate()
 
     companion object {
         const val DEFAULT_REST_S = 90

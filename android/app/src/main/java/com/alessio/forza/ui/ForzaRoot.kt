@@ -14,6 +14,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.alessio.forza.AppContainer
 import com.alessio.forza.ui.theme.ForzaTheme
+import com.alessio.forza.ui.workout.ExerciseDetailScreen
 import com.alessio.forza.ui.workout.ExerciseLibraryScreen
 import com.alessio.forza.ui.workout.HistoryScreen
 import com.alessio.forza.ui.workout.NewExerciseScreen
@@ -30,6 +31,7 @@ object Routes {
 
     // mode: browse | routine | workout; target: routine or workoutId
     fun library(mode: String = "browse", target: String = "-") = "library/$mode/$target"
+    fun exercise(id: String) = "exercise/$id"
     fun routine(id: String) = "routine/$id"
     fun workout(id: String) = "workout/$id"
 }
@@ -56,6 +58,7 @@ private fun MainNav() {
                 navArgument("target") { type = NavType.StringType })) { e ->
                 ExerciseLibraryScreen(nav, e.arguments?.getString("mode") ?: "browse", e.arguments?.getString("target") ?: "-")
             }
+            composable("exercise/$id") { e -> ExerciseDetailScreen(nav, e.arguments?.getString("id").orEmpty()) }
             composable("routine/$id") { e -> RoutineEditorScreen(nav, e.arguments?.getString("id").orEmpty()) }
             composable("workout/$id") { e -> WorkoutDetailScreen(nav, e.arguments?.getString("id").orEmpty()) }
         }

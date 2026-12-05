@@ -39,21 +39,33 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavHost
 import androidx.navigation.NavHostController
 import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.data.repo.Exercise
+import com.alessio.forza.data.repo.ProgressPoint
+import com.alessio.forza.domain.Units
 import com.alessio.forza.ui.Labels
+import com.alessio.forza.ui.LocalUseLb
 import com.alessio.forza.ui.Routes
+import com.alessio.forza.ui.components.ChartPoint
 import com.alessio.forza.ui.components.EmptyState
+import com.alessio.forza.ui.components.ForzaCard
 import com.alessio.forza.ui.components.ForzaTopBar
+import com.alessio.forza.ui.components.LineChart
 import com.alessio.forza.ui.components.LoadingBox
 import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.SectionLabel
+import com.alessio.forza.ui.components.StatBlock
 import com.alessio.forza.ui.components.TagChip
+import com.alessio.forza.ui.components.TouchMin
+import com.alessio.forza.ui.fmtShortDate
+import com.alessio.forza.ui.fmtWeight
 import com.alessio.forza.ui.forzaViewModel
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.LocalForzaColors
+import com.alessio.forza.ui.weightUnit
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -115,6 +127,7 @@ fun ExerciseLibraryScreen(nav: NavHostController, mode: String, target: String) 
                 items(filtered, key = { it.id }) { e ->
                     ExerciseRow(e, lang) {
                         if (picking) vm.pick(mode, target, e.id) { nav.popBackStack() }
+                        else nav.navigate(Routes.exercise(e.id))
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
@@ -177,5 +190,75 @@ fun NewExerciseScreen(nav: NavHostController) {
         }
         PrimaryButton(stringResource(R.string.action_save), { vm.save(nome, gruppo, attrezzo, tipo) { nav.popBackStack() } },
             enabled = nome.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(16.dp))
+    }
+}
+
+class ExerciseDetailViewModel(c: AppContainer, id: String) : ViewModel() {
+    val all = c.exercises.all.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val progress: StateFlow<List<ProgressPoint>?> =
+        c.workouts.progress(id).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    private val repo = c.exercises
+    fun delete(id: String, then: () -> Unit) = viewModelScope.launch { repo.deleteCustom(id); then() }
+}
+
+@Composable
+fun ExerciseDetailScreen(nav: NavHostController, id: String) {
+    val vm = forzaViewModel(key = "ex-$id") { ExerciseDetailViewModel(it, id) }
+    val all by vm.all.collectAsStateWithLifecycle()
+    val progress by vm.progress.collectAsStateWithLifecycle()
+    val ex = all?.firstOrNull { it.id == id }
+    val lb = LocalUseLb.current
+    val unit = weightUnit()
+    var metric by rememberSaveable { mutableStateOf(0) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.fillMaxSize()) {
+        ForzaTopBar(exerciseName(ex), onBack = { nav.popBackStack() }) {
+            if (ex?.custom == true) {
+                IconButton(onClick = { confirmDelete = true }) { Icon(ForzaIcons.Trash, stringResource(R.string.action_delete)) }
+            }
+        }
+        if (all == null || progress == null) { LoadingBox(); return@Column }
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+            if (ex != null) {
+                Text(
+                    stringResource(Labels.group(ex.gruppoPrimario)) + (if (ex.gruppiSecondari.isNotEmpty()) " + " + ex.gruppiSecondari.map { stringResource(Labels.group(it)) }.joinToString(", ") else "") +
+                    " · " + stringResource(Labels.equipment(ex.attrezzo)),
+                    style = MaterialTheme.typography.bodyMedium, color = LocalForzaColors.current.muted,
+                )
+            }
+            val pts = progress.orEmpty()
+            SectionLabel(stringResource(R.string.progress_title))
+            if (pts.isEmpty()) {
+                EmptyState(ForzaIcons.Trophy, stringResource(R.string.progress_empty_title), stringResource(R.string.progress_empty_body))
+            } else {
+                ForzaCard {
+                    Row {
+                        StatBlock(fmtWeight(pts.maxOf { it.bestE1rm }), stringResource(R.string.stat_best_e1rm), Modifier.weight(1f), unit = unit)
+                        StatBlock(fmtWeight(pts.maxOf { it.maxWeight }), stringResource(R.string.stat_max_weight), Modifier.weight(1f), unit = unit)
+                        StatBlock(pts.size.toString(), stringResource(R.string.stat_session), Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TagChip(stringResource(R.string.metric_e1rm), metric == 0, { metric = 0 })
+                        TagChip(stringResource(R.string.metric_weight), metric == 1, { metric = 1 })
+                        TagChip(stringResource(R.string.metric_volume), metric == 2, { metric = 2 })
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    val chart = pts.map { p ->
+                        val v = when (metric) { 0 -> p.bestE1rm; 1 -> p.maxWeight; else -> p.volume }
+                        ChartPoint(p.date.toEpochDay().toFloat(), Units.toDisplay(v, lb).toFloat(),
+                            fmtShortDate(p.date))
+                    }
+                    val desc = stringResource(R.string.chart_desc_progress, chart.size,
+                        Units.format(chart.first().y.toDouble()), Units.format(chart.last().y.toDouble()), unit)
+                    LineChart(chart, desc, formatY = { Units.format(it.toDouble()) })
+                }
+            }
+            Spacer(Modifier.height(TouchMin))
+        }
+    }
+    if (confirmDelete && ex != null) {
+        ConfirmDialog(stringResource(R.string.exercise_delete_q), stringResource(R.string.exercise_delete_body), onDismiss = { confirmDelete = false}) {
+            confirmDelete = false; vm.delete(ex.id) { nav.popBackStack() } }
     }
 }

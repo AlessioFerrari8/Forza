@@ -16,6 +16,8 @@
     <string name="eq_smith">Smith</string>
     <string name="eq_trap_bar">Trap bar</string>
     <string name="exercise_custom_badge">personalizzato</string>
+    <string name="exercise_delete_body">Le sessioni passate restano nello storico.</string>
+    <string name="exercise_delete_q">Eliminare l\'esercizio?</string>
     <string name="exercise_equipment">Attrezzo</string>
     <string name="exercise_group">Gruppo principale</string>
     <string name="exercise_new">Nuovo esercizio</string>
