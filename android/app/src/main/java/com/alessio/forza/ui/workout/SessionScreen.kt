@@ -1,7 +1,13 @@
 package com.alessio.forza.ui.workout
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +45,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -50,6 +58,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -59,8 +68,10 @@ import com.alessio.forza.R
 import com.alessio.forza.data.db.Workout
 import com.alessio.forza.data.db.WorkoutSet
 import com.alessio.forza.data.repo.Exercise
+import com.alessio.forza.data.repo.WorkoutRepository
 import com.alessio.forza.data.repo.WorkoutSummary
 import com.alessio.forza.domain.Units
+import com.alessio.forza.platform.RestState
 import com.alessio.forza.ui.Labels
 import com.alessio.forza.ui.LocalUseLb
 import com.alessio.forza.ui.Routes
@@ -70,6 +81,7 @@ import com.alessio.forza.ui.components.GhostButton
 import com.alessio.forza.ui.components.NumberField
 import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.SecondaryButton
+import com.alessio.forza.ui.components.SquareIconButton
 import com.alessio.forza.ui.components.Stepper
 import com.alessio.forza.ui.components.TagChip
 import com.alessio.forza.ui.components.TouchGym
@@ -104,12 +116,19 @@ class SessionViewModel(private val c: AppContainer):  ViewModel() {
         if (w == null) flowOf(emptyList()) else repo.observeSets(w.id)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
     val exercises = c.exercises.all.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val rest: StateFlow<RestState?> = c.restTimer.state
     val previous = MutableStateFlow<Map<String, List<WorkoutSet>>>(emptyMap())
     val selected = MutableStateFlow<String?>(null)
     val summary = MutableStateFlow<WorkoutSummary?>(null)
+    private var restByExercise: Map<String, Int> = emptyMap()
+    private var restLoadedFor: String? = null
 
     // Loads last time's values for the current exercises (once per exercise)
     fun ensurePrevious(workoutId: String, exerciseIds: List<String>) = viewModelScope.launch {
+        if (restLoadedFor != workoutId) {
+            restByExercise = repo.restSecondsFor(workoutId)
+            restLoadedFor = workoutId
+        }
         val missing = exerciseIds.filter { it !in previous.value }
         if (missing.isEmpty()) return@launch
         val add = missing.associateWith { repo.previousSets(it, workoutId) }
@@ -124,6 +143,7 @@ class SessionViewModel(private val c: AppContainer):  ViewModel() {
         val done = !s.completato
         repo.setCompleted(s.id, done)
         if (done) {
+            c.restTimer.start(restByExercise[s.exerciseId] ?: WorkoutRepository.DEFAULT_REST_S)
             // Move on to the next set to do
             val next = sets.value.sortedBy { it.setIndex }.firstOrNull() { !it.completato && it.id != s.id }
             selected.value = next?.id
@@ -136,10 +156,14 @@ class SessionViewModel(private val c: AppContainer):  ViewModel() {
         repo.removeExerciseFromWorkout(workoutId, exerciseId)
     }
     fun updateInfo(id: String, name: String, note: String?) = viewModelScope.launch { repo.updateWorkoutInfo(id, name, note) }
+    fun restAdd(d: Int) = c.restTimer.add(d)
+    fun restStop() = c.restTimer.stop()
     fun finish(id: String) = viewModelScope.launch {
+        c.restTimer.stop()
         summary.value = repo.finishWorkout(id)
     }
     fun discard(id: String, then: () -> Unit) = viewModelScope.launch {
+        c.restTimer.stop()
         repo.deleteWorkout(id)
         then()
     }
@@ -154,12 +178,15 @@ fun SessionScreen(nav: NavHostController) {
     val exercises by vm.exercises.collectAsStateWithLifecycle()
     val previous by vm.previous.collectAsStateWithLifecycle()
     val selected by vm.selected.collectAsStateWithLifecycle()
+    val rest by vm.rest.collectAsStateWithLifecycle()
     val summary by vm.summary.collectAsStateWithLifecycle()
     val byId = remember (exercises) { exercises.associateBy { it.id } }
     var confirmFinish by rememberSaveable { mutableStateOf(false) }
     var confirmDiscard by rememberSaveable { mutableStateOf(false) }
     var editInfo by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
+
+    NotificationPermissionOnce()
 
     summary?.let { s ->
         SummaryDialog(s, byId) { nav.popBackStack(Routes.TRAIN, inclusive = false) }
@@ -225,6 +252,7 @@ fun SessionScreen(nav: NavHostController) {
                 }
             }
         }
+        rest?.let { RestBar(it, onAdd = vm::restAdd, onSkip = vm::restStop) }
     }
 
     if (confirmFinish) {
@@ -265,6 +293,18 @@ fun SessionScreen(nav: NavHostController) {
             confirmButton = { GhostButton(stringResource(R.string.action_save), { vm.updateInfo(w.id, name, note); editInfo = false}) },
             dismissButton = { GhostButton(stringResource(R.string.action_cancel), { editInfo = false }) },
         )
+    }
+}
+
+@Composable
+private fun NotificationPermissionOnce() {
+    if (Build.VERSION.SDK_INT < 33) return
+    val ctx = LocalContext.current
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(Unit) {
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 }
 
@@ -448,6 +488,42 @@ private fun ActiveSet(
             },
             dismissButton = { GhostButton(stringResource(R.string.action_cancel), { editWeight = false }) },
         )
+    }
+}
+
+
+@Composable
+private fun RestBar(state: RestState, onAdd: (Int) -> Unit, onSkip: () -> Unit) {
+    val remaning by produceState((state.endAtMs - System.currentTimeMillis()).coerceAtLeast(0), state) {
+        while (true) {
+            value = (state.endAtMs - System.currentTimeMillis()).coerceAtLeast(0)
+            if (value == 0L) break
+            delay(250)
+        }
+    }
+    val frac = (remaning / (state.totalSeconds * 1000f)).coerceIn(0f, 1f)
+    val primary = MaterialTheme.colorScheme.primary
+    val track = LocalForzaColors.current.track
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, tonalElevation = 0.dp) {
+        Column {
+            Canvas(Modifier.fillMaxWidth().height(4.dp)) {
+                drawRect(track)
+                drawRect(primary, size = Size(size.width * frac, size.height))
+            }
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
+                    Text(stringResource(R.string.rest_label).uppercase(), style = MaterialTheme.typography.labelSmall,
+                        color = LocalForzaColors.current.muted)
+                    Text(if (remaining == 0L) stringResource(R.string.rest_go) else fmtDuration(remaining + 999),
+                        style = NumberStyle.copy(fontSize = 32.sp), color = primary)
+                }
+                SquareIconButton(ForzaIcons.Minus, stringResource(R.string.rest_minus), { onAdd(-15) })
+                Spacer(Modifier.width(6.dp))
+                SquareIconButton(ForzaIcons.Plus, stringResource(R.string.rest_plus), { onAdd(15) })
+                Spacer(Modifier.width(6.dp))
+                SquareIconButton(ForzaIcons.Close, stringResource(R.string.rest_skip), onSkip)
+            }
+        }
     }
 }
 
