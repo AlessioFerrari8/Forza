@@ -55,6 +55,10 @@
     <string name="history_title">Storico</string>
     <string name="session_add_exercise">Aggiungi esercizio</string>
     <string name="session_add_set">+ Serie</string>
+    <string name="session_discard">Annulla sessione</string>
+    <string name="session_discard_body">La sessione e tutte le serie verranno eliminate.</string>
+    <string name="session_discard_q">Annullare la sessione?</string>
+    <string name="session_edit_info">Nome e note</string>
     <string name="session_empty_body">Aggiungi il primo esercizio per iniziare</string>
     <string name="session_empty_title">Sessione libera</string>
     <string name="session_finish">Termina</string>

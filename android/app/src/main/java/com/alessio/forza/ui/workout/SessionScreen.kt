@@ -24,6 +24,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -72,6 +73,7 @@ import com.alessio.forza.ui.components.TouchGym
 import com.alessio.forza.ui.fmtDuration
 import com.alessio.forza.ui.fmtWeight
 import com.alessio.forza.ui.forzaViewModel
+import com.alessio.forza.ui.navigateTab
 import com.alessio.forza.ui.parseDecimal
 import com.alessio.forza.ui.theme.CardShape
 import com.alessio.forza.ui.theme.ForzaIcons
@@ -130,8 +132,13 @@ class SessionViewModel(private val c: AppContainer):  ViewModel() {
     fun removeExercise(workoutId: String, exerciseId: String) = viewModelScope.launch {
         repo.removeExerciseFromWorkout(workoutId, exerciseId)
     }
+    fun updateInfo(id: String, name: String, note: String?) = viewModelScope.launch { repo.updateWorkoutInfo(id, name, note) }
     fun finish(id: String) = viewModelScope.launch {
         summary.value = repo.finishWorkout(id)
+    }
+    fun discard(id: String, then: () -> Unit) = viewModelScope.launch {
+        repo.deleteWorkout(id)
+        then()
     }
 }
 
@@ -147,6 +154,9 @@ fun SessionScreen(nav: NavHostController) {
     val summary by vm.summary.collectAsStateWithLifecycle()
     val byId = remember (exercises) { exercises.associateBy { it.id } }
     var confirmFinish by rememberSaveable { mutableStateOf(false) }
+    var confirmDiscard by rememberSaveable { mutableStateOf(false) }
+    var editInfo by rememberSaveable { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
 
     summary?.let { s ->
         SummaryDialog(s, byId) { nav.popBackStack(Routes.TRAIN, inclusive = false) }
@@ -175,6 +185,13 @@ fun SessionScreen(nav: NavHostController) {
     Column(Modifier.fillMaxSize().imePadding()) {
         ForzaTopBar(w.nome, onBack = { nav.popBackStack() }) {
             Text(fmtDuration(elapsed), style = NumberStyle, modifier = Modifier.padding(end = 4.dp))
+            Box {
+                IconButton(onClick = { menu = true }) { Icon(ForzaIcons.More, stringResource(R.string.action_more)) }
+                DropdownMenu(menu, { menu = false}) {
+                    DropdownMenuItem({ Text(stringResource(R.string.session_edit_info)) }, { menu = false; editInfo = true })
+                    DropdownMenuItem({ Text(stringResource(R.string.session_discard)) }, { menu = false; confirmDiscard = true })
+                }
+            }
         }
         LazyColumn(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             if (groups.isEmpty()) {
@@ -218,7 +235,32 @@ fun SessionScreen(nav: NavHostController) {
             },
             confirmButton = { GhostButton(stringResource(R.string.session_finish), { confirmFinish = false; vm.finish(w.id) }) },
             dismissButton = { GhostButton(stringResource(R.string.action_cancel), { confirmFinish = false }) },
-
+        )
+    }
+    if (confirmDiscard) {
+        ConfirmDialog(stringResource(R.string.session_discard_q), stringResource(R.string.session_discard_body),
+            onDismiss = { confirmDiscard = false }) {
+            confirmDiscard = false
+            vm.discard(w.id) { nav.navigateTab(Routes.TRAIN) }
+        }
+    }
+    if (editInfo) {
+        var name by rememberSaveable { mutableStateOf(w.nome) }
+        var note by rememberSaveable { mutableStateOf(w.note.orEmpty()) }
+        AlertDialog(
+            onDismissRequest = { editInfo = false },
+            title = { Text(stringResource(R.string.session_edit_info)) },
+            text = {
+                Column {
+                    OutlinedTextField(name, { name = it.take(120) }, label = { Text(stringResource(R.string.field_name)) },
+                        singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(note, { note = it.take(2000) }, label = { Text(stringResource(R.string.field_notes)) },
+                        minLines = 3, modifier = Modifier.fillMaxWidth())
+                }
+            },
+            confirmButton = { GhostButton(stringResource(R.string.action_save), { vm.updateInfo(w.id, name, note); editInfo = false}) },
+            dismissButton = { GhostButton(stringResource(R.string.action_cancel), { editInfo = false }) },
         )
     }
 }
