@@ -36,13 +36,13 @@ object Formulas {
                 found += PrType.REPS_MAX
                 break
             }
-            if (cur.maxOf { empley1rm(it.pesoKg!!, it.reps!!) } > hist.maxOf { empley1rm(it.pesoKg!!, it.reps!!) } + EPS) {
-                found += PrType.E1RM
-            }
-            val perWorkout = hist.groupBy { it.workoutId }.mapValues { (_, v) -> v.sumOf(::setVolume) }
-            if (workoutVolume(cur) > perWorkout.values.max() + EPS) found += PrType.VOLUME
-            return PrType.entries.filter { it in found }
         }
+        if (cur.maxOf { empley1rm(it.pesoKg!!, it.reps!!) } > hist.maxOf { empley1rm(it.pesoKg!!, it.reps!!) } + EPS) {
+            found += PrType.E1RM
+        }
+        val perWorkout = hist.groupBy { it.workoutId }.mapValues { (_, v) -> v.sumOf(::setVolume) }
+        if (workoutVolume(cur) > perWorkout.values.max() + EPS) found += PrType.VOLUME
+        return PrType.entries.filter { it in found }
     }
 }
 

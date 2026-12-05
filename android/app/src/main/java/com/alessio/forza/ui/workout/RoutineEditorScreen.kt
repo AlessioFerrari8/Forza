@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -40,11 +39,9 @@ import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.SecondaryButton
 import com.alessio.forza.ui.components.Stepper
 import com.alessio.forza.ui.forzaViewModel
-import com.alessio.forza.ui.navigateTab
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.LocalForzaColors
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue

@@ -114,6 +114,7 @@ fun WorkoutDetailScreen(nav: NavHostController, id: String) {
     Column(Modifier.fillMaxSize()) {
         ForzaTopBar(w?.nome ?: "", onBack = { nav.popBackStack() }) {
             IconButton(onClick = { confirm = true }) { Icon(ForzaIcons.Trash, stringResource(R.string.action_delete)) }
+        }
             val wk = w
             val ss = sets
             if (wk == null || ss == null) { LoadingBox(); return@Column }
@@ -160,6 +161,5 @@ fun WorkoutDetailScreen(nav: NavHostController, id: String) {
             if (confirm) {
                 ConfirmDialog(stringResource(R.string.workout_delete_q), stringResource(R.string.workout_delete_body), onDismiss = { confirm = false}) { confirm = false; vm.delete(id) { nav.popBackStack() } }
             }
-        }
     }
 }

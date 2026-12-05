@@ -235,7 +235,7 @@ fun ExerciseDetailScreen(nav: NavHostController, id: String) {
                     Row {
                         StatBlock(fmtWeight(pts.maxOf { it.bestE1rm }), stringResource(R.string.stat_best_e1rm), Modifier.weight(1f), unit = unit)
                         StatBlock(fmtWeight(pts.maxOf { it.maxWeight }), stringResource(R.string.stat_max_weight), Modifier.weight(1f), unit = unit)
-                        StatBlock(pts.size.toString(), stringResource(R.string.stat_session), Modifier.weight(1f))
+                        StatBlock(pts.size.toString(), stringResource(R.string.stat_sessions), Modifier.weight(1f))
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

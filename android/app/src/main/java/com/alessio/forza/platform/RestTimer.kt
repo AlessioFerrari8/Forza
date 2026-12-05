@@ -44,6 +44,16 @@ class RestTimer(private val context: Context, private val scope: CoroutineScope)
         schedule(s)
     }
 
+    // Adds or removes seconds from the running timer (the -15 / +15 button)
+    fun add(deltaSeconds: Int) {
+        val cur = _state.value ?: return
+        val end = cur.endAtMs + deltaSeconds * 1000L
+        if (end <= System.currentTimeMillis()) return stop()
+        val s = RestState(end, (cur.totalSeconds + deltaSeconds).coerceAtLeast(1))
+        _state.value = s
+        schedule(s)
+    }
+
     fun stop() {
         job?.cancel()
         _state.value = null

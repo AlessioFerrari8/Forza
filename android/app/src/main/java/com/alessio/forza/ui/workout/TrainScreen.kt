@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -132,8 +133,8 @@ fun TrainScreen(nav: NavHostController) {
                         onAction = { newDialog = true })
                 }
                 else -> items(list, key = { it.routine.id }) { rs ->
-                    RoutineItemCard(rs, byId, active == null,
-                        onStart = { vm.start(rs.routine.id, rs.routine.new) { nav.navigate(Routes.SESSION) } },
+                    RoutineCard(rs, byId, active == null,
+                        onStart = { vm.start(rs.routine.id, rs.routine.nome) { nav.navigate(Routes.SESSION) } },
                         onEdit = { nav.navigate(Routes.routine(rs.routine.id)) },
                         onDuplicate = { vm.duplicate(rs.routine.id, copySuffix) },
                         onUp = { vm.move(rs.routine.id, -1) }, onDown = { vm.move(rs.routine.id, 1) },
@@ -158,7 +159,7 @@ fun TrainScreen(nav: NavHostController) {
 }
 
 @Composable
-private fun RoutineCard(rs: RoutineSummary, byId: Map<String, Exercise>, canStart: Boolean, onStart: () -> Unit, onEdit: () -> Unit, onDuplicate: () -> Unit, onDown: () -> Unit, onDelete: () -> Unit) {
+private fun RoutineCard(rs: RoutineSummary, byId: Map<String, Exercise>, canStart: Boolean, onStart: () -> Unit, onEdit: () -> Unit, onDuplicate: () -> Unit, onUp: () -> Unit, onDown: () -> Unit, onDelete: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     ForzaCard(onClick = onEdit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
