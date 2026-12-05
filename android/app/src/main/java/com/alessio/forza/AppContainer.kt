@@ -4,6 +4,7 @@ import android.app.Application
 import com.alessio.forza.data.db.ForzaDatabase
 import com.alessio.forza.data.repo.ExerciseRepository
 import com.alessio.forza.data.repo.WorkoutRepository
+import com.alessio.forza.platform.RestTimer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -18,4 +19,5 @@ class AppContainer(private val app: Application) {
 
     val exercises = ExerciseRepository(db, { app.assets.open("exercises-seed.json").bufferedReader().use { it.readText() } }, onChange)
     val workouts = WorkoutRepository(db, exercises, onChange)
+    val restTimer = RestTimer(app, appScope)
 }

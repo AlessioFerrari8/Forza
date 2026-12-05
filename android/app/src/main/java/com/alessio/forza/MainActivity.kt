@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import com.alessio.forza.platform.AppForeground
 import com.alessio.forza.ui.ForzaRoot
 import com.alessio.forza.ui.theme.ForzaTheme
 
@@ -21,5 +22,15 @@ class MainActivity : ComponentActivity() {
         setContent {
             ForzaRoot(container)
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        AppForeground.isForeground = true
+    }
+
+    override fun onStop() {
+        AppForeground.isForeground = false
+        super.onStop()
     }
 }
