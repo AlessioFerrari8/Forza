@@ -21,6 +21,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.io.File
+import java.time.LocalDate
 import java.time.ZoneOffset
 
 
@@ -101,6 +102,15 @@ class RepositoriesTest {
         assertNotNull(db.workouts().get(wid)!!.fineMs)
         assertEquals(null, workouts.activeWorkout.first())
         assertTrue(changes > 0)
+    }
+
+    @Test
+    fun weeklySetsUseSeedGroupsAndStreak() = runBlocking {
+        val monday = LocalDate.parse("2026-10-12")
+        pastWorkout("w1", monday.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli() + 3_600_000, 80.0 to 8, 80.0 to 8)
+        val map = workouts.weeklySets(monday).first()
+        assertEquals(mapOf("petto" to 2), map)
+        assertEquals(1, workouts.streakWeeks { LocalDate.parse("2026-10-15") }.first())
     }
 
     @Test

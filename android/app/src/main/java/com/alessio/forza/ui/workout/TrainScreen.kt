@@ -40,27 +40,37 @@ import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.data.repo.Exercise
 import com.alessio.forza.data.repo.RoutineSummary
+import com.alessio.forza.domain.Formulas
+import com.alessio.forza.ui.Labels
 import com.alessio.forza.ui.Routes
 import com.alessio.forza.ui.components.EmptyState
 import com.alessio.forza.ui.components.ForzaCard
 import com.alessio.forza.ui.components.ForzaTopBar
+import com.alessio.forza.ui.components.HBarChart
 import com.alessio.forza.ui.components.LoadingBox
 import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.SecondaryButton
 import com.alessio.forza.ui.components.SectionLabel
+import com.alessio.forza.ui.components.StatBlock
 import com.alessio.forza.ui.components.TouchMin
 import com.alessio.forza.ui.forzaViewModel
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.LocalForzaColors
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 class TrainViewModel(private val c: AppContainer) : ViewModel() {
+    private val weekStart = Formulas.isoWeekStart(LocalDate.now())
     val routines: StateFlow<List<RoutineSummary>?> = c.workouts.routineSummaries.stateIn(viewModelScope,
         SharingStarted.WhileSubscribed(5000), null)
     val active = c.workouts.activeWorkout.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val weekly = c.workouts.weeklySets(weekStart).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+    val streak = c.workouts.streakWeeks().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+    val thisWeek = c.workouts.workoutsThisWeek().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
     val exercises = c.exercises.all.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun start(routineId: String?, name: String, then: () -> Unit) = viewModelScope.launch {
@@ -85,6 +95,9 @@ fun TrainScreen(nav: NavHostController) {
     val vm = forzaViewModel { TrainViewModel(it) }
     val routines by vm.routines.collectAsStateWithLifecycle()
     val active by vm.active.collectAsStateWithLifecycle()
+    val weekly by vm.weekly.collectAsStateWithLifecycle()
+    val streak by vm.streak.collectAsStateWithLifecycle()
+    val thisWeek by vm.thisWeek.collectAsStateWithLifecycle()
     val exercises by vm.exercises.collectAsStateWithLifecycle()
     val byId = remember(exercises) { exercises.associateBy { it.id } }
     var newDialog by rememberSaveable { mutableStateOf(false) }
@@ -119,6 +132,24 @@ fun TrainScreen(nav: NavHostController) {
                     }
                 }
             }
+            item {
+                SectionLabel(stringResource(R.string.train_this_week))
+                ForzaCard {
+                    Row {
+                        StatBlock(thisWeek.toString(), stringResource(R.string.stat_workouts), Modifier.weight(1f))
+                        StatBlock(streak.toString(), stringResource(R.string.stat_streak_weeks), Modifier.weight(1f),
+                            accent = if (streak > 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                        StatBlock(weekly.values.sum().toString(), stringResource(R.string.stat_sets), Modifier.weight(1f))
+                    }
+                    if (weekly.isNotEmpty()) {
+                        Spacer(Modifier.height(16.dp))
+                        Text(stringResource(R.string.weekly_sets_by_group).uppercase(), style = MaterialTheme.typography.labelSmall, color = LocalForzaColors.current.muted)
+                        Spacer(Modifier.height(8.dp))
+                        HBarChart(weekly.entries.sortedByDescending { it.value }.map { stringResource(Labels.group(it.key)) to it.value })
+                    }
+                }
+            }
+
             item {
                 SectionLabel(stringResource(R.string.routines_title)) {
                     IconButton(onClick = { newDialog = true}) { Icon(ForzaIcons.Plus, stringResource(R.string.routine_new)) }

@@ -1,6 +1,7 @@
 package com.alessio.forza.domain
 
 import androidx.compose.runtime.mutableStateOf
+import java.time.LocalDate
 
 // Formulas shared with backend and web.
 object Formulas {
@@ -44,7 +45,37 @@ object Formulas {
         if (workoutVolume(cur) > perWorkout.values.max() + EPS) found += PrType.VOLUME
         return PrType.entries.filter { it in found }
     }
+
+    // Effective sets per primary group in the week (weekStart, weekStart + 2)
+    fun weeklySetsPerGroup(sets: Iterable<DatedSet>, weekStart: LocalDate, gruppi: (String) -> String?): Map<String, Int> {
+        val end = weekStart.plusDays(7)
+        val out = sortedMapOf<String, Int>()
+        for (s in sets) {
+            if (!s.completato || s.tipo == "riscaldamento") continue
+            if (s.data < weekStart || s.data >= end) continue
+            val g = gruppi(s.exerciseId) ?: continue
+            out[g] = (out[g] ?: 0) + 1
+        }
+        return out
+    }
+
+    // Streak of consecutive ISO weeks with at least one finished workout, counting back from the current week (which does nto break the streak while still empty)
+    fun weekStreak(workoutDays: Collection<LocalDate>, today: LocalDate): Int {
+        val weeks = workoutDays.map { isoWeekStart(it) }.toSet()
+        var cursor = isoWeekStart(today)
+        if (cursor !in weeks) cursor = cursor.minusWeeks(1)
+        var n = 0
+        while (cursor !in weeks) {
+            n++
+            cursor = cursor.minusWeeks(1)
+        }
+        return n
+    }
+
+    fun isoWeekStart(d: LocalDate): LocalDate = d.minusDays((d.dayOfWeek.value - 1).toLong())
 }
+
+
 
 data class SetData(
     val tipo: String = "normale",
@@ -53,5 +84,7 @@ data class SetData(
     val completato: Boolean = true,
     val workoutId: String = "",
 )
+
+data class DatedSet(val exerciseId: String, val data: LocalDate, val tipo: String, val completato: Boolean)
 
 enum class PrType(val wire: String) { PESO_MAX("peso_max"), REPS_MAX("reps_max"), E1RM("e1rm"), VOLUME("volume") }

@@ -39,4 +39,5 @@
     <string name="stat_best_e1rm">1RM stimato</string>
     <string name="stat_max_weight">Peso max</string>
     <string name="stat_sessions">Sessioni</string>
+    <string name="weekly_sets_by_group">Serie per gruppo muscolare</string>
 </resources>

@@ -7,10 +7,12 @@ import com.alessio.forza.data.db.RoutineExercise
 import com.alessio.forza.data.db.SetWithTime
 import com.alessio.forza.data.db.Workout
 import com.alessio.forza.data.db.WorkoutSet
+import com.alessio.forza.domain.DatedSet
 import com.alessio.forza.domain.Formulas
 import com.alessio.forza.domain.Ids
 import com.alessio.forza.domain.PrType
 import com.alessio.forza.domain.SetData
+import com.alessio.forza.ui.today
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -330,6 +332,28 @@ class WorkoutRepository(
                 byW[w.id].orEmpty().map { it.exerciseId }.distinct().size)
         }
     }
+
+    fun streakWeeks(today: () -> LocalDate = { LocalDate.now(zone()) }): Flow<Int> =
+        workouts.observeFinished().map { ws -> Formulas.weekStreak(ws.map { it.inizioMs.toDate() }, today()) }
+
+    fun workoutsThisWeek(today: () -> LocalDate = { LocalDate.now(zone()) }): Flow<Int> =
+        workouts.observeFinished().map { ws ->
+            val start = Formulas.isoWeekStart(today())
+            ws.count { val d = it.inizioMs.toDate(); d >= start && d < start.plusDays(7) }
+        }
+
+    // Effective sets per primary muscle group in the ISO week of [weekStart]
+    fun weeklySets(weekStart: LocalDate): Flow<Map<String, Int>> {
+        val fromMs = weekStart.atStartOfDay(zone()).toInstant().toEpochMilli()
+        return combine(sets.observeFinishedSince(fromMs), exercises.all) { ss, ex ->
+            val groups = ex.associate { it.id to it.gruppoPrimario }
+            Formulas.weeklySetsPerGroup(
+                ss.map { DatedSet(it.exerciseId, it.inizioMs.toDate(), it.tipo, it.completato) },
+                weekStart,
+            ) { groups[it] }
+        }
+    }
+
 
     fun progress(exerciseId: String): Flow<List<ProgressPoint>> =
         sets.observeExerciseHistory(exerciseId).map { rows ->
