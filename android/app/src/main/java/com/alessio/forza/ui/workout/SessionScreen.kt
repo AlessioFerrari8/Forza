@@ -2,10 +2,14 @@ package com.alessio.forza.ui.workout
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.graphics.drawable.Animatable
 import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.Animatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -45,8 +49,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -93,6 +100,7 @@ import com.alessio.forza.ui.parseDecimal
 import com.alessio.forza.ui.theme.CardShape
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.LocalForzaColors
+import com.alessio.forza.ui.theme.LocalReducedMotion
 import com.alessio.forza.ui.theme.NumberStyle
 import com.alessio.forza.ui.theme.TagShape
 import com.alessio.forza.ui.weightUnit
@@ -105,6 +113,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SessionViewModel(private val c: AppContainer):  ViewModel() {
@@ -494,14 +503,14 @@ private fun ActiveSet(
 
 @Composable
 private fun RestBar(state: RestState, onAdd: (Int) -> Unit, onSkip: () -> Unit) {
-    val remaning by produceState((state.endAtMs - System.currentTimeMillis()).coerceAtLeast(0), state) {
+    val remaining by produceState((state.endAtMs - System.currentTimeMillis()).coerceAtLeast(0), state) {
         while (true) {
             value = (state.endAtMs - System.currentTimeMillis()).coerceAtLeast(0)
             if (value == 0L) break
             delay(250)
         }
     }
-    val frac = (remaning / (state.totalSeconds * 1000f)).coerceIn(0f, 1f)
+    val frac = (remaining / (state.totalSeconds * 1000f)).coerceIn(0f, 1f)
     val primary = MaterialTheme.colorScheme.primary
     val track = LocalForzaColors.current.track
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, tonalElevation = 0.dp) {
@@ -510,7 +519,7 @@ private fun RestBar(state: RestState, onAdd: (Int) -> Unit, onSkip: () -> Unit) 
                 drawRect(track)
                 drawRect(primary, size = Size(size.width * frac, size.height))
             }
-            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Alignment.CenterVertically) {
+            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
                     Text(stringResource(R.string.rest_label).uppercase(), style = MaterialTheme.typography.labelSmall,
                         color = LocalForzaColors.current.muted)
@@ -530,9 +539,12 @@ private fun RestBar(state: RestState, onAdd: (Int) -> Unit, onSkip: () -> Unit) 
 @Composable
 private fun SummaryDialog(s: WorkoutSummary, byId: Map<String, Exercise>, onDone: () -> Unit) {
     val unit = weightUnit()
+    val pr = LocalForzaColors.current.pr
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        if (s.prs.isNotEmpty()) Celebration()
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.summary_title).uppercase(), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center,
+            Text(stringResource(if (s.prs.isEmpty()) R.string.summary_title else R.string.summary_title_pr).uppercase(), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center,
+                color = if (s.prs.isEmpty()) MaterialTheme.colorScheme.onBackground else pr,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             Spacer(Modifier.height(24.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -541,8 +553,39 @@ private fun SummaryDialog(s: WorkoutSummary, byId: Map<String, Exercise>, onDone
                     stringResource(R.string.stat_volume), unit = unit)
                 com.alessio.forza.ui.components.StatBlock(s.effectiveSets.toString(), stringResource(R.string.stat_sets))
             }
+            if (s.prs.isNotEmpty()) {
+                Spacer(Modifier.height(24.dp))
+                s.prs.forEach { e ->
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                        Icon(ForzaIcons.Trophy, null, tint = pr, modifier = Modifier.size(22.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(exerciseName(byId[e.exerciseId]) + ": " + e.types.map { stringResource(Labels.pr(it)) }.joinToString(", "),
+                            style = MaterialTheme.typography.titleMedium)
+                    }
+                }
+            }
             Spacer(Modifier.height(32.dp))
             PrimaryButton(stringResource(R.string.action_done), onDone, modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
+
+// Rain of colored "plates"; disabled when system animations are reduced
+@Composable
+private fun Celebration() {
+    if (LocalReducedMotion.current) return
+    val c = LocalForzaColors.current
+    val colors = listOf(c.protein, c.carbs, c.fat, c.fibre, c.pr)
+    val pieces = remember { List(48) { Triple(Random.nextFloat(), Random.nextFloat() * 0.6f + 0.4f, Random.nextFloat() * 360f) } }
+    val t = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { t.animateTo(1f, tween(2200, easing = LinearEasing)) }
+    Canvas(Modifier.fillMaxSize()) {
+        pieces.forEachIndexed { i, (x, speed, rot) ->
+            val y = (t.value * speed * 1.3f) * size.height - 40f
+            val px = x * size.width
+            rotate(rot + t.value * 360f * speed, Offset(px, y)) {
+                drawRect(colors[i % colors.size].copy(alpha = 1f - t.value * 0.6f), Offset(px - 10f, y - 4f), Size(20f, 8f))
+            }
         }
     }
 }

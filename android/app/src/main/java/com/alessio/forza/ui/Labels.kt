@@ -2,6 +2,7 @@ package com.alessio.forza.ui
 
 import androidx.annotation.StringRes
 import com.alessio.forza.R
+import com.alessio.forza.domain.PrType
 
 // Backend vocabularies (app/schemas/enum.py) -> localized labels
 object Labels {
@@ -48,6 +49,11 @@ object Labels {
         "riscaldamento" -> R.string.set_riscaldamento_short; "drop" -> R.string.set_drop_short
         "cedimento" -> R.string.set_cedimento_short
         else -> R.string.set_normale_short
+    }
+
+    @StringRes fun pr(p: PrType): Int = when (p) {
+        PrType.PESO_MAX -> R.string.pr_peso_max; PrType.REPS_MAX -> R.string.pr_reps_max
+        PrType.E1RM -> R.string.pr_e1rm; PrType.VOLUME -> R.string.pr_volume
     }
 
 

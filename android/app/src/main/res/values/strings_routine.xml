@@ -2,6 +2,11 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
     <string name="field_reps_target">Reps obiettivo</string>
     <string name="field_rest">Recupero</string>
+    <string name="field_sets">Serie</string>
+    <string name="pr_e1rm">1RM stimato</string>
+    <string name="pr_peso_max">peso massimo</string>
+    <string name="pr_reps_max">più ripetizioni</string>
+    <string name="pr_volume">volume</string>
     <string name="rest_channel_done">Fine recupero</string>
     <string name="rest_channel_running">Recupero in corso</string>
     <string name="rest_go">Via!</string>
