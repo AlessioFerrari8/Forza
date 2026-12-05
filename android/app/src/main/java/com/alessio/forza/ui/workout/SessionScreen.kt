@@ -7,6 +7,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,6 +71,7 @@ import com.alessio.forza.ui.components.NumberField
 import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.SecondaryButton
 import com.alessio.forza.ui.components.Stepper
+import com.alessio.forza.ui.components.TagChip
 import com.alessio.forza.ui.components.TouchGym
 import com.alessio.forza.ui.fmtDuration
 import com.alessio.forza.ui.fmtWeight
@@ -365,6 +368,7 @@ private fun CompleteButton(done: Boolean, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ActiveSet(
     n: Int, s: WorkoutSet, ex: Exercise?, prev: WorkoutSet?, onUpdate: (WorkoutSet) -> Unit,
@@ -404,6 +408,23 @@ private fun ActiveSet(
                 Stepper(r.toString(), stringResource(R.string.field_reps),
                     { onUpdate(s.copy(reps = (r - 1).coerceAtLeast(0)))}, { onUpdate(s.copy(reps = r+ 1)) },
                     minusDesc = minus, plusDesc = plus, modifier = Modifier.fillMaxWidth())
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(R.string.field_set_type).uppercase(), style = MaterialTheme.typography.labelSmall, color = LocalForzaColors.current.muted)
+            Spacer(Modifier.height(4.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Labels.SET_TYPES.forEach { t -> TagChip(stringResource(Labels.setType(t)), s.tipo == t, { onUpdate(s.copy(tipo = t)) }) }
+            }
+            if (ex?.tipo != "tempo") {
+                Spacer(Modifier.height(10.dp))
+                Text(stringResource(R.string.field_rpe).uppercase(), style = MaterialTheme.typography.labelSmall, color = LocalForzaColors.current.muted)
+                Spacer(Modifier.height(4.dp))
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TagChip("-", s.rpe == null, { onUpdate(s.copy(rpe = null)) })
+                    listOf(6.0, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0).forEach { v ->
+                        TagChip(Units.format(v), s.rpe == v, { onUpdate(s.copy(rpe = v)) })
+                    }
+                }
             }
             Spacer(Modifier.height(12.dp))
             PrimaryButton(

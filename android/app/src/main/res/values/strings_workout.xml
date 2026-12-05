@@ -31,6 +31,8 @@
     <string name="field_duration">Durata</string>
     <string name="field_extra_load">Carico extra</string>
     <string name="field_reps">Ripetizioni</string>
+    <string name="field_rpe">RPE (sforzo percepito)</string>
+    <string name="field_set_type">Tipo di serie</string>
     <string name="field_weight">Peso</string>
     <string name="grp_abduttori">Abduttori</string>
     <string name="grp_addominali">Addominali</string>
