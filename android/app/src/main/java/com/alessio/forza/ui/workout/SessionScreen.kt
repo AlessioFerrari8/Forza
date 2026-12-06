@@ -98,6 +98,7 @@ import com.alessio.forza.ui.forzaViewModel
 import com.alessio.forza.ui.navigateTab
 import com.alessio.forza.ui.parseDecimal
 import com.alessio.forza.ui.theme.CardShape
+import com.alessio.forza.ui.theme.ControlShape
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.LocalForzaColors
 import com.alessio.forza.ui.theme.LocalReducedMotion
@@ -372,7 +373,7 @@ private fun prevText(p: WorkoutSet, ex: Exercise?, unit: String, lb: Boolean): S
 @Composable
 private fun SetBadge(n: Int, tipo: String, done: Boolean) {
     val bg = if (done) LocalForzaColors.current.success else MaterialTheme.colorScheme.surfaceContainerHighest
-    Box(Modifier.size(36.dp).background(bg, TagShape), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(36.dp).background(bg, ControlShape), contentAlignment = Alignment.Center) {
         Text(if (tipo == "normale") n.toString() else stringResource(Labels.setTypeShort(tipo)),
             style = NumberStyle, color = if (done) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface)
     }
@@ -407,7 +408,7 @@ private fun CompactSet(n: Int, s: WorkoutSet, ex: Exercise?, onClick: () -> Unit
 private fun CompleteButton(done: Boolean, onClick: () -> Unit) {
     val desc = stringResource(if (done) R.string.set_undo else R.string.set_complete)
     Surface(
-        onClick = onClick, shape = TagShape,
+        onClick = onClick, shape = ControlShape,
         color = if (done) LocalForzaColors.current.success else Color.Transparent,
         border = BorderStroke(2.dp, if (done) LocalForzaColors.current.success else MaterialTheme.colorScheme.outline),
         modifier = Modifier.size(TouchGym).semantics { contentDescription = desc },

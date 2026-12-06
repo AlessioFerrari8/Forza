@@ -1,5 +1,6 @@
 package com.alessio.forza.ui.components
 
+import android.service.controls.ControlsProviderService
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -110,7 +111,7 @@ fun ForzaCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, cont
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
                   icon: ImageVector? = null, loading: Boolean = false) {
     Button(
-        onClick = onClick, enabled = enabled && !loading, shape = TagShape,
+        onClick = onClick, enabled = enabled && !loading, shape = ControlShape,
         modifier = modifier.heightIn(min = TouchGym),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
     ) {
@@ -127,7 +128,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
                     icon: ImageVector? = null) {
     OutlinedButton(
-        onClick = onClick, enabled = enabled, shape = TagShape, modifier = modifier.heightIn(min = TouchMin),
+        onClick = onClick, enabled = enabled, shape = ControlShape, modifier = modifier.heightIn(min = TouchMin),
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
     ) {
@@ -146,7 +147,7 @@ fun GhostButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
 
 @Composable
 fun SquareIconButton(icon: ImageVector, contentDescription: String, onClick: () -> Unit, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = TouchGym, enabled: Boolean = true) {
-    FilledTonalIconButton(onClick = onClick, enabled = enabled, shape = TagShape, modifier = modifier.size(size)) {
+    FilledTonalIconButton(onClick = onClick, enabled = enabled, shape = ControlShape, modifier = modifier.size(size)) {
         Icon(icon, contentDescription)
     }
 }
@@ -157,7 +158,7 @@ fun TagChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modi
     val accent = color ?: MaterialTheme.colorScheme.primary
     Surface(
         onClick = onClick,
-        shape = TagShape,
+        shape = ControlShape,
         color = if (selected) accent else Color.Transparent,
         contentColor = if (selected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(1.5.dp, if (selected) accent else MaterialTheme.colorScheme.outline),
@@ -188,7 +189,7 @@ fun StatBlock(value: String, label: String, modifier: Modifier = Modifier, accen
 fun EmptyState(icon: ImageVector, title: String, body: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
     Column(modifier.fillMaxWidth().padding(vertical = 40.dp, horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(72.dp).border(2.dp, MaterialTheme.colorScheme.outline, TagShape),
+            Modifier.size(72.dp).border(2.dp, MaterialTheme.colorScheme.outline, ControlShape),
             contentAlignment = Alignment.Center,
         ) { Icon(icon, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.primary) }
         Spacer(Modifier.height(16.dp))

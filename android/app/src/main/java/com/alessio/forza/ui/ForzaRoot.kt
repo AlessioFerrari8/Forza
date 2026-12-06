@@ -38,7 +38,7 @@ object Routes {
 
 @Composable
 fun ForzaRoot(container: AppContainer) {
-    ForzaTheme(dark = true, dynamic = false) {
+    ForzaTheme(dark = true) {
         CompositionLocalProvider(LocalContainer provides container) {
             MainNav()
         }
