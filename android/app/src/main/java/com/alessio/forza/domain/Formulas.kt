@@ -65,7 +65,7 @@ object Formulas {
         var cursor = isoWeekStart(today)
         if (cursor !in weeks) cursor = cursor.minusWeeks(1)
         var n = 0
-        while (cursor !in weeks) {
+        while (cursor in weeks) {
             n++
             cursor = cursor.minusWeeks(1)
         }
