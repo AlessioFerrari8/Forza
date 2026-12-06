@@ -58,9 +58,9 @@ private fun MainNav() {
                 navArgument("target") { type = NavType.StringType })) { e ->
                 ExerciseLibraryScreen(nav, e.arguments?.getString("mode") ?: "browse", e.arguments?.getString("target") ?: "-")
             }
-            composable("exercise/$id") { e -> ExerciseDetailScreen(nav, e.arguments?.getString("id").orEmpty()) }
-            composable("routine/$id") { e -> RoutineEditorScreen(nav, e.arguments?.getString("id").orEmpty()) }
-            composable("workout/$id") { e -> WorkoutDetailScreen(nav, e.arguments?.getString("id").orEmpty()) }
+            composable("exercise/{id}") { e -> ExerciseDetailScreen(nav, e.arguments?.getString("id").orEmpty()) }
+            composable("routine/{id}") { e -> RoutineEditorScreen(nav, e.arguments?.getString("id").orEmpty()) }
+            composable("workout/{id}") { e -> WorkoutDetailScreen(nav, e.arguments?.getString("id").orEmpty()) }
         }
     }
 }
