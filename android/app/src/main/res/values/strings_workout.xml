@@ -75,6 +75,7 @@
     <string name="session_none_title">Nessuna sessione attiva</string>
     <string name="session_previous">Volta scorsa</string>
     <string name="session_remove_exercise">Rimuovi esercizio</string>
+    <string name="session_resume_named">Riprendi: %1$s</string>
     <string name="session_resume">Riprendi</string>
     <string name="session_set_n">Serie %1$d</string>
     <string name="session_start">Inizia</string>
@@ -96,13 +97,16 @@
     <string name="set_undo">Segna da fare</string>
     <string name="stat_duration">Durata</string>
     <string name="stat_sets">Serie</string>
+    <string name="stat_streak">Di fila</string>
     <string name="stat_streak_weeks">Settimane di fila</string>
     <string name="stat_volume">Volume</string>
     <string name="stat_workouts">Allenamenti</string>
     <string name="summary_title">Sessione salvata</string>
     <string name="summary_title_pr">Nuovo record!</string>
     <string name="train_this_week">Questa settimana</string>
+    <string name="unit_weeks">sett.</string>
     <string name="unknown_exercise">Esercizio sconosciuto</string>
+    <string name="weekly_sets_empty">Nessuna serie completata questa settimana.</string>
     <string name="workout_delete_body">Verrà rimosso dallo storico e dai record.</string>
     <string name="workout_delete_q">Eliminare l\'allenamento</string>
 </resources>
