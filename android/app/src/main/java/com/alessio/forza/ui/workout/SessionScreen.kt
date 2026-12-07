@@ -82,6 +82,7 @@ import com.alessio.forza.platform.RestState
 import com.alessio.forza.ui.Labels
 import com.alessio.forza.ui.LocalUseLb
 import com.alessio.forza.ui.Routes
+import com.alessio.forza.ui.components.Chip
 import com.alessio.forza.ui.components.EmptyState
 import com.alessio.forza.ui.components.ForzaTopBar
 import com.alessio.forza.ui.components.GhostButton
@@ -90,7 +91,6 @@ import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.SecondaryButton
 import com.alessio.forza.ui.components.SquareIconButton
 import com.alessio.forza.ui.components.Stepper
-import com.alessio.forza.ui.components.TagChip
 import com.alessio.forza.ui.components.TouchGym
 import com.alessio.forza.ui.fmtDuration
 import com.alessio.forza.ui.fmtWeight
@@ -103,7 +103,6 @@ import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.LocalForzaColors
 import com.alessio.forza.ui.theme.LocalReducedMotion
 import com.alessio.forza.ui.theme.NumberStyle
-import com.alessio.forza.ui.theme.TagShape
 import com.alessio.forza.ui.weightUnit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -464,16 +463,16 @@ private fun ActiveSet(
             Text(stringResource(R.string.field_set_type).uppercase(), style = MaterialTheme.typography.labelSmall, color = LocalForzaColors.current.muted)
             Spacer(Modifier.height(4.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Labels.SET_TYPES.forEach { t -> TagChip(stringResource(Labels.setType(t)), s.tipo == t, { onUpdate(s.copy(tipo = t)) }) }
+                Labels.SET_TYPES.forEach { t -> Chip(stringResource(Labels.setType(t)), s.tipo == t, { onUpdate(s.copy(tipo = t)) }) }
             }
             if (ex?.tipo != "tempo") {
                 Spacer(Modifier.height(10.dp))
                 Text(stringResource(R.string.field_rpe).uppercase(), style = MaterialTheme.typography.labelSmall, color = LocalForzaColors.current.muted)
                 Spacer(Modifier.height(4.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TagChip("-", s.rpe == null, { onUpdate(s.copy(rpe = null)) })
+                    Chip("-", s.rpe == null, { onUpdate(s.copy(rpe = null)) })
                     listOf(6.0, 7.0, 7.5, 8.0, 8.5, 9.0, 9.5, 10.0).forEach { v ->
-                        TagChip(Units.format(v), s.rpe == v, { onUpdate(s.copy(rpe = v)) })
+                        Chip(Units.format(v), s.rpe == v, { onUpdate(s.copy(rpe = v)) })
                     }
                 }
             }

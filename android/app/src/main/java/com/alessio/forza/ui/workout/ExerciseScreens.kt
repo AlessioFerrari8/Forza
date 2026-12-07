@@ -50,6 +50,7 @@ import com.alessio.forza.ui.Labels
 import com.alessio.forza.ui.LocalUseLb
 import com.alessio.forza.ui.Routes
 import com.alessio.forza.ui.components.ChartPoint
+import com.alessio.forza.ui.components.Chip
 import com.alessio.forza.ui.components.EmptyState
 import com.alessio.forza.ui.components.ForzaCard
 import com.alessio.forza.ui.components.ForzaTopBar
@@ -58,7 +59,6 @@ import com.alessio.forza.ui.components.LoadingBox
 import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.SectionLabel
 import com.alessio.forza.ui.components.StatBlock
-import com.alessio.forza.ui.components.TagChip
 import com.alessio.forza.ui.components.TouchMin
 import com.alessio.forza.ui.fmtShortDate
 import com.alessio.forza.ui.fmtWeight
@@ -115,8 +115,8 @@ fun ExerciseLibraryScreen(nav: NavHostController, mode: String, target: String) 
             Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
         ) {
-            item { TagChip(stringResource(R.string.filter_all), group == null, { group = null }) }
-            items(Labels.GROUPS) { g -> TagChip(stringResource(Labels.group(g)), group == g, { group = if (group == g) null else g })}
+            item { Chip(stringResource(R.string.filter_all), group == null, { group = null }) }
+            items(Labels.GROUPS) { g -> Chip(stringResource(Labels.group(g)), group == g, { group = if (group == g) null else g })}
         }
         when {
             all == null -> LoadingBox()
@@ -176,15 +176,15 @@ fun NewExerciseScreen(nav: NavHostController) {
                 singleLine = true, modifier = Modifier.fillMaxWidth())
             SectionLabel(stringResource(R.string.exercise_group))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Labels.GROUPS.forEach { g -> TagChip(stringResource(Labels.group(g)), gruppo == g, { gruppo = g }) }
+                Labels.GROUPS.forEach { g -> Chip(stringResource(Labels.group(g)), gruppo == g, { gruppo = g }) }
             }
             SectionLabel(stringResource(R.string.exercise_equipment))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Labels.EQUIPMENT.forEach { a -> TagChip(stringResource(Labels.equipment(a)), attrezzo == a, { attrezzo = a }) }
+                Labels.EQUIPMENT.forEach { a -> Chip(stringResource(Labels.equipment(a)), attrezzo == a, { attrezzo = a }) }
             }
             SectionLabel(stringResource(R.string.exercise_type))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Labels.EXERCISE_TYPES.forEach { t -> TagChip(stringResource(Labels.exerciseType(t)), tipo == t, { tipo = t }) }
+                Labels.EXERCISE_TYPES.forEach { t -> Chip(stringResource(Labels.exerciseType(t)), tipo == t, { tipo = t }) }
             }
             Spacer(Modifier.height(24.dp))
         }
@@ -239,9 +239,9 @@ fun ExerciseDetailScreen(nav: NavHostController, id: String) {
                     }
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TagChip(stringResource(R.string.metric_e1rm), metric == 0, { metric = 0 })
-                        TagChip(stringResource(R.string.metric_weight), metric == 1, { metric = 1 })
-                        TagChip(stringResource(R.string.metric_volume), metric == 2, { metric = 2 })
+                        Chip(stringResource(R.string.metric_e1rm), metric == 0, { metric = 0 })
+                        Chip(stringResource(R.string.metric_weight), metric == 1, { metric = 1 })
+                        Chip(stringResource(R.string.metric_volume), metric == 2, { metric = 2 })
                     }
                     Spacer(Modifier.height(12.dp))
                     val chart = pts.map { p ->
