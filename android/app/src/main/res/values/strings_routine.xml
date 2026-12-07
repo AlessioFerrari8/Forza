@@ -23,7 +23,7 @@
     <string name="rest_notif_done_title">Recupero finito</string>
     <string name="rest_notif_running">Recupero</string>
     <string name="rest_plus">Aggiungi 15 secondi</string>
-    <string name="rest_skip">Salta il recupero</string>
+    <string name="rest_skip">Salta</string>
     <string name="routine_add_exercise">Aggiungi esercizio</string>
     <string name="routine_copy_suffix">(copia)</string>
     <string name="routine_delete_body">Gli allenamenti già fatti restano nello storico.</string>

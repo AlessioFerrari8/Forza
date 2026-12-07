@@ -57,8 +57,13 @@
     <string name="history_empty_body">Le sessioni concluse compariranno qui</string>
     <string name="history_empty_title">Nessun allenamento</string>
     <string name="history_title">Storico</string>
+    <string name="rpe_none">Nessuno</string>
     <string name="session_add_exercise">Aggiungi esercizio</string>
-    <string name="session_add_set">+ Serie</string>
+    <string name="session_add_set">Aggiungi serie</string>
+    <string name="session_col_prev">Prima</string>
+    <string name="session_col_reps">Reps</string>
+    <string name="session_col_seconds">Secondi</string>
+    <string name="session_col_set">Serie</string>
     <string name="session_discard">Annulla sessione</string>
     <string name="session_discard_body">La sessione e tutte le serie verranno eliminate.</string>
     <string name="session_discard_q">Annullare la sessione?</string>
@@ -67,7 +72,10 @@
     <string name="session_empty_title">Sessione libera</string>
     <string name="session_finish">Termina</string>
     <string name="session_finish_body">Salvo la sessione e controllo i record personali</string>
-    <string name="session_finish_pending">%1$d serie non completate verranno scartate</string>
+    <plurals name="session_finish_pending">
+        <item quantity="one">%1$d serie non completata verrà scartata.</item>
+        <item quantity="other">%1$d serie non completate verranno scartate.</item>
+    </plurals>
     <string name="session_finish_q">Terminare la sessione?</string>
     <string name="session_free_name">Allenamento libero</string>
     <string name="session_in_progress">Sessione in corso</string>
@@ -75,14 +83,23 @@
     <string name="session_none_title">Nessuna sessione attiva</string>
     <string name="session_previous">Volta scorsa</string>
     <string name="session_remove_exercise">Rimuovi esercizio</string>
+    <string name="session_reps_of">Ripetizioni della serie %1$d</string>
     <string name="session_resume_named">Riprendi: %1$s</string>
     <string name="session_resume">Riprendi</string>
+    <string name="session_seconds_of">Secondi della serie %1$d</string>
     <string name="session_set_n">Serie %1$d</string>
+    <string name="session_set_options">Opzioni della serie %1$d</string>
+    <plurals name="session_sets_done">
+        <item quantity="one">%1$d serie fatta</item>
+        <item quantity="other">%1$d serie fatte</item>
+    </plurals>
     <string name="session_start">Inizia</string>
     <string name="session_start_empty">Sessione libera</string>
     <string name="session_title">Sessione</string>
+    <string name="session_weight_of">Peso della serie %1$d in %2$s</string>
     <string name="set_cedimento">A cedimento</string>
     <string name="set_cedimento_short">C</string>
+    <string name="set_complete_n">Serie %1$d fatta</string>
     <string name="set_complete">Segna serie fatta</string>
     <string name="set_complete_cta">Serie fatta</string>
     <string name="set_delete">Elimina serie</string>
