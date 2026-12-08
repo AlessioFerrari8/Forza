@@ -54,8 +54,12 @@
     <string name="grp_spalle">Spalle</string>
     <string name="grp_trapezi">Trapezi</string>
     <string name="grp_tricipiti">Tricipiti</string>
-    <string name="history_empty_body">Le sessioni concluse compariranno qui</string>
+    <string name="history_empty_body">Qui trovi le sessioni che hai terminato.</string>
     <string name="history_empty_title">Nessun allenamento</string>
+    <plurals name="history_exercises">
+        <item quantity="one">%1$d esercizio</item>
+        <item quantity="other">%1$d esercizi</item>
+    </plurals>
     <string name="history_title">Storico</string>
     <string name="rpe_none">Nessuno</string>
     <string name="session_add_exercise">Aggiungi esercizio</string>
