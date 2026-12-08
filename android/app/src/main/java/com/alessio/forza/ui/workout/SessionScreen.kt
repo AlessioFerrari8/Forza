@@ -8,6 +8,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -104,6 +106,7 @@ import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.SecondaryButton
 import com.alessio.forza.ui.components.SheetAction
 import com.alessio.forza.ui.components.SquareIconButton
+import com.alessio.forza.ui.components.StatBlock
 import com.alessio.forza.ui.components.Stepper
 import com.alessio.forza.ui.components.TouchGym
 import com.alessio.forza.ui.components.TouchMin
@@ -128,6 +131,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.random.Random
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -661,89 +666,86 @@ private fun RestBar(state: RestState, onAdd: (Int) -> Unit, onSkip: () -> Unit) 
         }
     }
     val frac = (remaining / (state.totalSeconds * 1000f)).coerceIn(0f, 1f)
-    val primary = MaterialTheme.colorScheme.primary
-    val track = LocalForzaColors.current.track
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, tonalElevation = 0.dp) {
-        Column {
-            Canvas(Modifier
-                .fillMaxWidth()
-                .height(4.dp)) {
+    val green = LocalForzaColors.current.success
+    val track = MaterialTheme.colorScheme.surfaceContainerHigh
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+        Column(Modifier.navigationBarsPadding()) {
+            Canvas(Modifier.fillMaxWidth().height(6.dp)) {
                 drawRect(track)
-                drawRect(primary, size = Size(size.width * frac, size.height))
+                drawRect(green, size = Size(size.width * frac, size.height))
             }
-            Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier
-                    .weight(1f)
-                    .semantics { liveRegion = LiveRegionMode.Polite }) {
-                    Text(stringResource(R.string.rest_label).uppercase(), style = MaterialTheme.typography.labelSmall,
-                        color = LocalForzaColors.current.muted)
-                    Text(if (remaining == 0L) stringResource(R.string.rest_go) else fmtDuration(remaining + 999),
-                        style = NumberStyle.copy(fontSize = 32.sp), color = primary)
+            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val minusDesc = stringResource(R.string.rest_minus)
+                val plusDesc = stringResource(R.string.rest_plus)
+                SecondaryButton("-15", { onAdd(-15) }, Modifier.semantics { contentDescription = minusDesc }, large = true)
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    MetaText(stringResource(R.string.rest_label))
+                    val done = remaining == 0L
+                    Text(if (done) stringResource(R.string.rest_go) else fmtDuration(remaining + 999),
+                        style = NumberStyle.copy(fontSize = 44.sp, lineHeight = 44.sp),
+                        modifier = if (done) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier)
                 }
-                SquareIconButton(ForzaIcons.Minus, stringResource(R.string.rest_minus), { onAdd(-15) })
-                Spacer(Modifier.width(6.dp))
-                SquareIconButton(ForzaIcons.Plus, stringResource(R.string.rest_plus), { onAdd(15) })
-                Spacer(Modifier.width(6.dp))
-                SquareIconButton(ForzaIcons.Close, stringResource(R.string.rest_skip), onSkip)
+                SecondaryButton("+15", { onAdd(15) }, Modifier.semantics { contentDescription = plusDesc }, large = true)
+                PrimaryButton(stringResource(R.string.rest_skip), onSkip, large = true)
             }
         }
     }
 }
 
 @Composable
-private fun SummaryDialog(s: WorkoutSummary, byId: Map<String, Exercise>, onDone: () -> Unit) {
+private fun SummaryScreen(s: WorkoutSummary, byId: Map<String, Exercise>, onDone: () -> Unit) {
     val unit = weightUnit()
     val pr = LocalForzaColors.current.pr
-    Box(Modifier
-        .fillMaxSize()
-        .background(MaterialTheme.colorScheme.background)) {
-        if (s.prs.isNotEmpty()) Celebration()
-        Column(Modifier
-            .fillMaxSize()
-            .padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(if (s.prs.isEmpty()) R.string.summary_title else R.string.summary_title_pr).uppercase(), style = MaterialTheme.typography.displaySmall, textAlign = TextAlign.Center,
-                color = if (s.prs.isEmpty()) MaterialTheme.colorScheme.onBackground else pr,
+    val record = s.prs.isNotEmpty()
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        if (record) PlateBurst()
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center) {
+            Text(stringResource(if (record) R.string.summary_title_pr else R.string.summary_title).uppercase(), style = MaterialTheme.typography.displayLarge,
+                color = if (record) pr else MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            Spacer(Modifier.height(24.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                com.alessio.forza.ui.components.StatBlock(fmtDuration(s.durationMs), stringResource(R.string.stat_duration))
-                com.alessio.forza.ui.components.StatBlock(Units.format(Units.toDisplay(s.volumeKg, LocalUseLb.current), 0),
-                    stringResource(R.string.stat_volume), unit = unit)
-                com.alessio.forza.ui.components.StatBlock(s.effectiveSets.toString(), stringResource(R.string.stat_sets))
+            Spacer(Modifier.height(32.dp))
+            Row {
+                StatBlock(fmtDuration(s.durationMs), stringResource(R.string.stat_duration), Modifier.weight(1f))
+                StatBlock(Units.format(Units.toDisplay(s.volumeKg, LocalUseLb.current), 0),
+                    stringResource(R.string.stat_volume), Modifier.weight(1f), unit = unit)
+                StatBlock(s.effectiveSets.toString(), stringResource(R.string.stat_sets), Modifier.weight(1f))
             }
-            if (s.prs.isNotEmpty()) {
-                Spacer(Modifier.height(24.dp))
+            if (record) {
+                Spacer(Modifier.height(32.dp))
                 s.prs.forEach { e ->
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
+                    Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(ForzaIcons.Trophy, null, tint = pr, modifier = Modifier.size(22.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(exerciseName(byId[e.exerciseId]) + ": " + e.types.map { stringResource(Labels.pr(it)) }.joinToString(", "),
-                            style = MaterialTheme.typography.titleMedium)
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text(exerciseName(byId[e.exerciseId]), style = MaterialTheme.typography.titleMedium)
+                            Text(e.types.map { stringResource(Labels.pr(it)) }.joinToString(", "),
+                                style = MaterialTheme.typography.bodySmall, color = LocalForzaColors.current.muted)
+                        }
                     }
                 }
             }
-            Spacer(Modifier.height(32.dp))
-            PrimaryButton(stringResource(R.string.action_done), onDone, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(40.dp))
+            PrimaryButton(stringResource(R.string.action_done), onDone, Modifier.fillMaxWidth(), large = true)
         }
     }
 }
 
-// Rain of colored "plates"; disabled when system animations are reduced
+// Plates in the four colors burst out from the centre. Nothing is drawn when animations are off
 @Composable
-private fun Celebration() {
+private fun PlateBurst() {
     if (LocalReducedMotion.current) return
     val c = LocalForzaColors.current
-    val colors = listOf(c.protein, c.carbs, c.fat, c.fibre, c.pr)
-    val pieces = remember { List(48) { Triple(Random.nextFloat(), Random.nextFloat() * 0.6f + 0.4f, Random.nextFloat() * 360f) } }
+    val colors = listOf(c.protein, c.fat, c.carbs, c.success)
+    val plates = remember { List(28) { Triple(Random.nextFloat() * 6.283f, 0.5f + Random.nextFloat() * 0.6f, 10f + Random.nextFloat() * 14f) } }
     val t = remember { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(Unit) { t.animateTo(1f, tween(2200, easing = LinearEasing)) }
+    LaunchedEffect(Unit) { t.animateTo(1f, tween(1400, easing = FastOutSlowInEasing)) }
     Canvas(Modifier.fillMaxSize()) {
-        pieces.forEachIndexed { i, (x, speed, rot) ->
-            val y = (t.value * speed * 1.3f) * size.height - 40f
-            val px = x * size.width
-            rotate(rot + t.value * 360f * speed, Offset(px, y)) {
-                drawRect(colors[i % colors.size].copy(alpha = 1f - t.value * 0.6f), Offset(px - 10f, y - 4f), Size(20f, 8f))
-            }
+        val centre = Offset(size.width / 2, size.height * 0.4f)
+        val reach = size.maxDimension * 0.6f
+        plates.forEachIndexed { i, (angle, speed, radius) ->
+            val d = reach * speed * t.value
+            val p = Offset(centre.x + cos(angle) * d, centre.y + sin(angle) * d)
+            drawCircle(colors[i % colors.size].copy(alpha = 1f - t.value), radius.dp.toPx() / 2, p)
         }
     }
 }
