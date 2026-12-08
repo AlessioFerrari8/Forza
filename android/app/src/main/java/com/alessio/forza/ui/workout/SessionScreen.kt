@@ -232,7 +232,7 @@ fun SessionScreen(nav: NavHostController) {
     NotificationPermissionOnce()
 
     summary?.let { s ->
-        SummaryDialog(s, byId) { nav.popBackStack(Routes.TRAIN, inclusive = false) }
+        SummaryScreen(s, byId) { nav.popBackStack(Routes.TRAIN, inclusive = false) }
         return
     }
 
