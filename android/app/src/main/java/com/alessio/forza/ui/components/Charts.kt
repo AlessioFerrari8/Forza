@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -118,12 +119,10 @@ fun LineChart(points: List<ChartPoint>, description: String, modifier: Modifier 
                         lineTo(px(points.first().x), size.height)
                         close()
                     }
-                    drawPath(area, color.copy(alpha = 0.14f))
-                    drawPath(line, color, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
+                    drawPath(area, color.copy(alpha = 0.08f))
+                    drawPath(line, color, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
                 }
-                points.forEach { p ->
-                    drawCircle(color, 4.dp.toPx(), Offset(px(p.x), py(p.y)))
-                }
+                points.forEach { p -> drawCircle(color, 4.dp.toPx(), Offset(px(p.x), py(p.y))) }
                 val last = points.last()
                 drawCircle(Color.White, 2.dp.toPx(), Offset(px(last.x), py(last.y)))
             }
@@ -148,11 +147,10 @@ fun HBarChart(rows: List<Pair<String, Int>>, modifier: Modifier = Modifier, colo
             val f = animatedFraction(v / max.toFloat())
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics(mergeDescendants = true) {}) {
                 Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(110.dp), maxLines = 1)
-                Box(Modifier.weight(1f).height(22.dp)) {
-                    Canvas(Modifier.fillMaxSize()) {
-                        drawRect(track)
-                        drawRect(color, size = Size(size.width * f, size.height))
-                    }
+                Canvas(Modifier.weight(1f).height(12.dp)) {
+                    val r = CornerRadius(size.height / 2)
+                    drawRoundRect(track, cornerRadius = r)
+                    if (f > 0f) drawRoundRect(color, size = Size(size.width * f, size.height), cornerRadius = r)
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(v.toString(), style = NumberStyle, modifier = Modifier.width(32.dp), textAlign = TextAlign.End)

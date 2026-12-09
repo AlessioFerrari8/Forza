@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -55,6 +57,7 @@ import com.alessio.forza.ui.components.EmptyState
 import com.alessio.forza.ui.components.ForzaCard
 import com.alessio.forza.ui.components.ForzaTopBar
 import com.alessio.forza.ui.components.LineChart
+import com.alessio.forza.ui.components.ListRow
 import com.alessio.forza.ui.components.LoadingBox
 import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.SectionLabel
@@ -63,6 +66,7 @@ import com.alessio.forza.ui.components.TouchMin
 import com.alessio.forza.ui.fmtShortDate
 import com.alessio.forza.ui.fmtWeight
 import com.alessio.forza.ui.forzaViewModel
+import com.alessio.forza.ui.theme.ControlShape
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.LocalForzaColors
 import com.alessio.forza.ui.weightUnit
@@ -109,11 +113,12 @@ fun ExerciseLibraryScreen(nav: NavHostController, mode: String, target: String) 
             query, { query = it.take(60) }, singleLine = true,
             leadingIcon = { Icon(ForzaIcons.Search, null) },
             placeholder = { Text(stringResource(R.string.exercise_search) )},
+            shape = ControlShape,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)
         )
         LazyRow(
             Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp),
         ) {
             item { Chip(stringResource(R.string.filter_all), group == null, { group = null }) }
             items(Labels.GROUPS) { g -> Chip(stringResource(Labels.group(g)), group == g, { group = if (group == g) null else g })}
@@ -124,8 +129,8 @@ fun ExerciseLibraryScreen(nav: NavHostController, mode: String, target: String) 
                 stringResource(R.string.exercise_none_body), action = stringResource(R.string.exercise_new),
                 onAction = { nav.navigate(Routes.NEW_EXERCISE)} )
             else -> LazyColumn(Modifier.fillMaxSize()) {
-                items(filtered, key = { it.id }) { e ->
-                    ExerciseRow(e, lang) {
+                itemsIndexed(filtered, key = { _, e -> e.id }) { i, e ->
+                    ExerciseRow(e, lang, divider = i > 0) {
                         if (picking) vm.pick(mode, target, e.id) { nav.popBackStack() }
                         else nav.navigate(Routes.exercise(e.id))
                     }
@@ -137,21 +142,13 @@ fun ExerciseLibraryScreen(nav: NavHostController, mode: String, target: String) 
 }
 
 @Composable
-private fun ExerciseRow(e: Exercise, lang: String, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(e.name(lang), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(Labels.group(e.gruppoPrimario)) + " · " + stringResource(Labels.equipment(e.attrezzo)) +
-                    if (e.custom) " · " + stringResource(R.string.exercise_custom_badge) else "",
-                style = MaterialTheme.typography.bodySmall, color = LocalForzaColors.current.muted,
-            )
-        }
-    }
+private fun ExerciseRow(e: Exercise, lang: String, divider: Boolean, onClick: () -> Unit) {
+    val parts = listOfNotNull(
+        stringResource(Labels.group(e.gruppoPrimario)),
+        stringResource(Labels.equipment(e.attrezzo)),
+        if (e.custom) stringResource(R.string.exercise_custom_badge) else null,
+    )
+    ListRow(e.name(lang), subtitle = parts.joinToString(" · "), divider = divider, onClick = onClick)
 }
 
 class NewExerciseViewModel(private val c: AppContainer) : ViewModel() {
@@ -173,7 +170,7 @@ fun NewExerciseScreen(nav: NavHostController) {
         ForzaTopBar(stringResource(R.string.exercise_new), onBack = { nav.popBackStack() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             OutlinedTextField(nome, { nome = it.take(120) }, label = { Text(stringResource(R.string.field_name)) },
-                singleLine = true, modifier = Modifier.fillMaxWidth())
+                singleLine = true, shape = ControlShape, modifier = Modifier.fillMaxWidth())
             SectionLabel(stringResource(R.string.exercise_group))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Labels.GROUPS.forEach { g -> Chip(stringResource(Labels.group(g)), gruppo == g, { gruppo = g }) }
