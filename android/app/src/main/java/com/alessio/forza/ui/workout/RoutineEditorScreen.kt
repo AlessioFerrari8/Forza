@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
@@ -18,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -46,6 +47,14 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import com.alessio.forza.ui.components.ForzaSheet
+import com.alessio.forza.ui.components.SheetAction
+import com.alessio.forza.ui.components.SquareIconButton
+import com.alessio.forza.ui.components.TouchMin
+import com.alessio.forza.ui.theme.NumberStyle
 
 class RoutineEditorViewModel(private val c: AppContainer, val routineId: String) : ViewModel() {
     val routine = c.workouts.observeRoutine(routineId).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -57,7 +66,7 @@ class RoutineEditorViewModel(private val c: AppContainer, val routineId: String)
     fun move(id: String, delta: Int) = viewModelScope.launch { c.workouts.moveRoutineExercise(routineId, id, delta) }
     fun rename(name: String) = viewModelScope.launch { c.workouts.renameRoutine(routineId, name, routine.value?.note) }
     fun start(then: () -> Unit) = viewModelScope.launch {
-        c.workouts.startWorkout(routineId, routine.value?.nome ?: "")
+        c.workouts.startWorkout(routineId, routine.value?.nome.orEmpty())
         then()
     }
 }
@@ -71,6 +80,8 @@ fun RoutineEditorScreen(nav: NavHostController, routineId: String) {
     val exercises by vm.exercises.collectAsStateWithLifecycle()
     val byId = remember(exercises) { exercises.orEmpty().associateBy { it.id } }
     var rename by rememberSaveable { mutableStateOf(false) }
+    var menuFor by remember { mutableStateOf<RoutineExercise?>(null) }
+    val addExercise = { nav.navigate(Routes.library("routine", routineId)) }
 
     Column(Modifier.fillMaxSize()) {
         ForzaTopBar(routine?.nome ?: stringResource(R.string.routine_title), onBack = { nav.popBackStack() }) {
@@ -80,70 +91,84 @@ fun RoutineEditorScreen(nav: NavHostController, routineId: String) {
         when {
             list == null -> LoadingBox()
             list.isEmpty() -> EmptyState(ForzaIcons.Train, stringResource(R.string.routine_empty_title),
-                stringResource(R.string.routine_empty_body), modifier = Modifier.weight(1f),
-                action = stringResource(R.string.routine_add_exercise), onAction = { nav.navigate(Routes.library("routine", routineId)) })
-            else -> LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp)) {
-                itemsIndexed(list, key = { _, it -> it.id }) { idx, item ->
-                    RoutineItemCard(item, byId[item.exerciseId], idx > 0, idx < list.lastIndex, onChange = vm::update, onRemove = { vm.remove(item.id) },
-                        onUp = { vm.move(item.id, -1) }, onDown = { vm.move(item.id, 1) })
+                stringResource(R.string.routine_empty_body), Modifier.weight(1f),
+                action = stringResource(R.string.routine_add_exercise), onAction = addExercise)
+            else -> LazyColumn(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                itemsIndexed(list, key = { _, it -> it.id }) { _, item ->
+                    RoutineItemCard(item, byId[item.exerciseId], onChange = vm::update, onMenu = { menuFor = item })
                     Spacer(Modifier.height(10.dp))
                 }
                 item {
-                    SecondaryButton(stringResource(R.string.routine_add_exercise), { nav.navigate(Routes.library("routine", routineId)) },
-                        icon = ForzaIcons.Plus, modifier = Modifier.fillMaxWidth())
+                    SecondaryButton(stringResource(R.string.routine_add_exercise), addExercise, Modifier.fillMaxWidth(),
+                        icon = ForzaIcons.Plus, large = true)
                     Spacer(Modifier.height(16.dp))
                 }
             }
         }
         if (!list.isNullOrEmpty()) {
-            PrimaryButton(stringResource(R.string.session_start), { vm.start { nav.navigate(Routes.SESSION) { popUpTo(Routes.TRAIN) }}},
-                icon = ForzaIcons.Play, modifier = Modifier.fillMaxWidth().padding(16.dp))
+            PrimaryButton(stringResource(R.string.session_start), { vm.start { nav.navigate(Routes.SESSION) { popUpTo(Routes.TRAIN) } } },
+                Modifier.fillMaxWidth().padding(16.dp).navigationBarsPadding(), icon = ForzaIcons.Play, large = true)
         }
     }
+    menuFor?.let { item ->
+        val index = items.orEmpty().indexOfFirst { it.id == item.id }
+        ForzaSheet(exerciseName(byId[item.exerciseId]), onDismiss = { menuFor = null }) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SecondaryButton(stringResource(R.string.action_move_up), { vm.move(item.id, -1) }, Modifier.weight(1f),
+                    enabled = index > 0, icon = ForzaIcons.Up)
+                SecondaryButton(stringResource(R.string.action_move_down), { vm.move(item.id, 1) }, Modifier.weight(1f),
+                    enabled = index < items.orEmpty().lastIndex, icon = ForzaIcons.Down)
+            }
+            SheetAction(stringResource(R.string.action_remove), ForzaIcons.Trash, { menuFor = null; vm.remove(item.id) }, danger = true)
+        }
+    }
+
     if (rename) {
         NameDialog(stringResource(R.string.action_rename), routine?.nome.orEmpty(), { rename = false }) {
-            vm.rename(it); rename = false
+            vm.rename(it)
+            rename = false
         }
     }
 }
 
 @Composable
-private fun RoutineItemCard(item: RoutineExercise, ex: Exercise?, canUp: Boolean, canDown: Boolean, onChange: (RoutineExercise) -> Unit,
-                            onRemove: () -> Unit, onUp: () -> Unit, onDown: () -> Unit,) {
-    val timed = ex?.tipo == "tempo"
+private fun RoutineItemCard(item: RoutineExercise, ex: Exercise?, onChange: (RoutineExercise) -> Unit, onMenu: () -> Unit) {
+    val name = exerciseName(ex)
     ForzaCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(exerciseName(ex), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-            IconButton(onClick = onUp, enabled = canUp) { Icon(ForzaIcons.Up, stringResource(R.string.action_move_up)) }
-            IconButton(onClick = onDown, enabled = canDown) { Icon(ForzaIcons.Down, stringResource(R.string.action_move_down)) }
-            IconButton(onClick = onRemove) { Icon(ForzaIcons.Trash, stringResource(R.string.action_remove)) }
+            Text(name.uppercase(), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            IconButton(onClick = onMenu) { Icon(ForzaIcons.More, stringResource(R.string.action_more) + ": " + name) }
         }
-        Spacer(Modifier.height(8.dp))
-        val minus = stringResource(R.string.action_decrease)
-        val plus = stringResource(R.string.action_increase)
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            Stepper(item.serieTarget.toString(), stringResource(R.string.field_sets),
-                { onChange(item.copy(serieTarget = (item.serieTarget - 1).coerceAtLeast(1))) },
-                { onChange(item.copy(serieTarget = (item.serieTarget + 1).coerceAtLeast(20))) },
-                minusDesc = minus, plusDesc = plus)
-            if (timed) {
-                val d = item.durataTargetS ?: 60
-                Stepper("${d}s", stringResource(R.string.field_duration),
-                { onChange(item.copy(durataTargetS = (d - 15).coerceAtLeast(5))) },
-                { onChange(item.copy(durataTargetS = d + 15)) }, minusDesc = minus, plusDesc = plus)
-            } else {
-                val mx = item.repsMax ?: item.repsMin ?: 10
-                Stepper(if (item.repsMin != null && item.repsMin != mx) "${item.repsMin}-$mx" else "$mx", stringResource(R.string.field_reps_target),
-                    { val n = (mx - 1).coerceAtLeast(1); onChange(item.copy(repsMax = n, repsMin = item.repsMin?.coerceAtMost(n))) },
-                    { onChange(item.copy(repsMax = (mx + 1).coerceAtMost(100))) }, minusDesc = minus, plusDesc = plus)
-            }
+        Spacer(Modifier.height(4.dp))
+        TargetRow(stringResource(R.string.field_sets), item.serieTarget.toString(),
+            { onChange(item.copy(serieTarget = (item.serieTarget - 1).coerceAtLeast(1))) },
+            { onChange(item.copy(serieTarget = (item.serieTarget + 1).coerceAtLeast(20))) })
+        if (ex?.tipo == "tempo") {
+            val d = item.durataTargetS ?: 60
+            TargetRow(stringResource(R.string.field_duration), "$d s",
+                { onChange(item.copy(durataTargetS = (d - 15).coerceAtLeast(15))) },
+                { onChange(item.copy(durataTargetS = d + 15)) })
+        } else {
+            val max = item.repsMax ?: item.repsMin ?: 10
+            val min = item.repsMin
+            TargetRow(stringResource(R.string.field_reps_target), if (min != null && min != max) "$min-$max" else "$max",
+                { val n = (max - 1).coerceAtLeast(1); onChange(item.copy(repsMax = n, repsMin = min?.coerceAtMost(n))) },
+                { onChange(item.copy(repsMax = (max + 1).coerceAtMost(100))) })
         }
-        Spacer(Modifier.height(8.dp))
         val rest = item.recuperoS ?: 90
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.field_rest).uppercase(), style = MaterialTheme.typography.labelSmall, color = LocalForzaColors.current.muted, modifier = Modifier.weight(1f))
-            Stepper("${rest}s", "", { onChange(item.copy(recuperoS = (rest - 15).coerceAtLeast(0))) },
-                { onChange(item.copy(recuperoS = (rest + 15).coerceAtMost(3600))) }, minusDesc = minus, plusDesc = plus)
-        }
+        TargetRow(stringResource(R.string.field_rest), "$rest s",
+            { onChange(item.copy(recuperoS = (rest - 15).coerceAtLeast(0))) },
+            { onChange(item.copy(recuperoS = (rest + 15).coerceAtMost(3600))) })
+    }
+}
+
+// One target x row: label on the left, minus, value and plus on the right
+@Composable
+private fun TargetRow(label: String, value: String, onMinus: () -> Unit, onPlus: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        SquareIconButton(ForzaIcons.Minus, stringResource(R.string.action_decrease) + " " + label, onMinus, size = TouchMin)
+        Text(value, style = NumberStyle, textAlign = TextAlign.Center, modifier = Modifier.width(72.dp))
+        SquareIconButton(ForzaIcons.Plus, stringResource(R.string.action_increase) + " " + label, onPlus, size = TouchMin)
     }
 }
