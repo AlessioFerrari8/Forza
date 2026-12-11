@@ -1,6 +1,7 @@
 package com.alessio.forza.data.db
 
 import android.content.Context
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -21,8 +22,11 @@ class Converters {
 }
 
 @Database(
-    entities = [ExerciseCustom::class, Routine::class, RoutineExercise::class, Workout::class, WorkoutSet::class,],
-    version = 1, exportSchema = true,
+    entities = [ExerciseCustom::class, Routine::class, RoutineExercise::class, Workout::class, WorkoutSet::class, FoodCustom::class, FavoriteFood::class,
+    WaterLog::class, Profile::class,],
+    version = 2, exportSchema = true,
+    // new tables only: room writes the migration itself by just comparing schemas/1.json and 2.json
+    autoMigrations = [AutoMigration(from = 1, to = 2)]
 )
 @TypeConverters(Converters::class)
 abstract class ForzaDatabase : RoomDatabase() {
@@ -31,6 +35,11 @@ abstract class ForzaDatabase : RoomDatabase() {
     abstract fun routineExercises(): RoutineExerciseDao
     abstract fun workouts(): WorkoutDao
     abstract fun workoutSets(): WorkoutSetDao
+    abstract fun foodCustom(): FoodCustomDao
+    abstract fun foodLog(): FoodLogDao
+    abstract fun favorites(): FavoriteFoodDao
+    abstract fun waterLog(): WaterLogDao
+    abstract fun profile(): ProfileDao
 
     companion object {
         fun create(context: Context): ForzaDatabase = Room.databaseBuilder(context, ForzaDatabase::class.java, "forza.db").build()
