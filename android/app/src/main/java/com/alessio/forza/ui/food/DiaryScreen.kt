@@ -1,0 +1,176 @@
+package com.alessio.forza.ui.food
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.paddingFrom
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavHostController
+import com.alessio.forza.AppContainer
+import com.alessio.forza.R
+import com.alessio.forza.data.db.FoodLog
+import com.alessio.forza.data.repo.Totals
+import com.alessio.forza.data.repo.totals
+import com.alessio.forza.ui.Labels
+import com.alessio.forza.ui.components.ForzaCard
+import com.alessio.forza.ui.components.ListGroup
+import com.alessio.forza.ui.components.ListRow
+import com.alessio.forza.ui.components.LoadingBox
+import com.alessio.forza.ui.components.MeterBar
+import com.alessio.forza.ui.components.PageTitle
+import com.alessio.forza.ui.components.Ring
+import com.alessio.forza.ui.components.SectionLabel
+import com.alessio.forza.ui.components.TouchMin
+import com.alessio.forza.ui.fmtDate
+import com.alessio.forza.ui.fmtInt
+import com.alessio.forza.ui.forzaViewModel
+import com.alessio.forza.ui.theme.ForzaIcons
+import com.alessio.forza.ui.theme.LocalForzaColors
+import com.alessio.forza.ui.theme.NumberStyle
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import java.time.LocalDate
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class DiaryViewModel(private val c: AppContainer) : ViewModel() {
+    val date = MutableStateFlow(LocalDate.now())
+    val logs: StateFlow<List<FoodLog>?> = date.flatMapLatest { c.foods.observeDay(it.toString()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun shift (days: Long) { date.value = date.value.plusDays(days) }
+}
+
+@Composable
+fun DiaryScreen(nav: NavHostController) {
+    val vm = forzaViewModel { DiaryViewModel(it) }
+    val date by vm.date.collectAsStateWithLifecycle()
+    val logs by vm.logs.collectAsStateWithLifecycle()
+    val list = logs
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        PageTitle(stringResource(R.string.tab_food))
+        DateSwitcher(date, vm::shift)
+        if (list == null) { LoadingBox(); return@Column }
+        LazyColumn(Modifier.fillMaxSize()) {
+            item { Spacer(Modifier.height(12.dp)); TotalsCard(list.totals()) }
+            Labels.MEALS.forEach { meal ->
+                item(key = meal) {
+                        val entries = list.filter { it.pasto == meal }
+                        SectionLabel(stringResource(Labels.meal(meal))) {
+                            Text("${fmtInt(entries.totals().kcal)} kcal", style = NumberStyle, color = LocalForzaColors.current.muted)
+                        }
+                        ListGroup {
+                            if (entries.isEmpty()) ListRow(stringResource(R.string.meal_empty), divider = false)
+                            entries.forEachIndexed { i, e -> LogRow(e, divider = i > 0) }
+                        }
+                    }
+                }
+                item { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+}
+
+@Composable
+fun DateSwitcher(date: LocalDate, shift: (Long) -> Unit) {
+    val today = LocalDate.now()
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { shift(-1) }, modifier = Modifier.size(TouchMin)) {
+            Icon(ForzaIcons.Back, stringResource(R.string.day_previous))
+        }
+        Text(
+            when (date) {
+                today -> stringResource(R.string.day_today)
+                today.minusDays(1) -> stringResource(R.string.day_yesterday)
+                else -> fmtDate(date)
+            }.uppercase(),
+            style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
+        )
+        IconButton(onClick = { shift(1) }, enabled = date < today, modifier = Modifier.size(TouchMin)) {
+            Icon(ForzaIcons.Forward, stringResource(R.string.day_next),
+                tint = if (date < today) MaterialTheme.colorScheme.onSurface else Color.Transparent)
+        }
+    }
+}
+
+@Composable
+fun TotalsCard(t: Totals) {
+    val colors = LocalForzaColors.current
+    val goalKcal: Int? = null // kcal goal: arrives with the goals commit
+    ForzaCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val remaining = goalKcal?.let { it - t.kcal }
+            val desc = if(goalKcal != null) stringResource(R.string.kcal_desc_goal, fmtInt(t.kcal), goalKcal)
+            else stringResource(R.string.kcal_desc, fmtInt(t.kcal))
+            Ring((goalKcal?.let { t.kcal / it } ?: 0.0).toFloat(), MaterialTheme.colorScheme.primary,
+                Modifier.size(132.dp).semantics { contentDescription = desc }, stroke = 12.dp) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(fmtInt(remaining?.coerceAtLeast(0.0) ?: t.kcal), style = NumberStyle.copy(fontSize = 30.sp))
+                    Text(stringResource(if (remaining != null) R.string.kcal_left else R.string.kcal_eaten).uppercase(),
+                        style = MaterialTheme.typography.labelSmall, color = colors.muted)
+                }
+            }
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MacroLine(stringResource(R.string.macro_protein), t.proteine, null, colors.protein)
+                MacroLine(stringResource(R.string.macro_carbs), t.carbo, null, colors.carbs)
+                MacroLine(stringResource(R.string.macro_fat), t.grassi, null, colors.fat)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(stringResource(R.string.totals_detail, fmtInt(t.kcal), goalKcal?.toString() ?: "-", "%.1f".format(t.zuccheri),
+            "%.1f".format(t.saturi), "%.1f".format(t.fibre), "%.2f".format(t.sale)),
+            style = MaterialTheme.typography.bodySmall, color = colors.muted,)
+    }
+}
+
+@Composable
+private fun MacroLine(label: String, value: Double, goal: Int?, color: Color) {
+    Column(Modifier.semantics(mergeDescendants = true) { }) {
+        Row {
+            Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, modifier = Modifier.weight(1f))
+            Text(if (goal != null) "${fmtInt(value)}/$goal g" else "${fmtInt(value)} g", style = NumberStyle.copy(fontSize = 13.sp))
+        }
+        Spacer(Modifier.height(4.dp))
+        MeterBar(if (goal != null && goal > 0) (value / goal).toFloat() else 0f, color, height = 8.dp)
+    }
+}
+
+@Composable
+private fun LogRow(e: FoodLog, divider: Boolean) {
+    val t = Totals.of(e.per100g, e.quantitaG)
+    ListRow(
+        title = e.nome,
+        divider = divider,
+        subtitle = "${fmtInt(e.quantitaG)} g" + (e.marca?.let { " · $it" } ?: "") + " · P ${fmtInt(t.proteine)} · C ${fmtInt(t.carbo)} " +
+                "· ${fmtInt(t.grassi)}",
+        trailing = { Text("${fmtInt(t.kcal)} kcal", style = NumberStyle.copy(fontSize = 15.sp), modifier = Modifier.padding(end = 8.dp)) },
+        )
+}

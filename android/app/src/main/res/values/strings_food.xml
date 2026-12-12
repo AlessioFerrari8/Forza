@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
+    <string name="day_next">Giorno successivo</string>
+    <string name="day_previous">Giorno precedente</string>
+    <string name="day_today">Oggi</string>
+    <string name="day_yesterday">Ieri</string>
+    <string name="kcal_desc">%1$s kcal mangiate</string>
+    <string name="kcal_desc_goal">%1$s kcal su %2$d</string>
+    <string name="kcal_eaten">kcal</string>
+    <string name="kcal_left">kcal rimaste</string>
+    <string name="macro_carbs">Carboidrati</string>
+    <string name="macro_fat">Grassi</string>
+    <string name="macro_protein">Proteine</string>
+    <string name="meal_empty">Niente registrato</string>
+    <string name="meal_cena">Cena</string>
+    <string name="meal_colazione">Colazione</string>
+    <string name="meal_pranzo">Pranzo</string>
+    <string name="meal_snack">Snack</string>
+    <string name="totals_detail">%1$s/%2$s kcal · zuccheri %3$s g · saturi %4$s g · fibre %5$s g · sale %6$s g</string>
+</resources>

@@ -11,6 +11,7 @@ object Labels {
     val EQUIPMENT = listOf("bilanciere", "bilanciere_ez", "trap_bar", "manubri", "kettlebell", "macchina", "smith", "cavi", "corpo_libero", "sbarra", "parallele",
         "elastici", "palla_medica", "cardio_macchina", "altro")
     val EXERCISE_TYPES = listOf("carico_reps", "corpo_libero", "tempo")
+    val MEALS = listOf("colazione", "pranzo", "cena", "snack")
     val SET_TYPES = listOf("normale", "riscaldamento", "drop", "cedimento")
 
     @StringRes fun group(g: String): Int = when (g) {
@@ -42,6 +43,11 @@ object Labels {
         "riscaldamento" -> R.string.set_riscaldamento; "drop" -> R.string.set_drop
         "cedimento" -> R.string.set_cedimento
         else -> R.string.set_normale
+    }
+
+    @StringRes fun meal(m: String): Int = when (m) {
+        "colazione" -> R.string.meal_colazione; "pranzo" -> R.string.meal_pranzo; "cena" -> R.string.meal_cena;
+        else -> R.string.meal_snack
     }
 
     // One letter abbreviation in the set badge

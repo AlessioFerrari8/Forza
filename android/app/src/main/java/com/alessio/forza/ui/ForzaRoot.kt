@@ -1,18 +1,33 @@
 package com.alessio.forza.ui
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.alessio.forza.AppContainer
+import com.alessio.forza.R
+import com.alessio.forza.ui.food.DiaryScreen
+import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.ForzaTheme
 import com.alessio.forza.ui.workout.ExerciseDetailScreen
 import com.alessio.forza.ui.workout.ExerciseLibraryScreen
@@ -27,6 +42,7 @@ object Routes {
     const val TRAIN = "train"
     const val SESSION = "session"
     const val HISTORY = "history"
+    const val FOOD = "food"
     const val NEW_EXERCISE = "exercise/new"
 
     // mode: browse | routine | workout; target: routine or workoutId
@@ -35,6 +51,13 @@ object Routes {
     fun routine(id: String) = "routine/$id"
     fun workout(id: String) = "workout/$id"
 }
+
+private data class Tab(val route: String, val label: Int, val icon: ImageVector)
+
+private val TABS = listOf(
+    Tab(Routes.TRAIN, R.string.tab_train, ForzaIcons.Train),
+    Tab(Routes.FOOD, R.string.tab_food, ForzaIcons.Food),
+)
 
 @Composable
 fun ForzaRoot(container: AppContainer) {
@@ -48,11 +71,35 @@ fun ForzaRoot(container: AppContainer) {
 @Composable
 private fun MainNav() {
     val nav = rememberNavController()
-    Scaffold { pad ->
+    val entry by nav.currentBackStackEntryAsState()
+    val route = entry?.destination?.route
+    // The bar only on the main tabs: inside a session or a form it takes space
+    val showBar = TABS.any { it.route == route }
+    Scaffold(
+        bottomBar = {
+            if (showBar) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                    TABS.forEach { tab ->
+                        NavigationBarItem(
+                            selected = route == tab.route,
+                            onClick = { nav.navigateTab(tab.route) },
+                            icon = { Icon(tab.icon, null, Modifier.size(24.dp)) },
+                            label = { Text(stringResource(tab.label).uppercase(), style = MaterialTheme.typography.labelSmall) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                indicatorColor = MaterialTheme.colorScheme.primary,
+                            ),
+                        )
+                    }
+                }
+            }
+        },
+        ) { pad ->
         NavHost(nav, startDestination = Routes.TRAIN, modifier = Modifier.padding(pad)) {
             composable(Routes.TRAIN) { TrainScreen(nav) }
             composable(Routes.SESSION) { SessionScreen(nav) }
             composable(Routes.HISTORY) { HistoryScreen(nav) }
+            composable(Routes.FOOD) { DiaryScreen(nav) }
             composable(Routes.NEW_EXERCISE) { NewExerciseScreen(nav) }
             composable("library/{mode}/{target}", listOf(navArgument("mode") { type = NavType.StringType },
                 navArgument("target") { type = NavType.StringType })) { e ->
