@@ -1,0 +1,132 @@
+package com.alessio.forza.data.repo
+
+import com.alessio.forza.data.db.FavoriteFood
+import com.alessio.forza.data.db.FoodCustom
+import com.alessio.forza.data.db.FoodLog
+import com.alessio.forza.data.db.ForzaDatabase
+import com.alessio.forza.data.db.Per100g
+import com.alessio.forza.domain.Formulas
+import com.alessio.forza.domain.Ids
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+// A food you can pick. For now custom only (ref = UUID); open food facts (ref = EAN) comes later
+data class FoodItem(
+    val fonte: String,
+    val ref: String,
+    val nome: String,
+    val marca: String?,
+    val per100g: Per100g,
+    val porzioneG: Double?,
+    val ean: String? = null,
+    val immagine: String? = null,
+)
+
+data class Totals(
+    val kcal: Double = 0.0, val proteine: Double = 0.0, val carbo: Double = 0.0, val grassi: Double = 0.0,
+    val zuccheri: Double = 0.0, val saturi: Double = 0.0, val fibre: Double = 0.0, val sale: Double = 0.0
+) {
+    operator fun plus(o: Totals) = Totals(kcal + o.kcal, proteine + o.proteine, carbo + o.carbo, grassi + o.grassi, zuccheri + o.zuccheri,
+        saturi + o.saturi, fibre + o.fibre, sale + o.sale)
+
+    companion object {
+        fun of(p: Per100g, grams: Double) = Totals(
+            Formulas.forQuantity(p.kcal, grams), Formulas.forQuantity(p.proteine, grams),
+            Formulas.forQuantity(p.carbo, grams), Formulas.forQuantity(p.grassi, grams),
+            Formulas.forQuantity(p.zuccheri, grams), Formulas.forQuantity(p.saturi, grams),
+            Formulas.forQuantity(p.fibre, grams), Formulas.forQuantity(p.sale, grams),
+        )
+    }
+}
+
+fun List<FoodLog>.totals(): Totals = fold(Totals()) { acc, l -> acc + Totals.of(l.per100g, l.quantitaG) }
+
+val EAN_RE = Regex("^\\d{8,14}$")
+
+class FoodRepository(
+    private val db: ForzaDatabase,
+    private val onChange: () -> Unit,
+) {
+    private val logs = db.foodLog()
+    private val customs = db.foodCustom()
+
+    fun observeDay(date: String): Flow<List<FoodLog>> = logs.observeDay(date)
+    val customFoods: Flow<List<FoodItem>> = customs.observeAll().map { l -> l.map { it.toItem() } }
+    val recent: Flow<List<FoodItem>> = logs.observeRecent().map { l ->
+        l.map { FoodItem(it.fonte, it.foodRef, it.nome, it.marca, it.per100g, null, it.foodRef.takeIf { _ -> it.fonte == "off" }) }
+    }
+
+    val favorites: Flow<List<FoodItem>> = db.favorites().observeAll().map { l ->
+        l.map { FoodItem(it.fonte, it.ref, it.nome, it.marca, it.per100g, it.porzioneG, it.ref.takeIf { _ -> it.fonte == "off" }) }
+    }
+
+    fun isFavorite(ref: String): Flow<Boolean> = db.favorites().observeIsFavorite(ref)
+
+    // Searches the custom foods
+    suspend fun search(query: String): List<FoodItem> {
+        val q = query.trim()
+        return if (q.isEmpty()) emptyList() else customs.search(q).map { it.toItem() }
+    }
+
+    suspend fun addLog(date: String, pasto: String, food: FoodItem, grams: Double): String {
+        val id = Ids.random()
+        logs.upsert(listOf(FoodLog(
+            id = id, updatedAt = now(), data = date, pasto = pasto, fonte = food.fonte, foodRef = food.ref, nome = food.nome.take(120),
+            marca = food.marca?.take(120)?.takeIf { it.isNotBlank() }, per100g = food.per100g.sanitized(), quantitaG = grams.coerceIn(0.1, 5000.0),
+            dirty = true
+        )))
+        onChange()
+        return id
+    }
+
+    suspend fun updateLog(id: String, grams: Double, pasto: String) {
+        val l = logs.get(id) ?: return
+        logs.upsert(listOf(l.copy(quantitaG = grams.coerceIn(0.1, 5000.0), pasto = pasto, updatedAt = now(), dirty = true)))
+        onChange()
+    }
+
+    suspend fun deleteLog(id: String) {
+        val l = logs.get(id) ?: return
+        val t = now()
+        logs.upsert(listOf(l.copy(deletedAt = t, updatedAt = t, dirty = true)))
+        onChange()
+    }
+
+    suspend fun getLog(id: String): FoodLog? = logs.get(id)
+
+    suspend fun createCustomFood(nome: String, marca: String?, ean: String?, per100g: Per100g, porzioneG: Double?): FoodItem {
+        val f = FoodCustom(
+            id = Ids.random(), updatedAt = now(), nome = nome.trim().take(120), marca = marca?.trim()?.take(120)?.takeIf { it.isNotEmpty() },
+            ean = ean?.trim()?.takeIf { EAN_RE.matches(it) }, per100g = per100g.sanitized(), porzioneG = porzioneG?.takeIf { it > 0 && it <= 5000 }, dirty = true,
+        )
+        customs.upsert(listOf(f))
+        onChange()
+        return f.toItem()
+    }
+
+    suspend fun deleteCustomFood(id: String) {
+        val f = customs.get(id) ?: return
+        val t = now()
+        customs.upsert(listOf(f.copy(deletedAt = t, updatedAt = t, dirty = true)))
+        db.favorites().delete(id)
+        onChange()
+    }
+
+    suspend fun setFavorite(food: FoodItem, favorite: Boolean) {
+        if (favorite) {
+            db.favorites().insert(FavoriteFood(food.ref, food.fonte, food.nome, food.marca, food.per100g, food.porzioneG, now()))
+        } else {
+            db.favorites().delete(food.ref)
+        }
+    }
+
+    private fun FoodCustom.toItem() = FoodItem("custom", id, nome, marca, per100g, porzioneG, ean)
+}
+
+// Backend limits: kcal 0..1000, grams 0..100 per 100g
+fun Per100g.sanitized() = Per100g(
+    kcal?.takeIf { it.isFinite() }?.coerceIn(0.0, 1000.0), proteine?.g(), carbo?.g(), zuccheri?.g(), grassi?.g(),
+    saturi?.g(), fibre?.g(), sale?.g()
+)
+
+private fun Double.g() = takeIf { it.isFinite() }?.coerceIn(0.0, 1000.0)

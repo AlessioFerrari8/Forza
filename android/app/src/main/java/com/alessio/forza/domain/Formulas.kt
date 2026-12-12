@@ -59,6 +59,9 @@ object Formulas {
         return out
     }
 
+    // Nutritional value for a quantity in grams, given the value per 100g
+    fun forQuantity(per100g: Double?, grams: Double): Double = (per100g ?: 0.0) * grams / 100.0
+
     // Streak of consecutive ISO weeks with at least one finished workout, counting back from the current week (which does nto break the streak while still empty)
     fun weekStreak(workoutDays: Collection<LocalDate>, today: LocalDate): Int {
         val weeks = workoutDays.map { isoWeekStart(it) }.toSet()
