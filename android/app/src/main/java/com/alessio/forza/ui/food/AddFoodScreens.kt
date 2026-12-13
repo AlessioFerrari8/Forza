@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -39,6 +40,7 @@ import com.alessio.forza.ui.components.LoadingBox
 import com.alessio.forza.ui.components.Chip
 import com.alessio.forza.ui.components.ListGroup
 import com.alessio.forza.ui.components.ListRow
+import com.alessio.forza.ui.components.SecondaryButton
 import com.alessio.forza.ui.fmtInt
 import com.alessio.forza.ui.forzaViewModel
 import com.alessio.forza.ui.theme.ForzaIcons
@@ -81,7 +83,7 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val customs by vm.customs.collectAsStateWithLifecycle()
     val search by vm.search.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableSetOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     val pick: (FoodItem) -> Unit = { vm.select(it); nav.navigate(Routes.portion(date, meal, )) }
 
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -93,11 +95,16 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             shape = ControlShape, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+            SecondaryButton(stringResource(R.string.food_custom_new), { nav.navigate(Routes.customFood(date, meal)) },
+                icon = ForzaIcons.Plus, modifier = Modifier.weight(1f))
+        }
         if (search.query.isNotBlank()) {
             when {
                 search.loading && search.results == null -> LoadingBox()
                 search.results.isNullOrEmpty() && !search.loading -> EmptyState(ForzaIcons.Search,
-                    stringResource(R.string.food_search_none_title), stringResource(R.string.food_search_none_body))
+                    stringResource(R.string.food_search_none_title), stringResource(R.string.food_search_none_body),
+                    action = stringResource(R.string.food_custom_new), onAction = { nav.navigate(Routes.customFood(date, meal)) })
                 else -> FoodList(search.results.orEmpty(), pick)
             }
         } else {

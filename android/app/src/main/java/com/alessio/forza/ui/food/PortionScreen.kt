@@ -149,10 +149,10 @@ fun PortionScreen(nav: NavHostController, date: String, meal: String, logId: Str
                 NutritionTable(f.per100g, if (valid) g else null)
                 Spacer(Modifier.height(16.dp))
             }
-            PrimaryButton(stringResource(if (log != null) R.string.action_save else R.string.food_add_cta), {
+            PrimaryButton(stringResource(if (log != null) R.string.action_save else R.string.fav_add_cta), {
                 vm.save(date, mealSel, g!!) {
                     // New log: back to before the search (diary); edit: back one
-                    if (logId != null || !nav.popBackStack("food/add/{date}/{meal}"), inclusive = true)) nav.popBackStack()
+                    if (logId != null || !nav.popBackStack("food/add/{date}/{meal}", inclusive = true)) nav.popBackStack()
                 }
             },
                 enabled = valid, modifier = Modifier.fillMaxWidth().padding(16.dp), large = true)
