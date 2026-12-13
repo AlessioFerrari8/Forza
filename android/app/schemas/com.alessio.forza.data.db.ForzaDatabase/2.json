@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 2,
-    "identityHash": "c3cb2a5b0f816885cc47cddc613f0bff",
+    "identityHash": "f0c28402689ac06a445f7bdc2b18b872",
     "entities": [
       {
         "tableName": "exercise_custom",
@@ -411,7 +411,7 @@
       },
       {
         "tableName": "food_custom",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `nome` TEXT NOT NULL, `marca` TEXT, `ean` TEXT, `porzioneG` REAL, `n_kcal` REAL, `n_proteine` REAL, `n_carbo` REAL, `n_zuccheri` REAL, `n_grassi` REAL, `n_saturi` REAL, `n_fibre` REAL, `n_sale` REAL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `nome` TEXT NOT NULL, `marca` TEXT, `ean` TEXT, `porzioneG` REAL, `dirty` INTEGER NOT NULL, `n_kcal` REAL, `n_proteine` REAL, `n_carbo` REAL, `n_zuccheri` REAL, `n_grassi` REAL, `n_saturi` REAL, `n_fibre` REAL, `n_sale` REAL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -450,6 +450,12 @@
             "fieldPath": "porzioneG",
             "columnName": "porzioneG",
             "affinity": "REAL"
+          },
+          {
+            "fieldPath": "dirty",
+            "columnName": "dirty",
+            "affinity": "INTEGER",
+            "notNull": true
           },
           {
             "fieldPath": "per100g.kcal",
@@ -498,6 +504,133 @@
             "id"
           ]
         }
+      },
+      {
+        "tableName": "food_log",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `data` TEXT NOT NULL, `pasto` TEXT NOT NULL, `fonte` TEXT NOT NULL, `foodRef` TEXT NOT NULL, `nome` TEXT NOT NULL, `marca` TEXT, `quantitaG` REAL NOT NULL, `dirty` INTEGER NOT NULL, `n_kcal` REAL, `n_proteine` REAL, `n_carbo` REAL, `n_zuccheri` REAL, `n_grassi` REAL, `n_saturi` REAL, `n_fibre` REAL, `n_sale` REAL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "updatedAt",
+            "columnName": "updatedAt",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "deletedAt",
+            "columnName": "deletedAt",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "data",
+            "columnName": "data",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "pasto",
+            "columnName": "pasto",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "fonte",
+            "columnName": "fonte",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "foodRef",
+            "columnName": "foodRef",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nome",
+            "columnName": "nome",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "marca",
+            "columnName": "marca",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "quantitaG",
+            "columnName": "quantitaG",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dirty",
+            "columnName": "dirty",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "per100g.kcal",
+            "columnName": "n_kcal",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "per100g.proteine",
+            "columnName": "n_proteine",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "per100g.carbo",
+            "columnName": "n_carbo",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "per100g.zuccheri",
+            "columnName": "n_zuccheri",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "per100g.grassi",
+            "columnName": "n_grassi",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "per100g.saturi",
+            "columnName": "n_saturi",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "per100g.fibre",
+            "columnName": "n_fibre",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "per100g.sale",
+            "columnName": "n_sale",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_food_log_data",
+            "unique": false,
+            "columnNames": [
+              "data"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_food_log_data` ON `${TABLE_NAME}` (`data`)"
+          }
+        ]
       },
       {
         "tableName": "favorite_food",
@@ -587,7 +720,7 @@
       },
       {
         "tableName": "water_log",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `data` TEXT NOT NULL, `ml` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `data` TEXT NOT NULL, `ml` INTEGER NOT NULL, `dirty` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -617,6 +750,12 @@
             "columnName": "ml",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "dirty",
+            "columnName": "dirty",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -639,7 +778,7 @@
       },
       {
         "tableName": "profile",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `sesso` TEXT, `annoNascita` INTEGER, `altezzaCm` REAL, `livelloAttivita` TEXT, `obiettivo` TEXT, `pesoObiettivoKg` REAL, `kcalObiettivo` INTEGER, `proteineG` INTEGER, `carboG` INTEGER, `grassiG` INTEGER, `acquaMlObiettivo` INTEGER, `passiObiettivo` INTEGER, `unitaPeso` TEXT NOT NULL, `tema` TEXT NOT NULL, `lingua` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `deletedAt` INTEGER, `sesso` TEXT, `annoNascita` INTEGER, `altezzaCm` REAL, `livelloAttivita` TEXT, `obiettivo` TEXT, `pesoObiettivoKg` REAL, `kcalObiettivo` INTEGER, `proteineG` INTEGER, `carboG` INTEGER, `grassiG` INTEGER, `acquaMlObiettivo` INTEGER, `passiObiettivo` INTEGER, `unitaPeso` TEXT NOT NULL, `tema` TEXT NOT NULL, `lingua` TEXT NOT NULL, `dirty` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -735,6 +874,12 @@
             "columnName": "lingua",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "dirty",
+            "columnName": "dirty",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -747,7 +892,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c3cb2a5b0f816885cc47cddc613f0bff')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'f0c28402689ac06a445f7bdc2b18b872')"
     ]
   }
 }

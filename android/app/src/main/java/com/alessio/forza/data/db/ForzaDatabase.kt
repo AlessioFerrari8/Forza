@@ -22,7 +22,7 @@ class Converters {
 }
 
 @Database(
-    entities = [ExerciseCustom::class, Routine::class, RoutineExercise::class, Workout::class, WorkoutSet::class, FoodCustom::class, FavoriteFood::class,
+    entities = [ExerciseCustom::class, Routine::class, RoutineExercise::class, Workout::class, WorkoutSet::class, FoodCustom::class, FoodLog::class, FavoriteFood::class,
     WaterLog::class, Profile::class,],
     version = 2, exportSchema = true,
     // new tables only: room writes the migration itself by just comparing schemas/1.json and 2.json

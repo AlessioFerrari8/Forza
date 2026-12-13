@@ -23,6 +23,12 @@ interface FoodCustomDao {
 
     @Query("SELECT * FROM food_custom WHERE id = :id")
     suspend fun get(id: String): FoodCustom?
+
+    @Query("SELECT * FROM food_custom WHERE dirty = 1")
+    suspend fun dirty(): List<FoodCustom>
+
+    @Upsert
+    suspend fun upsert(items: List<FoodCustom>)
 }
 
 @Dao
