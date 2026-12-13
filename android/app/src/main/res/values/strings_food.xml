@@ -4,6 +4,18 @@
     <string name="day_previous">Giorno precedente</string>
     <string name="day_today">Oggi</string>
     <string name="day_yesterday">Ieri</string>
+    <string name="food_add_short">Aggiungi</string>
+    <string name="food_add_to">Aggiungi a %1$s</string>
+    <string name="food_empty_body">Cerca un alimento, scansiona un codice a barre o creane uno tuo.</string>
+    <string name="food_fav_empty">Nessun preferito</string>
+    <string name="food_favorites">Preferiti</string>
+    <string name="food_mine">I miei</string>
+    <string name="food_mine_empty">Nessun alimento personalizzato</string>
+    <string name="food_recent">Recenti</string>
+    <string name="food_recent_empty">Ancora niente di recente</string>
+    <string name="food_search_hint">Cerca su Open Food Facts</string>
+    <string name="food_search_none_body">Prova un nome più semplice o crea l\'alimento</string>
+    <string name="food_search_none_title">Nessun risultato</string>
     <string name="kcal_desc">%1$s kcal mangiate</string>
     <string name="kcal_desc_goal">%1$s kcal su %2$d</string>
     <string name="kcal_eaten">kcal</string>
@@ -16,5 +28,6 @@
     <string name="meal_colazione">Colazione</string>
     <string name="meal_pranzo">Pranzo</string>
     <string name="meal_snack">Snack</string>
+    <string name="per_100g">per 100 g</string>
     <string name="totals_detail">%1$s/%2$s kcal · zuccheri %3$s g · saturi %4$s g · fibre %5$s g · sale %6$s g</string>
 </resources>

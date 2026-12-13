@@ -26,6 +26,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.alessio.forza.AppContainer
 import com.alessio.forza.R
+import com.alessio.forza.ui.food.AddFoodScreen
 import com.alessio.forza.ui.food.DiaryScreen
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.ForzaTheme
@@ -50,6 +51,7 @@ object Routes {
     fun exercise(id: String) = "exercise/$id"
     fun routine(id: String) = "routine/$id"
     fun workout(id: String) = "workout/$id"
+    fun addFood(date: String, meal: String) = "food/add/$date/$meal"
 }
 
 private data class Tab(val route: String, val label: Int, val icon: ImageVector)
@@ -100,6 +102,9 @@ private fun MainNav() {
             composable(Routes.SESSION) { SessionScreen(nav) }
             composable(Routes.HISTORY) { HistoryScreen(nav) }
             composable(Routes.FOOD) { DiaryScreen(nav) }
+            composable("food/add/{date}/{meal}") { e ->
+                AddFoodScreen(nav, e.arguments?.getString("date").orEmpty(), e.arguments?.getString("meal").orEmpty())
+            }
             composable(Routes.NEW_EXERCISE) { NewExerciseScreen(nav) }
             composable("library/{mode}/{target}", listOf(navArgument("mode") { type = NavType.StringType },
                 navArgument("target") { type = NavType.StringType })) { e ->

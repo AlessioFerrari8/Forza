@@ -37,7 +37,9 @@ import com.alessio.forza.data.db.FoodLog
 import com.alessio.forza.data.repo.Totals
 import com.alessio.forza.data.repo.totals
 import com.alessio.forza.ui.Labels
+import com.alessio.forza.ui.Routes
 import com.alessio.forza.ui.components.ForzaCard
+import com.alessio.forza.ui.components.GhostButton
 import com.alessio.forza.ui.components.ListGroup
 import com.alessio.forza.ui.components.ListRow
 import com.alessio.forza.ui.components.LoadingBox
@@ -86,6 +88,7 @@ fun DiaryScreen(nav: NavHostController) {
                         val entries = list.filter { it.pasto == meal }
                         SectionLabel(stringResource(Labels.meal(meal))) {
                             Text("${fmtInt(entries.totals().kcal)} kcal", style = NumberStyle, color = LocalForzaColors.current.muted)
+                            GhostButton(stringResource(R.string.food_add_short), { nav.navigate(Routes.addFood(date.toString(), meal)) })
                         }
                         ListGroup {
                             if (entries.isEmpty()) ListRow(stringResource(R.string.meal_empty), divider = false)

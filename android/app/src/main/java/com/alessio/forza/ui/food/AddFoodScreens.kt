@@ -1,0 +1,147 @@
+package com.alessio.forza.ui.food
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavHostController
+import com.alessio.forza.AppContainer
+import com.alessio.forza.R
+import com.alessio.forza.data.repo.FoodItem
+import com.alessio.forza.ui.Labels
+import com.alessio.forza.ui.components.EmptyState
+import com.alessio.forza.ui.components.ForzaTopBar
+import com.alessio.forza.ui.components.LoadingBox
+import com.alessio.forza.ui.components.Chip
+import com.alessio.forza.ui.components.ListGroup
+import com.alessio.forza.ui.components.ListRow
+import com.alessio.forza.ui.fmtInt
+import com.alessio.forza.ui.forzaViewModel
+import com.alessio.forza.ui.theme.ForzaIcons
+import com.alessio.forza.ui.theme.ControlShape
+import com.alessio.forza.ui.theme.NumberStyle
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+data class SearchUi(val query: String = "", val loading: Boolean = false, val results: List<FoodItem>? = null)
+
+class AddFoodViewModel(private val c: AppContainer) : ViewModel() {
+    val recent = c.foods.recent.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val favorites = c.foods.favorites.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val customs = c.foods.customFoods.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val search = MutableStateFlow(SearchUi())
+    private var job: Job? = null
+
+    fun onQuery(q: String) {
+        search.value = search.value.copy(query = q)
+        job?.cancel()
+        if (q.isBlank()) { search.value = SearchUi(query = q); return }
+        job = viewModelScope.launch {
+            delay(300) // debounce: no search on every key
+            search.value = search.value.copy(loading = true)
+            val r = c.foods.search(q)
+            search.value = search.value.copy(loading = false, results = r)
+        }
+    }
+}
+
+@Composable
+fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
+    val vm = forzaViewModel { AddFoodViewModel(it) }
+    val recent by vm.recent.collectAsStateWithLifecycle()
+    val favorites by vm.favorites.collectAsStateWithLifecycle()
+    val customs by vm.customs.collectAsStateWithLifecycle()
+    val search by vm.search.collectAsStateWithLifecycle()
+    var tab by rememberSaveable { mutableSetOf(0) }
+
+    val pick: (FoodItem) -> Unit = { }
+
+    Column(Modifier.fillMaxSize().imePadding()) {
+        ForzaTopBar(stringResource(R.string.food_add_to, stringResource(Labels.meal(meal))), onBack = { nav.popBackStack() })
+        OutlinedTextField(
+            search.query, { vm.onQuery(it.take(100)) }, singleLine = true,
+            leadingIcon = { Icon(ForzaIcons.Search, null) },
+            placeholder = { Text(stringResource(R.string.food_search_hint)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            shape = ControlShape, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        )
+        if (search.query.isNotBlank()) {
+            when {
+                search.loading && search.results == null -> LoadingBox()
+                search.results.isNullOrEmpty() && !search.loading -> EmptyState(ForzaIcons.Search,
+                    stringResource(R.string.food_search_none_title), stringResource(R.string.food_search_none_body))
+                else -> FoodList(search.results.orEmpty(), pick)
+            }
+        } else {
+            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip(stringResource(R.string.food_recent), tab == 0, { tab = 0 })
+                Chip(stringResource(R.string.food_favorites), tab == 1, { tab = 1 })
+                Chip(stringResource(R.string.food_mine), tab == 2, { tab = 2 })
+            }
+            Spacer(Modifier.height(8.dp))
+            val list = when (tab) { 0 -> recent; 1 -> favorites; else -> customs }
+            when {
+                list == null -> LoadingBox()
+                list.isEmpty() -> EmptyState(
+                    ForzaIcons.Food,
+                    stringResource(when (tab) {
+                        0 -> R.string.food_recent_empty; 1 -> R.string.food_fav_empty; else -> R.string.food_mine_empty
+                    }),
+                    stringResource(R.string.food_empty_body),
+                )
+                else -> FoodList(list, pick)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FoodList(items: List<FoodItem>, onPick: (FoodItem) -> Unit) {
+    LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        item {
+            Spacer(Modifier.height(4.dp))
+            ListGroup {
+                items.forEachIndexed { i, f ->
+                    ListRow(
+                        title = f.nome,
+                        divider = i > 0,
+                        subtitle = (f.marca?.let { "$it · " } ?: "") + stringResource(R.string.per_100g),
+                        onClick = { onPick(f) },
+                        trailing = {
+                            Text(f.per100g.kcal?.let { "${fmtInt(it)} kcal" } ?: "- kcal",
+                                style = NumberStyle.copy(fontSize = 15.sp), modifier = Modifier.padding(end = 8.dp))
+                        },
+                    )
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
+    }
+}
