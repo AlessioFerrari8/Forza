@@ -28,6 +28,8 @@ import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.ui.food.AddFoodScreen
 import com.alessio.forza.ui.food.DiaryScreen
+import com.alessio.forza.ui.food.CustomFoodScreen
+import com.alessio.forza.ui.food.PortionScreen
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.ForzaTheme
 import com.alessio.forza.ui.workout.ExerciseDetailScreen
@@ -52,6 +54,7 @@ object Routes {
     fun routine(id: String) = "routine/$id"
     fun workout(id: String) = "workout/$id"
     fun addFood(date: String, meal: String) = "food/add/$date/$meal"
+    fun customFood(date: String, meal: String) = "food/custom/$date/$meal"
     fun portion(date: String, meal: String, logId: String = "-") = "food/portion/$date/$meal/$logId"
 }
 
@@ -109,6 +112,9 @@ private fun MainNav() {
             composable("food/portion/{date}/{meal}/{log}") { e ->
                 PortionScreen(nav, e.arguments?.getString("date").orEmpty(), e.arguments?.getString("meal").orEmpty(),
                     e.arguments?.getString("log")?.takeIf { it != "-" })
+            }
+            composable("food/custom/{date}/{meal}") { e ->
+                CustomFoodScreen(nav, e.arguments?.getString("date").orEmpty(), e.arguments?.getString("meal").orEmpty())
             }
             composable(Routes.NEW_EXERCISE) { NewExerciseScreen(nav) }
             composable("library/{mode}/{target}", listOf(navArgument("mode") { type = NavType.StringType },

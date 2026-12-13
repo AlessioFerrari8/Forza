@@ -129,4 +129,4 @@ fun Per100g.sanitized() = Per100g(
     saturi?.g(), fibre?.g(), sale?.g()
 )
 
-private fun Double.g() = takeIf { it.isFinite() }?.coerceIn(0.0, 1000.0)
+private fun Double.g() = takeIf { it.isFinite() }?.coerceIn(0.0, 100.0)

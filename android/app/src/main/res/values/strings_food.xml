@@ -6,10 +6,14 @@
     <string name="day_yesterday">Ieri</string>
     <string name="fav_add">Aggiungi ai preferiti</string>
     <string name="fav_remove">Rimuovi dai preferiti</string>
+    <string name="field_brand">Marca</string>
+    <string name="field_ean">Codice a barre (EAN)</string>
+    <string name="field_portion">Grammi per porzione</string>
     <string name="fav_add_cta">Aggiungi al diario</string>
     <string name="food_add_short">Aggiungi</string>
     <string name="food_add_to">Aggiungi a %1$s</string>
-    <string name="food_empty_body">Cerca un alimento, scansiona un codice a barre o creane uno tuo.</string>
+    <string name="food_custom_new">Crea alimento</string>
+    <string name="food_empty_body">Cerca un alimento o creane uno tuo.</string>
     <string name="food_fav_empty">Nessun preferito</string>
     <string name="food_favorites">Preferiti</string>
     <string name="food_mine">I miei</string>
@@ -18,7 +22,7 @@
     <string name="food_missing_title">Alimento non disponibile</string>
     <string name="food_recent">Recenti</string>
     <string name="food_recent_empty">Ancora niente di recente</string>
-    <string name="food_search_hint">Cerca su Open Food Facts</string>
+    <string name="food_search_hint">Cerca tra i tuoi alimenti</string>
     <string name="food_search_none_body">Prova un nome più semplice o crea l\'alimento</string>
     <string name="food_search_none_title">Nessun risultato</string>
     <string name="kcal_desc">%1$s kcal mangiate</string>
