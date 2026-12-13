@@ -17,7 +17,7 @@ import org.robolectric.RobolectricTestRunner
 import org.junit.Assert.assertEquals
 
 // Food diary: custom foods, day totals, favorites
-@RunWith(RoboletricTestRunner::class)
+@RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], application = Application::class)
 class FoodTest {
     private lateinit var db: ForzaDatabase
@@ -41,9 +41,9 @@ class FoodTest {
         foods.addLog("2026-12-01", "colazione", avena, 50.0)
         foods.addLog("2026-12-01", "colazione", latte, 50.0)
         val t = db.foodLog().observeDay("2026-12-01").first().totals()
-        assertEquals(380 * 0.5 + 64 * 2.0, t.kcal, 1e-9)
-        assertEquals(13 * 0.5 + 3.3 * 2.0, t.proteine, 1e-9)
-        assertEquals(listOf("latte"), foods.search("alp").map { it.nome }) // also searches the brand
+        assertEquals(380 * 0.5 + 64 * 0.5, t.kcal, 1e-9)
+        assertEquals(13 * 0.5 + 3.3 * 0.5, t.proteine, 1e-9)
+        assertEquals(listOf("Latte"), foods.search("alp").map { it.nome }) // also searches the brand
         assertEquals(2, foods.recent.first().size)
     }
 
