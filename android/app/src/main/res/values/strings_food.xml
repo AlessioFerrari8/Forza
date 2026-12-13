@@ -4,6 +4,9 @@
     <string name="day_previous">Giorno precedente</string>
     <string name="day_today">Oggi</string>
     <string name="day_yesterday">Ieri</string>
+    <string name="fav_add">Aggiungi ai preferiti</string>
+    <string name="fav_remove">Rimuovi dai preferiti</string>
+    <string name="fav_add_cta">Aggiungi al diario</string>
     <string name="food_add_short">Aggiungi</string>
     <string name="food_add_to">Aggiungi a %1$s</string>
     <string name="food_empty_body">Cerca un alimento, scansiona un codice a barre o creane uno tuo.</string>
@@ -11,6 +14,8 @@
     <string name="food_favorites">Preferiti</string>
     <string name="food_mine">I miei</string>
     <string name="food_mine_empty">Nessun alimento personalizzato</string>
+    <string name="food_missing_body">Torna indietro e sceglilo di nuovo.</string>
+    <string name="food_missing_title">Alimento non disponibile</string>
     <string name="food_recent">Recenti</string>
     <string name="food_recent_empty">Ancora niente di recente</string>
     <string name="food_search_hint">Cerca su Open Food Facts</string>
@@ -26,8 +31,23 @@
     <string name="meal_empty">Niente registrato</string>
     <string name="meal_cena">Cena</string>
     <string name="meal_colazione">Colazione</string>
+    <string name="meal_label">Pasto</string>
     <string name="meal_pranzo">Pranzo</string>
     <string name="meal_snack">Snack</string>
+    <string name="nut_carbs">Carboidrati</string>
+    <string name="nut_fat">Grassi</string>
+    <string name="nut_fibre">Fibre</string>
+    <string name="nut_kcal">Energia</string>
+    <string name="nut_protein">Proteine</string>
+    <string name="nut_salt">Sale</string>
+    <string name="nut_saturated">di cui saturi</string>
+    <string name="nut_sugars">di cui zuccheri</string>
+    <string name="nutrition_title">Valori nutrizionali</string>
     <string name="per_100g">per 100 g</string>
+    <string name="per_portion">per %1$s g</string>
+    <string name="portion_grams">Quantità</string>
+    <string name="portion_one">1 porzione (%1$s g)</string>
+    <string name="portion_summary">%1$s kcal · P %2$s g · C %3$s g · G %4$s g</string>
+    <string name="portion_title">Porzione</string>
     <string name="totals_detail">%1$s/%2$s kcal · zuccheri %3$s g · saturi %4$s g · fibre %5$s g · sale %6$s g</string>
 </resources>

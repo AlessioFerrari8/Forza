@@ -32,6 +32,7 @@ import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.data.repo.FoodItem
 import com.alessio.forza.ui.Labels
+import com.alessio.forza.ui.Routes
 import com.alessio.forza.ui.components.EmptyState
 import com.alessio.forza.ui.components.ForzaTopBar
 import com.alessio.forza.ui.components.LoadingBox
@@ -57,6 +58,7 @@ class AddFoodViewModel(private val c: AppContainer) : ViewModel() {
     val favorites = c.foods.favorites.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val customs = c.foods.customFoods.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val search = MutableStateFlow(SearchUi())
+    fun select(f: FoodItem) { c.selectedFood.value = f }
     private var job: Job? = null
 
     fun onQuery(q: String) {
@@ -80,8 +82,7 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
     val customs by vm.customs.collectAsStateWithLifecycle()
     val search by vm.search.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableSetOf(0) }
-
-    val pick: (FoodItem) -> Unit = { }
+    val pick: (FoodItem) -> Unit = { vm.select(it); nav.navigate(Routes.portion(date, meal, )) }
 
     Column(Modifier.fillMaxSize().imePadding()) {
         ForzaTopBar(stringResource(R.string.food_add_to, stringResource(Labels.meal(meal))), onBack = { nav.popBackStack() })

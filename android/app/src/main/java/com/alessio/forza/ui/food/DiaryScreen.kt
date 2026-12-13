@@ -92,7 +92,7 @@ fun DiaryScreen(nav: NavHostController) {
                         }
                         ListGroup {
                             if (entries.isEmpty()) ListRow(stringResource(R.string.meal_empty), divider = false)
-                            entries.forEachIndexed { i, e -> LogRow(e, divider = i > 0) }
+                            entries.forEachIndexed { i, e -> LogRow(e, divider = i > 0) { nav.navigate(Routes.portion(date.toString(), meal, e.id)) } }
                         }
                     }
                 }
@@ -167,11 +167,12 @@ private fun MacroLine(label: String, value: Double, goal: Int?, color: Color) {
 }
 
 @Composable
-private fun LogRow(e: FoodLog, divider: Boolean) {
+private fun LogRow(e: FoodLog, divider: Boolean, onClick: () -> Unit) {
     val t = Totals.of(e.per100g, e.quantitaG)
     ListRow(
         title = e.nome,
         divider = divider,
+        onClick = onClick,
         subtitle = "${fmtInt(e.quantitaG)} g" + (e.marca?.let { " · $it" } ?: "") + " · P ${fmtInt(t.proteine)} · C ${fmtInt(t.carbo)} " +
                 "· ${fmtInt(t.grassi)}",
         trailing = { Text("${fmtInt(t.kcal)} kcal", style = NumberStyle.copy(fontSize = 15.sp), modifier = Modifier.padding(end = 8.dp)) },
