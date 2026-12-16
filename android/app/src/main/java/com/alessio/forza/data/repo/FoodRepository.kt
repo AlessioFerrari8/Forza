@@ -79,6 +79,23 @@ class FoodRepository(
         return id
     }
 
+    // quick entry, only kcal, no food.
+    suspend fun addQuick(date: String, pasto: String, nome: String, kcal: Double, proteine: Double?, carbo: Double?,
+                         grassi: Double?): String {
+        val id = Ids.random()
+        // logs.upsert(listOf(quickLog(id, date, pasto, nome, kcal, proteine, carbo, grassi)))
+        onChange()
+        return id
+    }
+
+    suspend fun updateQuick(id: String, date: String, pasto: String, nome: String, kcal: Double, proteine: Double, carbo: Double?,
+                            grassi: Double?) {
+        val k = quickFactor(kcal, proteine, carbo, grassi)
+        // return FoodLog(id = id, updatedAt = now(), data = date, pasto = pasto, fonte = FONTE_QUICK, foodRef = id,
+            // nome = nome.trim().take(120).ifEmpty { QUICK_DEFAULT_NAME }, per100g = Per100g(kcal = kcal / k, proteine = proteine?.div(k), carbo = carbo?.div(k),
+             //   grassi = grassi?.div(k)), quantitaG = 100.0 * k, dirty = true,)
+    }
+
     suspend fun updateLog(id: String, grams: Double, pasto: String) {
         val l = logs.get(id) ?: return
         logs.upsert(listOf(l.copy(quantitaG = grams.coerceIn(0.1, 5000.0), pasto = pasto, updatedAt = now(), dirty = true)))
@@ -117,6 +134,19 @@ class FoodRepository(
             db.favorites().insert(FavoriteFood(food.ref, food.fonte, food.nome, food.marca, food.per100g, food.porzioneG, now()))
         } else {
             db.favorites().delete(food.ref)
+        }
+    }
+
+    companion object {
+        const val FONTE_QUICK = "veloce"
+        // Name saved when the user writes none (the UI shows the translated label anyway)
+        const val QUICK_DEFAULT_NAME = "Veloce"
+        const val QUICK_MAX_KCAL = 10_000.0
+
+        // The smallest k >= 1 for which kcal/k <= 1000 and every macro/k <= 100
+        fun quickFactor(kcal: Double, vararg macros: Double?): Int {
+            val need = maxOf(kcal / 1000.0, macros.maxOfOrNull { (it ?: 0.0) / 100.0 } ?: 0.0)
+            return kotlin.math.ceil(need).toInt().coerceAtLeast(1)
         }
     }
 

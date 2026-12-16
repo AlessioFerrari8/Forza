@@ -55,6 +55,7 @@ object Routes {
     fun workout(id: String) = "workout/$id"
     fun addFood(date: String, meal: String) = "food/add/$date/$meal"
     fun customFood(date: String, meal: String) = "food/custom/$date/$meal"
+    fun quickFood(date: String, meal: String, logId: String = "-") = "food/quick/$date/$meal/$logId"
     fun portion(date: String, meal: String, logId: String = "-") = "food/portion/$date/$meal/$logId"
 }
 
@@ -115,6 +116,10 @@ private fun MainNav() {
             }
             composable("food/custom/{date}/{meal}") { e ->
                 CustomFoodScreen(nav, e.arguments?.getString("date").orEmpty(), e.arguments?.getString("meal").orEmpty())
+            }
+            composable("food/quick/{date}/{meal}/{log}") { e ->
+                // QuickFoodScreen(nav, e.arguments?.getString("date").orEmpty(), e.arguments?.getString("meal").orEmpty(),
+                //    e.arguments?.getString("log")?.takeIf { it != "-" })
             }
             composable(Routes.NEW_EXERCISE) { NewExerciseScreen(nav) }
             composable("library/{mode}/{target}", listOf(navArgument("mode") { type = NavType.StringType },

@@ -9,7 +9,7 @@
     <string name="field_brand">Marca</string>
     <string name="field_ean">Codice a barre (EAN)</string>
     <string name="field_portion">Grammi per porzione</string>
-    <string name="fav_add_cta">Aggiungi al diario</string>
+    <string name="food_add_cta">Aggiungi al diario</string>
     <string name="food_add_short">Aggiungi</string>
     <string name="food_add_to">Aggiungi a %1$s</string>
     <string name="food_custom_new">Crea alimento</string>
@@ -53,5 +53,12 @@
     <string name="portion_one">1 porzione (%1$s g)</string>
     <string name="portion_summary">%1$s kcal · P %2$s g · C %3$s g · G %4$s g</string>
     <string name="portion_title">Porzione</string>
+    <string name="quick_add_short">Veloce</string>
+    <string name="quick_hint">Solo calorie e macro, senza passare gli alimenti. Per un pasto fuori o quando non hai voglia di tracciare tutto.</string>
+    <string name="quick_label">Veloce</string>
+    <string name="quick_macros">Macro (facoltative)</string>
+    <string name="quick_mismatch">Dalle macro vengono circa %1$s kcal: controlla i numeri (si può salvare lo stesso).</string>
+    <string name="quick_name">Nome (facoltativo)</string>
+    <string name="quick_title">Inserimento veloce</string>
     <string name="totals_detail">%1$s/%2$s kcal · zuccheri %3$s g · saturi %4$s g · fibre %5$s g · sale %6$s g</string>
 </resources>

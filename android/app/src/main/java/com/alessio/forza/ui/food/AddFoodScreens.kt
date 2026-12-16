@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -98,6 +99,9 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             SecondaryButton(stringResource(R.string.food_custom_new), { nav.navigate(Routes.customFood(date, meal)) },
                 icon = ForzaIcons.Plus, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
+            SecondaryButton(stringResource(R.string.quick_title), { nav.navigate(Routes.quickFood(date, meal)) },
+                icon = ForzaIcons.Bolt, modifier = Modifier.weight(1f))
         }
         if (search.query.isNotBlank()) {
             when {

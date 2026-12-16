@@ -34,6 +34,7 @@ import androidx.navigation.NavHostController
 import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.data.db.FoodLog
+import com.alessio.forza.data.repo.FoodRepository
 import com.alessio.forza.data.repo.Totals
 import com.alessio.forza.data.repo.totals
 import com.alessio.forza.ui.Labels
@@ -92,7 +93,10 @@ fun DiaryScreen(nav: NavHostController) {
                         }
                         ListGroup {
                             if (entries.isEmpty()) ListRow(stringResource(R.string.meal_empty), divider = false)
-                            entries.forEachIndexed { i, e -> LogRow(e, divider = i > 0) { nav.navigate(Routes.portion(date.toString(), meal, e.id)) } }
+                            entries.forEachIndexed { i, e -> LogRow(e, divider = i > 0) {
+                                nav.navigate(if (e.fonte == FoodRepository.FONTE_QUICK) Routes.quickFood(date.toString(), meal, e.id)
+                                else Routes.portion(date.toString(), meal, e.id))
+                            } }
                         }
                     }
                 }
@@ -173,7 +177,7 @@ private fun LogRow(e: FoodLog, divider: Boolean, onClick: () -> Unit) {
         title = e.nome,
         divider = divider,
         onClick = onClick,
-        subtitle = "${fmtInt(e.quantitaG)} g" + (e.marca?.let { " · $it" } ?: "") + " · P ${fmtInt(t.proteine)} · C ${fmtInt(t.carbo)} " +
+        subtitle = (if (e.fonte == FoodRepository.FONTE_QUICK) stringResource(R.string.quick_label) else "${fmtInt(e.quantitaG)} g") + (e.marca?.let { " · $it " } ?: "") + " · P ${fmtInt(t.proteine)} · C ${fmtInt(t.carbo)} " +
                 "· ${fmtInt(t.grassi)}",
         trailing = { Text("${fmtInt(t.kcal)} kcal", style = NumberStyle.copy(fontSize = 15.sp), modifier = Modifier.padding(end = 8.dp)) },
         )
