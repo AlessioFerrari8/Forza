@@ -5,6 +5,7 @@ import com.alessio.forza.data.db.FoodCustom
 import com.alessio.forza.data.db.FoodLog
 import com.alessio.forza.data.db.ForzaDatabase
 import com.alessio.forza.data.db.Per100g
+import com.alessio.forza.data.db.WaterLog
 import com.alessio.forza.domain.Formulas
 import com.alessio.forza.domain.Ids
 import kotlinx.coroutines.flow.Flow
@@ -49,8 +50,10 @@ class FoodRepository(
 ) {
     private val logs = db.foodLog()
     private val customs = db.foodCustom()
+    private val water = db.waterLog()
 
     fun observeDay(date: String): Flow<List<FoodLog>> = logs.observeDay(date)
+    fun observeWater(date: String): Flow<List<WaterLog>> = water.observeDay(date)
     val customFoods: Flow<List<FoodItem>> = customs.observeAll().map { l -> l.map { it.toItem() } }
     val recent: Flow<List<FoodItem>> = logs.observeRecent().map { l ->
         l.map { FoodItem(it.fonte, it.foodRef, it.nome, it.marca, it.per100g, null, it.foodRef.takeIf { _ -> it.fonte == "off" }) }
@@ -135,6 +138,18 @@ class FoodRepository(
         } else {
             db.favorites().delete(food.ref)
         }
+    }
+
+    suspend fun addWater(date: String, ml: Int) {
+        water.upsert(listOf(WaterLog(Ids.random(), now(), data = date, ml = ml.coerceIn(1, 10_000), dirty = true)))
+        onChange
+    }
+
+    suspend fun deleteWater(id: String) {
+        val w = water.get(id) ?: return
+        val t = now()
+        water.upsert(listOf(w.copy(deletedAt = t, updatedAt = t, dirty = true)))
+        onChange()
     }
 
     companion object {

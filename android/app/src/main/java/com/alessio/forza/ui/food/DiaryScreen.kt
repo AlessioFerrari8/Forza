@@ -34,6 +34,7 @@ import androidx.navigation.NavHostController
 import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.data.db.FoodLog
+import com.alessio.forza.data.db.WaterLog
 import com.alessio.forza.data.repo.FoodRepository
 import com.alessio.forza.data.repo.Totals
 import com.alessio.forza.data.repo.totals
@@ -47,6 +48,7 @@ import com.alessio.forza.ui.components.LoadingBox
 import com.alessio.forza.ui.components.MeterBar
 import com.alessio.forza.ui.components.PageTitle
 import com.alessio.forza.ui.components.Ring
+import com.alessio.forza.ui.components.SecondaryButton
 import com.alessio.forza.ui.components.SectionLabel
 import com.alessio.forza.ui.components.TouchMin
 import com.alessio.forza.ui.fmtDate
@@ -61,6 +63,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -68,8 +71,12 @@ class DiaryViewModel(private val c: AppContainer) : ViewModel() {
     val date = MutableStateFlow(LocalDate.now())
     val logs: StateFlow<List<FoodLog>?> = date.flatMapLatest { c.foods.observeDay(it.toString()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val water: StateFlow<List<WaterLog>> = date.flatMapLatest { c.foods.observeWater(it.toString()) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun shift (days: Long) { date.value = date.value.plusDays(days) }
+    fun addWater(ml: Int) = viewModelScope.launch { c.foods.addWater(date.value.toString(), ml) }
+    fun undoWater() = viewModelScope.launch { water.value.lastOrNull()?.let { c.foods.deleteWater(it.id) } }
 }
 
 @Composable
@@ -77,6 +84,7 @@ fun DiaryScreen(nav: NavHostController) {
     val vm = forzaViewModel { DiaryViewModel(it) }
     val date by vm.date.collectAsStateWithLifecycle()
     val logs by vm.logs.collectAsStateWithLifecycle()
+    val water by vm.water.collectAsStateWithLifecycle()
     val list = logs
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         PageTitle(stringResource(R.string.tab_food))
@@ -84,6 +92,11 @@ fun DiaryScreen(nav: NavHostController) {
         if (list == null) { LoadingBox(); return@Column }
         LazyColumn(Modifier.fillMaxSize()) {
             item { Spacer(Modifier.height(12.dp)); TotalsCard(list.totals()) }
+            // water section
+            item {
+                SectionLabel(stringResource(R.string.water_title))
+                WaterCard(water.sumOf { it.ml }, 2000, onAdd = vm::addWater, onUndo = vm::undoWater, canUndo = water.isNotEmpty())
+            }
             Labels.MEALS.forEach { meal ->
                 item(key = meal) {
                         val entries = list.filter { it.pasto == meal }
@@ -130,7 +143,7 @@ fun DateSwitcher(date: LocalDate, shift: (Long) -> Unit) {
 @Composable
 fun TotalsCard(t: Totals) {
     val colors = LocalForzaColors.current
-    val goalKcal: Int? = null // kcal goal: arrives with the goals commit
+    val goalKcal: Int? = null // kcal goal
     ForzaCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val remaining = goalKcal?.let { it - t.kcal }
@@ -181,4 +194,24 @@ private fun LogRow(e: FoodLog, divider: Boolean, onClick: () -> Unit) {
                 "· ${fmtInt(t.grassi)}",
         trailing = { Text("${fmtInt(t.kcal)} kcal", style = NumberStyle.copy(fontSize = 15.sp), modifier = Modifier.padding(end = 8.dp)) },
         )
+}
+
+@Composable
+fun WaterCard(ml: Int, goal: Int, onAdd: (Int) -> Unit, onUndo: () -> Unit, canUndo: Boolean) {
+    val colors = LocalForzaColors.current
+    ForzaCard {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(ForzaIcons.Water, null, tint = colors.water)
+            Spacer(Modifier.width(8.dp))
+            Text("$ml / $goal ml", style = NumberStyle.copy(fontSize = 20.sp), modifier = Modifier.weight(1f))
+            if (canUndo) GhostButton(stringResource(R.string.action), onUndo)
+        }
+        Spacer(Modifier.height(8.dp))
+        MeterBar(if (goal > 0) ml / goal.toFloat() else 0f, colors.water)
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SecondaryButton("+250 ml", { onAdd (250) }, modifier = Modifier.weight(1f))
+            SecondaryButton("+500 ml", { onAdd (500) }, modifier = Modifier.weight(1f))
+        }
+    }
 }
