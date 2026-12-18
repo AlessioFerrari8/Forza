@@ -1,21 +1,39 @@
 package com.alessio.forza
 
 import android.app.Application
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
 import com.alessio.forza.data.db.ForzaDatabase
 import com.alessio.forza.data.repo.ExerciseRepository
 import com.alessio.forza.data.repo.FoodItem
 import com.alessio.forza.data.repo.FoodRepository
 import com.alessio.forza.data.repo.WorkoutRepository
+import com.alessio.forza.domain.Ids
 import com.alessio.forza.platform.RestTimer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 
+
+// Local-only preferences (not synced)
+class LocalPrefs(context: Context) {
+    private val p: SharedPreferences = context.getSharedPreferences("forza_prefs", Context.MODE_PRIVATE)
+
+    // Id of the local data until an account signs in. Created once
+    val localId: String = p.getString(K_LOCAL_ID, null) ?: Ids.random().also { id -> p.edit { putString(K_LOCAL_ID, id) } }
+
+    private companion object {
+        const val K_LOCAL_ID = "local_id"
+    }
+}
+
 // App dependencies (manual, few classes and no framework)
 class AppContainer(private val app: Application) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val db: ForzaDatabase = ForzaDatabase.create(app)
+    val prefs = LocalPrefs(app)
 
     // No-op for now: with sync every change will request a sync
     private val onChange: () -> Unit = {}
@@ -25,5 +43,10 @@ class AppContainer(private val app: Application) {
     val foods = FoodRepository(db, onChange)
     // Food picked in the search, waiting for a portion: passed between screens without serializing it in the route
     val selectedFood = MutableStateFlow<FoodItem?>(null)
+
+    // Owner of the data: the local id for now; with accounts it becomes the user
+    fun ownerId(): String = prefs.localId
+
+    val profiles = ProfileRepository(db, onChange)
     val restTimer = RestTimer(app, appScope)
 }
