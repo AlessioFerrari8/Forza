@@ -11,6 +11,8 @@ object Labels {
     val EQUIPMENT = listOf("bilanciere", "bilanciere_ez", "trap_bar", "manubri", "kettlebell", "macchina", "smith", "cavi", "corpo_libero", "sbarra", "parallele",
         "elastici", "palla_medica", "cardio_macchina", "altro")
     val EXERCISE_TYPES = listOf("carico_reps", "corpo_libero", "tempo")
+    val ACTIVITY = listOf("sedentario", "leggero", "moderato", "attivo", "molto_attivo")
+    val GOALS = listOf("massa", "definizione", "mantenimento")
     val MEALS = listOf("colazione", "pranzo", "cena", "snack")
     val SET_TYPES = listOf("normale", "riscaldamento", "drop", "cedimento")
 
@@ -45,12 +47,23 @@ object Labels {
         else -> R.string.set_normale
     }
 
+    // One letter abbreviation in the set badge
+    @StringRes fun activity(a: String): Int = when (a) {
+        "sedentario" -> R.string.act_sedentario; "leggero" -> R.string.act_leggero; "moderato" -> R.string.act_moderato;
+        "attivo" -> R.string.act_attivo
+        else -> R.string.act_molto_attivo
+    }
+
+    @StringRes fun goal(g: String): Int = when (g) {
+        "massa" -> R.string.goal_massa; "definizione" -> R.string.goal_definizione;
+        else -> R.string.goal_mantenimento
+    }
+
     @StringRes fun meal(m: String): Int = when (m) {
         "colazione" -> R.string.meal_colazione; "pranzo" -> R.string.meal_pranzo; "cena" -> R.string.meal_cena;
         else -> R.string.meal_snack
     }
 
-    // One letter abbreviation in the set badge
     @StringRes fun setTypeShort(t: String): Int = when (t) {
         "riscaldamento" -> R.string.set_riscaldamento_short; "drop" -> R.string.set_drop_short
         "cedimento" -> R.string.set_cedimento_short

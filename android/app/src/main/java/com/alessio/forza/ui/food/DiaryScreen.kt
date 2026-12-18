@@ -34,6 +34,7 @@ import androidx.navigation.NavHostController
 import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.data.db.FoodLog
+import com.alessio.forza.data.db.Profile
 import com.alessio.forza.data.db.WaterLog
 import com.alessio.forza.data.repo.FoodRepository
 import com.alessio.forza.data.repo.Totals
@@ -42,6 +43,7 @@ import com.alessio.forza.ui.Labels
 import com.alessio.forza.ui.Routes
 import com.alessio.forza.ui.components.ForzaCard
 import com.alessio.forza.ui.components.GhostButton
+import com.alessio.forza.ui.components.InfoBanner
 import com.alessio.forza.ui.components.ListGroup
 import com.alessio.forza.ui.components.ListRow
 import com.alessio.forza.ui.components.LoadingBox
@@ -74,6 +76,8 @@ class DiaryViewModel(private val c: AppContainer) : ViewModel() {
     val water: StateFlow<List<WaterLog>> = date.flatMapLatest { c.foods.observeWater(it.toString()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val profile: StateFlow<Profile?> = c.profiles.observe(c.ownerId())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     fun shift (days: Long) { date.value = date.value.plusDays(days) }
     fun addWater(ml: Int) = viewModelScope.launch { c.foods.addWater(date.value.toString(), ml) }
     fun undoWater() = viewModelScope.launch { water.value.lastOrNull()?.let { c.foods.deleteWater(it.id) } }
@@ -85,17 +89,28 @@ fun DiaryScreen(nav: NavHostController) {
     val date by vm.date.collectAsStateWithLifecycle()
     val logs by vm.logs.collectAsStateWithLifecycle()
     val water by vm.water.collectAsStateWithLifecycle()
+    val profile by vm.profile.collectAsStateWithLifecycle()
     val list = logs
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        PageTitle(stringResource(R.string.tab_food))
+        PageTitle(stringResource(R.string.tab_food)) {
+            IconButton(onClick = { nav.navigate(Routes.GOALS) }) { Icon(ForzaIcons.Flame, stringResource(R.string.goals_title)) }
+        }
         DateSwitcher(date, vm::shift)
         if (list == null) { LoadingBox(); return@Column }
         LazyColumn(Modifier.fillMaxSize()) {
-            item { Spacer(Modifier.height(12.dp)); TotalsCard(list.totals()) }
+            item {
+                Spacer(Modifier.height(12.dp))
+                if (profile?.kcalObiettivo == null) {
+                    InfoBanner(stringResource(R.string.goals_missing), action = stringResource(R.string.goals_set),
+                        onAction = { nav.navigate(Routes.GOALS) })
+                    Spacer(Modifier.height(12.dp))
+                }
+                TotalsCard(list.totals(), profile)
+            }
             // water section
             item {
                 SectionLabel(stringResource(R.string.water_title))
-                WaterCard(water.sumOf { it.ml }, 2000, onAdd = vm::addWater, onUndo = vm::undoWater, canUndo = water.isNotEmpty())
+                WaterCard(water.sumOf { it.ml }, profile?.acquaMlObiettivo ?: 2000, onAdd = vm::addWater, onUndo = vm::undoWater, canUndo = water.isNotEmpty())
             }
             Labels.MEALS.forEach { meal ->
                 item(key = meal) {
@@ -141,9 +156,9 @@ fun DateSwitcher(date: LocalDate, shift: (Long) -> Unit) {
 }
 
 @Composable
-fun TotalsCard(t: Totals) {
+fun TotalsCard(t: Totals, p: Profile?) {
     val colors = LocalForzaColors.current
-    val goalKcal: Int? = null // kcal goal
+    val goalKcal = p?.kcalObiettivo
     ForzaCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val remaining = goalKcal?.let { it - t.kcal }
@@ -159,9 +174,9 @@ fun TotalsCard(t: Totals) {
             }
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MacroLine(stringResource(R.string.macro_protein), t.proteine, null, colors.protein)
-                MacroLine(stringResource(R.string.macro_carbs), t.carbo, null, colors.carbs)
-                MacroLine(stringResource(R.string.macro_fat), t.grassi, null, colors.fat)
+                MacroLine(stringResource(R.string.macro_protein), t.proteine, p?.proteineG, colors.protein)
+                MacroLine(stringResource(R.string.macro_carbs), t.carbo, p?.carboG, colors.carbs)
+                MacroLine(stringResource(R.string.macro_fat), t.grassi, p?.grassiG, colors.fat)
             }
         }
         Spacer(Modifier.height(12.dp))

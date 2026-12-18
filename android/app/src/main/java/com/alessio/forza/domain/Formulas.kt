@@ -2,9 +2,23 @@ package com.alessio.forza.domain
 
 import androidx.compose.runtime.mutableStateOf
 import java.time.LocalDate
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.round
 
 // Formulas shared with backend and web.
 object Formulas {
+    // based on activity levels
+    val ACTIVITY_FACTORS = mapOf(
+        "sedentario" to 1.2, "leggero" to 1.375, "moderato" to 1.55, "attivo" to 1.725, "molto_attivo" to 1.9,
+    )
+    val GOAL_FACTORS = mapOf("massa" to 1.10, "definizione" to 0.80, "mantenimento" to 1.00)
+    val PROTEIN_G_PER_KG = mapOf("massa" to 1.8, "definizione" to 2.2, "mantenimento" to 2.0)
+    private const val FAT_MIN_G_PER_KG = 0.8
+    private const val FAT_MIN_KCAL_SHARE = 0.25
+
+    // floor(x + 0.5): not banker's rounding, the same on each platform
+    fun roundHalfUp(x: Double): Int = floor(x + 0.5).toInt()
     private const val EPS = 1e-9
 
     fun empley1rm(pesoKg: Double, reps: Int): Double = when {
@@ -62,6 +76,23 @@ object Formulas {
     // Nutritional value for a quantity in grams, given the value per 100g
     fun forQuantity(per100g: Double?, grams: Double): Double = (per100g ?: 0.0) * grams / 100.0
 
+    fun bmrMifflin(sesso: String, pesoKg: Double, altezzaCm: Double, eta: Int): Double {
+        val base = 10 * pesoKg + 6.25 * altezzaCm - 5 * eta
+        return base + if(sesso == "m") 5 else -161
+    }
+
+    fun nutritionTargets(
+        sesso: String, pesoKg: Double, altezzaCm: Double, eta: Int, attivita: String, obiettivo: String,
+    ): NutritionTargets {
+        val bmr = bmrMifflin(sesso, pesoKg, altezzaCm, eta)
+        val tdee = bmr * ACTIVITY_FACTORS.getValue(attivita)
+        val kcal = roundHalfUp(tdee * GOAL_FACTORS.getValue(obiettivo))
+        val proteine = roundHalfUp(pesoKg * PROTEIN_G_PER_KG.getValue(obiettivo))
+        val grassi = roundHalfUp(max(FAT_MIN_G_PER_KG * pesoKg, FAT_MIN_KCAL_SHARE * kcal / 9))
+        val carbo = max(0, roundHalfUp((kcal - 4.0 * proteine - 9.0 * grassi) / 4))
+        return NutritionTargets(roundHalfUp(bmr), round(tdee), kcal, proteine, grassi, carbo)
+    }
+
     // Streak of consecutive ISO weeks with at least one finished workout, counting back from the current week (which does nto break the streak while still empty)
     fun weekStreak(workoutDays: Collection<LocalDate>, today: LocalDate): Int {
         val weeks = workoutDays.map { isoWeekStart(it) }.toSet()
@@ -77,6 +108,10 @@ object Formulas {
 
     fun isoWeekStart(d: LocalDate): LocalDate = d.minusDays((d.dayOfWeek.value - 1).toLong())
 }
+
+data class NutritionTargets(
+    val bmr: Int, val tdee: Int, val kcal: Int, val proteineG: Int, val grassiG: Int, val carboG: Int
+)
 
 
 

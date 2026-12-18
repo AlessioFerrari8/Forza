@@ -46,6 +46,7 @@ object Routes {
     const val SESSION = "session"
     const val HISTORY = "history"
     const val FOOD = "food"
+    const val GOALS = "goals"
     const val NEW_EXERCISE = "exercise/new"
 
     // mode: browse | routine | workout; target: routine or workoutId
@@ -121,6 +122,7 @@ private fun MainNav() {
                 // QuickFoodScreen(nav, e.arguments?.getString("date").orEmpty(), e.arguments?.getString("meal").orEmpty(),
                 //    e.arguments?.getString("log")?.takeIf { it != "-" })
             }
+            composable(Routes.GOALS) { GoalsScreen(nav) }
             composable(Routes.NEW_EXERCISE) { NewExerciseScreen(nav) }
             composable("library/{mode}/{target}", listOf(navArgument("mode") { type = NavType.StringType },
                 navArgument("target") { type = NavType.StringType })) { e ->
