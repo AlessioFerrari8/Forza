@@ -1,27 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
-    <string name="act_attivo">Attivo</string>
-    <string name="act_leggero">Leggero</string>
-    <string name="act_moderato">Moderato</string>
-    <string name="act_molto_attivo">Molto attivo</string>
-    <string name="act_sedentario">Sedentario</string>
-    <string name="field_activity">Livello di attività</string>
-    <string name="field_birth_year">Anno di nascita</string>
-    <string name="field_goal">Obiettivo</string>
-    <string name="field_height">Altezza</string>
-    <string name="goal_definizione">Definizione</string>
-    <string name="goal_mantenimento">Mantenimento</string>
-    <string name="goal_massa">Massa</string>
-    <string name="goals_calc">Calcolatore TDEE</string>
-    <string name="goals_compute">Calcola obiettivi</string>
-    <string name="goals_daily">Obiettivi giornalieri</string>
-    <string name="goals_formula_note">Mifflin-St Jeor × attività × obiettivo. Valori modificabili.</string>
-    <string name="goals_missing">Imposta gli obiettivi per vedere quanto ti manca.</string>
-    <string name="goals_set">Imposta</string>
-    <string name="goals_title">Obiettivi</string>
-    <string name="sex_f">Donna</string>
-    <string name="sex_m">Uomo</string>
-    <string name="stat_bmr">Metabolismo basale</string>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="act_attivo">Active</string>
+    <string name="act_leggero">Lightly active</string>
+    <string name="act_moderato">Moderately active</string>
+    <string name="act_molto_attivo">Very active</string>
+    <string name="act_sedentario">Sedentary</string>
+    <string name="field_activity">Activity level</string>
+    <string name="field_birth_year">Birth year</string>
+    <string name="field_goal">Goal</string>
+    <string name="field_height">Height</string>
+    <string name="goal_definizione">Cutting</string>
+    <string name="goal_mantenimento">Maintenance</string>
+    <string name="goal_massa">Bulking</string>
+    <string name="goals_calc">TDEE Calculator</string>
+    <string name="goals_compute">Calculate goals</string>
+    <string name="goals_daily">Daily goals</string>
+    <!-- Mifflin-St Jeor is a formula invented in 1990 for BMR -->
+    <string name="goals_formula_note">Mifflin-St Jeor × activity × goal. Editable values.</string>
+    <string name="goals_missing">Set your goals to see how much you have left.</string>
+    <string name="goals_set">Set</string>
+    <string name="goals_title">Goals</string>
+    <string name="sex_f">Female</string>
+    <string name="sex_m">Male</string>
+    <string name="stat_bmr">Basal Metabolic Rate</string>
     <string name="stat_tdee">TDEE</string>
-    <string name="steps_goal">Obiettivo passi</string>
+    <string name="steps_goal">Step goal</string>
 </resources>
