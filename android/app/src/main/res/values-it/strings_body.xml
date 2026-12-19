@@ -24,4 +24,12 @@
     <string name="stat_bmr">Metabolismo basale</string>
     <string name="stat_tdee">TDEE</string>
     <string name="steps_goal">Obiettivo passi</string>
+    <string name="chart_trend">Andamento</string>
+    <string name="weight_title">Peso</string>
+    <string name="weight_today">Peso di oggi</string>
+    <string name="weight_delta">Variazione</string>
+    <string name="weight_open">Storico peso</string>
+    <string name="weight_empty_short">Nessuna pesata: aggiungi la prima.</string>
+    <string name="weight_empty_title">Nessuna pesata</string>
+    <string name="weight_empty_body">Pesati alla stessa ora, meglio al mattino: l\'andamento sarà più affidabile.</string>
 </resources>

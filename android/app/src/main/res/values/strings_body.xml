@@ -25,4 +25,12 @@
     <string name="stat_bmr">Basal Metabolic Rate</string>
     <string name="stat_tdee">TDEE</string>
     <string name="steps_goal">Step goal</string>
+    <string name="chart_trend">Trend</string>
+    <string name="weight_title">Weight</string>
+    <string name="weight_today">Today\'s weight</string>
+    <string name="weight_delta">Change</string>
+    <string name="weight_open">Weight history</string>
+    <string name="weight_empty_short">No weigh-ins: add your first one.</string>
+    <string name="weight_empty_title">No weigh-ins</string>
+    <string name="weight_empty_body">Weigh yourself at the same hour, ideally in the morning, for a more reliable trend.</string>
 </resources>

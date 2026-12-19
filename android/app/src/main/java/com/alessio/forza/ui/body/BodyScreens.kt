@@ -1,0 +1,151 @@
+package com.alessio.forza.ui.body
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavHostController
+import com.alessio.forza.AppContainer
+import com.alessio.forza.R
+import com.alessio.forza.data.db.WeightLog
+import com.alessio.forza.domain.Units
+import com.alessio.forza.ui.LocalUseLb
+import com.alessio.forza.ui.Routes
+import com.alessio.forza.ui.components.ChartPoint
+import com.alessio.forza.ui.components.EmptyState
+import com.alessio.forza.ui.components.ForzaCard
+import com.alessio.forza.ui.components.ForzaTopBar
+import com.alessio.forza.ui.components.LineChart
+import com.alessio.forza.ui.components.ListGroup
+import com.alessio.forza.ui.components.ListRow
+import com.alessio.forza.ui.components.LoadingBox
+import com.alessio.forza.ui.components.NumberField
+import com.alessio.forza.ui.components.PageTitle
+import com.alessio.forza.ui.components.PrimaryButton
+import com.alessio.forza.ui.components.SecondaryButton
+import com.alessio.forza.ui.components.SectionLabel
+import com.alessio.forza.ui.components.StatBlock
+import com.alessio.forza.ui.fmtDate
+import com.alessio.forza.ui.fmtShortDate
+import com.alessio.forza.ui.fmtWeight
+import com.alessio.forza.ui.forzaViewModel
+import com.alessio.forza.ui.parseDecimal
+import com.alessio.forza.ui.theme.ForzaIcons
+import com.alessio.forza.ui.theme.NumberStyle
+import com.alessio.forza.ui.weightUnit
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+class BodyViewModel(private val c: AppContainer) : ViewModel() {
+    val weights: StateFlow<List<WeightLog>?> = c.body.weights.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000), null)
+
+    fun addWeight(kg: Double) = viewModelScope.launch { c.body.addWeight(LocalDate.now().toString(), kg, null) }
+    fun deleteWeight(id: String) = viewModelScope.launch { c.body.deleteWeight(id) }
+}
+
+@Composable
+fun BodyScreen(nav: NavHostController) {
+    val vm = forzaViewModel { BodyViewModel(it) }
+    val weights by vm.weights.collectAsStateWithLifecycle()
+    val unit = weightUnit()
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        PageTitle(stringResource(R.string.tab_body))
+        LazyColumn {
+            item {
+                SectionLabel(stringResource(R.string.weight_title), Modifier.padding(top = 4.dp))
+                ForzaCard(onClick = { nav.navigate(Routes.WEIGHT) }) {
+                    val w = weights
+                    when {
+                        w == null -> LoadingBox()
+                        w.isEmpty() -> Text(stringResource(R.string.weight_title_empty_short), style = MaterialTheme.typography.bodyMedium)
+                        else -> {
+                            val last = w.last()
+                            val delta = if (w.size > 1) last.pesoKg - w[w.size - 2].pesoKg else null
+                            Row {
+                                StatBlock(fmtWeight(last.pesoKg), fmtDate(LocalDate.parse(last.data)), Modifier.weight(1f), unit = unit)
+                                if (delta != null) {
+                                    StatBlock((if (delta > 0) "+" else "") + fmtWeight(delta), stringResource(R.string.weight_delta), Modifier.weight(1f), unit = unit)
+                                }
+                            }
+                        }
+                    }
+                SecondaryButton(stringResource(R.string.weight_open), { nav.navigate(Routes.WEIGHT) }, modifier = Modifier.padding(top = 12.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun WeightScreen(nav: NavHostController) {
+    val vm = forzaViewModel { BodyViewModel(it) }
+    val weights by vm.weights.collectAsStateWithLifecycle()
+    val lb = LocalUseLb.current
+    val unit = weightUnit()
+    var input by rememberSaveable { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().imePadding()) {
+        ForzaTopBar(stringResource(R.string.weight_title), onBack = { nav.popBackStack() })
+        // The field works in the shown unit; the db always holds kg
+        val kg = parseDecimal(input)?.let { Units.fromDisplay(it, lb) }
+        val ok = kg != null && kg in 20.0..500.0
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            NumberField(input, { input = it }, stringResource(R.string.weight_today), Modifier.weight(1f), suffix = unit,
+                isError = input.isNotEmpty() && !ok)
+            Spacer(Modifier.width(8.dp))
+            PrimaryButton(stringResource(R.string.action_add), { vm.addWeight(kg!!); input = "" }, enabled = ok)
+        }
+        val w = weights
+        when {
+            w == null -> LoadingBox()
+            w.isEmpty() -> EmptyState(ForzaIcons.Scale, stringResource(R.string.weight_empty_title), stringResource(R.string.weight_empty_body))
+            else -> LazyColumn(Modifier.padding(horizontal = 16.dp)) {
+                if (w.size >= 2) item {
+                    SectionLabel(stringResource(R.string.chart_trend))
+                    val pts = w.map {
+                        val d = LocalDate.parse(it.data)
+                        ChartPoint(d.toEpochDay().toFloat(), Units.toDisplay(it.pesoKg, lb).toFloat(), fmtShortDate(d))
+                    }
+                    ForzaCard {
+                        LineChart(pts, stringResource(R.string.chart_desc_progress, pts.size, Units.format(pts.first().y.toDouble()),
+                            Units.format(pts.last().y.toDouble()), unit), formatY = { Units.format(it.toDouble()) })
+                    }
+                }
+                item { SectionLabel(stringResource(R.string.history_title)) }
+                item {
+                    ListGroup {
+                        w.asReversed().forEachIndexed { i, e ->
+                            ListRow(fmtDate(LocalDate.parse(e.data)), divider = i > 0, trailing = {
+                                Text("${fmtWeight(e.pesoKg)} $unit", style = NumberStyle)
+                                IconButton(onClick = { vm.deleteWeight(e.id) }) { Icon(ForzaIcons.Train, stringResource(R.string.action_delete)) }
+                            })
+                        }
+                    }
+                }
+                item { Spacer(Modifier.height(24.dp)) }
+            }
+        }
+    }
+}

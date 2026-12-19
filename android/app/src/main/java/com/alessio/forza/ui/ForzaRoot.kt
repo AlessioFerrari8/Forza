@@ -47,6 +47,8 @@ object Routes {
     const val SESSION = "session"
     const val HISTORY = "history"
     const val FOOD = "food"
+    const val BODY = "body"
+    const val WEIGHT = "weight"
     const val GOALS = "goals"
     const val NEW_EXERCISE = "exercise/new"
 
@@ -66,6 +68,7 @@ private data class Tab(val route: String, val label: Int, val icon: ImageVector)
 private val TABS = listOf(
     Tab(Routes.TRAIN, R.string.tab_train, ForzaIcons.Train),
     Tab(Routes.FOOD, R.string.tab_food, ForzaIcons.Food),
+    Tab(Routes.BODY, R.string.tab_body, ForzaIcons.Body),
 )
 
 @Composable
@@ -120,9 +123,11 @@ private fun MainNav() {
                 CustomFoodScreen(nav, e.arguments?.getString("date").orEmpty(), e.arguments?.getString("meal").orEmpty())
             }
             composable("food/quick/{date}/{meal}/{log}") { e ->
-                // QuickFoodScreen(nav, e.arguments?.getString("date").orEmpty(), e.arguments?.getString("meal").orEmpty(),
-                //    e.arguments?.getString("log")?.takeIf { it != "-" })
+                QuickFoodScreen(nav, e.arguments?.getString("date").orEmpty(), e.arguments?.getString("meal").orEmpty(),
+                    e.arguments?.getString("log")?.takeIf { it != "-" })
             }
+            composable(Routes.BODY) { BodyScreen(nav) }
+            composable(Routes.WEIGHT) { WeightScreen(nav) }
             composable(Routes.GOALS) { GoalsScreen(nav) }
             composable(Routes.NEW_EXERCISE) { NewExerciseScreen(nav) }
             composable("library/{mode}/{target}", listOf(navArgument("mode") { type = NavType.StringType },
