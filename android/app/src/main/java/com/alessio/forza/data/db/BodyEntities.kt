@@ -19,6 +19,30 @@ data class WaterLog(
 ) : SyncEntity
 
 @Serializable
+@Entity(tableName = "weight_log", indices = [Index("data")])
+data class WeightLog(
+    @PrimaryKey override val id: String,
+    @SerialName("updated_at") override val updatedAt: Long,
+    @SerialName("deleted_at") override val deletedAt: Long? = null,
+    val data: String,
+    @SerialName("peso_kg") val pesoKg: Double,
+    val note: String? = null,
+    @Transient override val dirty: Boolean = false,
+) : SyncEntity
+
+@Serializable
+@Entity(tableName = "measurement", indices = [Index("data")])
+data class Measurement(
+    @PrimaryKey override val id: String,
+    @SerialName("updated_at") override val updatedAt: Long,
+    @SerialName("deleted_at") override val deletedAt: Long? = null,
+    val data: String,
+    val tipo: String,
+    val valore: Double,
+    @Transient override val dirty: Boolean = false,
+) : SyncEntity
+
+@Serializable
 @Entity(tableName = "profile")
 data class Profile(
     @PrimaryKey override val id: String,
