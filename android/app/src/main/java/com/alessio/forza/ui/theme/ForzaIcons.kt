@@ -25,7 +25,17 @@ object ForzaIcons {
         }.build()
 
     val Today = icon("today", "M4 6h16v14H4z", "M4 10h16", "M8 3v4", "M16 3v4", "M9 15l2 2 4-4")
-    val Train = icon("train", "M2 12h20", "M5 8v8", "M8 6v12", "M16 6v12", "M19 8v8")
+    val Train = icon(
+        "train",
+        // Barra centrale obliqua
+        "M6.5 17.5L17.5 6.5",
+        // Disco interno ed esterno in basso a sinistra
+        "M4 15l5 5",
+        "M7 12l5 5",
+        // Disco interno ed esterno in alto a destra
+        "M12 7l5 5",
+        "M15 4l5 5"
+    )
     val Food = icon("food", "M7 3v8a2 2 0 0 0 2 2v8", "M11 3v8a2 2 0 0 1-2 2", "M17 3c-2 2-2 6 0 8v10", "M17 3v18")
     val Body = icon("body", "M12 5a2 2 0 1 0 0-.01", "M6 9h12", "M12 9v6", "M9 21l3-6 3 6")
     val Settings = icon("settings", "M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z",
