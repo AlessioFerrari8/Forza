@@ -219,7 +219,7 @@ fun WaterCard(ml: Int, goal: Int, onAdd: (Int) -> Unit, onUndo: () -> Unit, canU
             Icon(ForzaIcons.Water, null, tint = colors.water)
             Spacer(Modifier.width(8.dp))
             Text("$ml / $goal ml", style = NumberStyle.copy(fontSize = 20.sp), modifier = Modifier.weight(1f))
-            if (canUndo) GhostButton(stringResource(R.string.action), onUndo)
+            if (canUndo) GhostButton(stringResource(R.string.action_undo), onUndo)
         }
         Spacer(Modifier.height(8.dp))
         MeterBar(if (goal > 0) ml / goal.toFloat() else 0f, colors.water)

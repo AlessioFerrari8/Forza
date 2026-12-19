@@ -145,11 +145,11 @@ fun PortionScreen(nav: NavHostController, date: String, meal: String, logId: Str
             SectionLabel(stringResource(R.string.meal_label))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Labels.MEALS.forEach { m -> Chip(stringResource(Labels.meal(m)), mealSel == m, { mealSel = m }) }
-                SectionLabel(stringResource(R.string.nutrition_title))
-                NutritionTable(f.per100g, if (valid) g else null)
-                Spacer(Modifier.height(16.dp))
             }
-            PrimaryButton(stringResource(if (log != null) R.string.action_save else R.string.fav_add_cta), {
+            SectionLabel(stringResource(R.string.nutrition_title))
+            NutritionTable(f.per100g, if (valid) g else null)
+            Spacer(Modifier.height(16.dp))
+            PrimaryButton(stringResource(if (log != null) R.string.action_save else R.string.food_add_cta), {
                 vm.save(date, mealSel, g!!) {
                     // New log: back to before the search (diary); edit: back one
                     if (logId != null || !nav.popBackStack("food/add/{date}/{meal}", inclusive = true)) nav.popBackStack()

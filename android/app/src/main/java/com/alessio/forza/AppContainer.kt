@@ -8,6 +8,7 @@ import com.alessio.forza.data.db.ForzaDatabase
 import com.alessio.forza.data.repo.ExerciseRepository
 import com.alessio.forza.data.repo.FoodItem
 import com.alessio.forza.data.repo.FoodRepository
+import com.alessio.forza.data.repo.ProfileRepository
 import com.alessio.forza.data.repo.WorkoutRepository
 import com.alessio.forza.domain.Ids
 import com.alessio.forza.platform.RestTimer

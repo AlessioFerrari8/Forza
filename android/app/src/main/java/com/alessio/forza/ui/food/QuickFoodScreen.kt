@@ -63,7 +63,7 @@ class QuickFoodViewModel(private val c: AppContainer, logId: String?) : ViewMode
         }
     }
 
-    fun save(date: String, meal: String, nome: String, kcal: Double, p: Double?, cb: Double, f: Double?, then: () -> Unit) = viewModelScope.launch {
+    fun save(date: String, meal: String, nome: String, kcal: Double, p: Double?, cb: Double?, f: Double?, then: () -> Unit) = viewModelScope.launch {
         val l = log.value
         // if (l != null) c.foods.updateQuick(l.id, meal, nome, kcal, p, cb, f)
         // else c.foods.addQuick(date, meal, nome, kcal, p, cb, f)

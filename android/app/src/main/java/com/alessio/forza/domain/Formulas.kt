@@ -90,7 +90,7 @@ object Formulas {
         val proteine = roundHalfUp(pesoKg * PROTEIN_G_PER_KG.getValue(obiettivo))
         val grassi = roundHalfUp(max(FAT_MIN_G_PER_KG * pesoKg, FAT_MIN_KCAL_SHARE * kcal / 9))
         val carbo = max(0, roundHalfUp((kcal - 4.0 * proteine - 9.0 * grassi) / 4))
-        return NutritionTargets(roundHalfUp(bmr), round(tdee), kcal, proteine, grassi, carbo)
+        return NutritionTargets(roundHalfUp(bmr), roundHalfUp(tdee), kcal, proteine, grassi, carbo)
     }
 
     // Streak of consecutive ISO weeks with at least one finished workout, counting back from the current week (which does nto break the streak while still empty)

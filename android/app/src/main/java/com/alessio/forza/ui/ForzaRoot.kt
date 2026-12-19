@@ -28,6 +28,7 @@ import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.ui.food.AddFoodScreen
 import com.alessio.forza.ui.food.DiaryScreen
+import com.alessio.forza.ui.food.GoalsScreen
 import com.alessio.forza.ui.food.CustomFoodScreen
 import com.alessio.forza.ui.food.PortionScreen
 import com.alessio.forza.ui.theme.ForzaIcons

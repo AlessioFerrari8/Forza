@@ -120,8 +120,8 @@ fun GoalsScreen(nav: NavHostController) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             SectionLabel(stringResource(R.string.goals_calc))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Chip(stringResource(R.string.sex_m), sesso = "m", { sesso = "m" })
-                Chip(stringResource(R.string.sex_f), sesso = "f", { sesso = "f" })
+                Chip(stringResource(R.string.sex_m), sesso == "m", { sesso = "m" })
+                Chip(stringResource(R.string.sex_f), sesso == "f", { sesso = "f" })
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -138,7 +138,7 @@ fun GoalsScreen(nav: NavHostController) {
             // goals
             SectionLabel(stringResource(R.string.field_goal))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Labels.GOALS.forEach { g -> Chip(stringResource(Labels.goal(g)), obiettivo == g, { obiettibo = g }) }
+                Labels.GOALS.forEach { g -> Chip(stringResource(Labels.goal(g)), obiettivo == g, { obiettivo = g }) }
             }
             Spacer(Modifier.height(12.dp))
             SecondaryButton(stringResource(R.string.goals_compute), {
@@ -172,7 +172,7 @@ fun GoalsScreen(nav: NavHostController) {
                 NumberField(acqua, { acqua = it }, stringResource(R.string.water_goal), Modifier.weight(1f), decimal = false, suffix = "ml")
                 NumberField(passi, { passi = it }, stringResource(R.string.steps_goal), Modifier.weight(1f), decimal = false)
             }
-            Spacer(Modifier.weight(16.dp))
+            Spacer(Modifier.height(16.dp))
         }
         PrimaryButton(stringResource(R.string.action_save), {
             vm.save({ pr ->
