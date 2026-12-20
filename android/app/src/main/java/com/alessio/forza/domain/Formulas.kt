@@ -17,6 +17,13 @@ object Formulas {
     private const val FAT_MIN_G_PER_KG = 0.8
     private const val FAT_MIN_KCAL_SHARE = 0.25
 
+    // Weight change over the last x days: the newest weigh-in minus the newest older than it. No weigh-in that old, no answer
+    fun weightChange(points: List<Pair<LocalDate, Double>>, days: Int): Double? {
+        val last = points.lastOrNull() ?: return null
+        val ref = points.lastOrNull { !it.first.isAfter(last.first.minusDays(days.toLong())) } ?: return null
+        return last.second - ref.second
+    }
+
     // floor(x + 0.5): not banker's rounding, the same on each platform
     fun roundHalfUp(x: Double): Int = floor(x + 0.5).toInt()
     private const val EPS = 1e-9

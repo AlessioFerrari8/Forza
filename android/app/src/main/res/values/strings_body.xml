@@ -60,4 +60,6 @@
     <string name="today_free_session">Freestyle session</string>
     <string name="today_streak">Active streak: %1$d weeks</string>
     <string name="weight_log_cta">Log weight</string>
+    <string name="weight_last_7">Last 7 days</string>
+    <string name="weight_last_30">Last 30 days</string>
 </resources>

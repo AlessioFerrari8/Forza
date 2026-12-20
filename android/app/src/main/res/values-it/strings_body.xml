@@ -59,4 +59,6 @@
     <string name="today_free_session">Sessione libera</string>
     <string name="today_streak">Serie attiva: %1$d settimane</string>
     <string name="weight_log_cta">Registra il peso</string>
+    <string name="weight_last_7">Ultimi 7 giorni</string>
+    <string name="weight_last_30">Ultimi 30 giorni</string>
 </resources>

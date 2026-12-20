@@ -34,6 +34,7 @@ import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.data.db.Measurement
 import com.alessio.forza.data.db.WeightLog
+import com.alessio.forza.domain.Formulas
 import com.alessio.forza.domain.Units
 import com.alessio.forza.ui.Labels
 import com.alessio.forza.ui.LocalUseLb
@@ -77,6 +78,14 @@ class BodyViewModel(private val c: AppContainer) : ViewModel() {
     fun deleteMeasurement(id: String) = viewModelScope.launch { c.body.deleteMeasurement(id) }
 }
 
+// "+0.4", "-1.2" or a dash when the window is not covered yet
+@Composable
+private fun signed(delta: Double?): String = when {
+    delta == null -> "-"
+    delta > 0 -> "+" + fmtWeight(delta)
+    else -> fmtWeight(delta)
+}
+
 @Composable
 fun BodyScreen(nav: NavHostController) {
     val vm = forzaViewModel { BodyViewModel(it) }
@@ -93,7 +102,7 @@ fun BodyScreen(nav: NavHostController) {
                     when {
                         w == null -> LoadingBox()
                         w.isEmpty() -> Text(
-                            stringResource(R.string.weight_title_empty_short),
+                            stringResource(R.string.weight_empty_title),
                             style = MaterialTheme.typography.bodyMedium
                         )
 
@@ -108,12 +117,7 @@ fun BodyScreen(nav: NavHostController) {
                                     unit = unit
                                 )
                                 if (delta != null) {
-                                    StatBlock(
-                                        (if (delta > 0) "+" else "") + fmtWeight(delta),
-                                        stringResource(R.string.weight_delta),
-                                        Modifier.weight(1f),
-                                        unit = unit
-                                    )
+                                   StatBlock(signed(delta), stringResource(R.string.weight_delta), Modifier.weight(1f), unit = unit)
                                 }
                             }
                         }
@@ -182,6 +186,21 @@ fun WeightScreen(nav: NavHostController) {
                             Units.format(pts.last().y.toDouble()), unit), formatY = { Units.format(it.toDouble()) })
                     }
                 }
+                item {
+                    val pts = w.map { LocalDate.parse(it.data) to it.pesokg }
+                    val d7 = Formulas.weightChange(pts, 7)
+                    val d30 = Formulas.weightChange(pts, 30)
+                    if (d7 != null || d30 != null) {
+                        SectionLabel(stringResource(R.string.weight_delta))
+                        ForzaCard {
+                            Row {
+                                StatBlock(signed(d7), stringResource(R.string.weight_last_7), Modifier.weight(1f), unit = unit)
+                                StatBlock(signed(d30), stringResource(R.string.weight_last_30), Modifier.weight(1f), unit = unit)
+                            }
+                        }
+                    }
+                }
+
                 item { SectionLabel(stringResource(R.string.history_title)) }
                 item {
                     ListGroup {

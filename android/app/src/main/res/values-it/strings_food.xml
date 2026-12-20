@@ -63,4 +63,5 @@
     <string name="totals_detail">%1$s/%2$s kcal · zuccheri %3$s g · saturi %4$s g · fibre %5$s g · sale %6$s g</string>
     <string name="water_goal">Obiettivo acqua</string>
     <string name="water_title">Acqua</string>
+    <string name="meal_copy_yesterday">Copia da ieri</string>
 </resources>
