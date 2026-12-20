@@ -33,6 +33,7 @@ import com.alessio.forza.ui.Labels
 import com.alessio.forza.ui.Routes
 import com.alessio.forza.ui.components.ForzaCard
 import com.alessio.forza.ui.components.GhostButton
+import com.alessio.forza.ui.components.MeterBar
 import com.alessio.forza.ui.components.PageTitle
 import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.SecondaryButton
@@ -68,6 +69,8 @@ class TodayViewModel(private val c: AppContainer) : ViewModel() {
         c.workouts.activeWorkout.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val streak =
         c.workouts.streakWeeks().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+    val steps = c.steps.observeRange(day, day).map { it[day] ?: 0 }.stateIn(viewModelScope,
+        SharingStarted.WhileSubscribed(5000), 0)
     val weights = c.body.weights.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
@@ -97,6 +100,7 @@ fun TodayScreen(nav: NavHostController) {
     val water by vm.water.collectAsStateWithLifecycle()
     val active by vm.active.collectAsStateWithLifecycle()
     val streak by vm.streak.collectAsStateWithLifecycle()
+    val steps by vm.steps.collectAsStateWithLifecycle()
     val weights by vm.weights.collectAsStateWithLifecycle()
     val next by vm.next.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.refresh() }
@@ -172,6 +176,14 @@ fun TodayScreen(nav: NavHostController) {
 
         SectionLabel(stringResource(R.string.water_title))
         WaterCard(water, profile?.acquaMlObiettivo ?: 2000, vm::addWater, vm::undoWater, water > 0)
+
+        SectionLabel(stringResource(R.string.steps_title))
+        val stepGoal = profile?.passiObiettivo ?: 8000
+        ForzaCard(onClick = { nav.navigate(Routes.STEPS) }) {
+            StatBlock(steps.toString(), stringResource(R.string.steps_today_of, stepGoal))
+            Spacer(Modifier.height(10.dp))
+            MeterBar(if (stepGoal > 0) steps / stepGoal.toFloat() else 0f, MaterialTheme.colorScheme.primary)
+        }
 
         SectionLabel(stringResource(R.string.weight_title))
         ForzaCard(onClick = { nav.navigate(Routes.WEIGHT) }) {
