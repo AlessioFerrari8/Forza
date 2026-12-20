@@ -55,6 +55,7 @@ import com.alessio.forza.ui.components.SectionLabel
 import com.alessio.forza.ui.components.TouchMin
 import com.alessio.forza.ui.fmtDate
 import com.alessio.forza.ui.fmtInt
+import com.alessio.forza.ui.fmtShortDate
 import com.alessio.forza.ui.forzaViewModel
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.LocalForzaColors
@@ -76,6 +77,8 @@ class DiaryViewModel(private val c: AppContainer) : ViewModel() {
     val water: StateFlow<List<WaterLog>> = date.flatMapLatest { c.foods.observeWater(it.toString()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val week: StateFlow<List<Pair<LocalDate, Double>>> = date.flatMapLatest { c.foods.kcalPerDay(it, 7) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     val profile: StateFlow<Profile?> = c.profiles.observe(c.ownerId())
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     fun shift (days: Long) { date.value = date.value.plusDays(days) }
@@ -94,6 +97,7 @@ fun DiaryScreen(nav: NavHostController) {
     val logs by vm.logs.collectAsStateWithLifecycle()
     val water by vm.water.collectAsStateWithLifecycle()
     val profile by vm.profile.collectAsStateWithLifecycle()
+    val week by vm.week.collectAsStateWithLifecycle()
     val list = logs
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         PageTitle(stringResource(R.string.tab_food)) {
@@ -136,7 +140,28 @@ fun DiaryScreen(nav: NavHostController) {
                         }
                     }
                 }
-                item { Spacer(Modifier.height(24.dp)) }
+                item {
+                    SectionLabel(stringResource(R.string.diary_week))
+                    WeekCard(week, profile?.kcalObiettivo)
+                    Spacer(Modifier.height(24.dp))
+                }
+        }
+    }
+}
+
+// One bar per day, against the goal when there is one, otherwise against the highest day of the week
+@Composable
+private fun WeekCard(days: List<Pair<LocalDate, Double>>, goal: Int) {
+    val scale = (goal?.toDouble() ?: days.maxOfOrNull { it.second } ?: 0.0).coerceAtLeast(1.0)
+    ForzaCard {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            days.asReversed().forEach { (d, kcal) ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(fmtShortDate(d), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.width(64.dp))
+                    MeterBar((kcal / scale).toFloat(), MaterialTheme.colorScheme.primary, Modifier.weight(1f), height = 8.dp)
+                    Text(fmtInt(kcal), style = NumberStyle.copy(fontSize = 15.sp), textAlign = TextAlign.End, modifier = Modifier.width(56.dp))
+                }
+            }
         }
     }
 }

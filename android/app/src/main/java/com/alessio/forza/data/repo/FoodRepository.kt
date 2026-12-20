@@ -11,6 +11,7 @@ import com.alessio.forza.domain.Ids
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 
 // A food you can pick. For now custom only (ref = UUID); open food facts (ref = EAN) comes later
 data class FoodItem(
@@ -54,6 +55,17 @@ class FoodRepository(
     private val water = db.waterLog()
 
     fun observeDay(date: String): Flow<List<FoodLog>> = logs.observeDay(date)
+    // Calories for each of the x days ending on [end], oldest first. Days with nothing logged count 0
+    fun kcalPerDay(end: LocalDate, days: Int): Flow<List<Pair<LocalDate, Double>>> {
+        val start = end.minusDays(days - 1L)
+        return logs.observeRange(start.toString(), end.toString()).map { all ->
+            val byDay = all.groupBy { it.data }
+            (0 until days).map { i ->
+                val d = start.plusDays(i.toLong())
+                d to (byDay[d.toString()]?.totals()?.kcal ?: 0.0)
+            }
+        }
+    }
     fun observeWater(date: String): Flow<List<WaterLog>> = water.observeDay(date)
     val customFoods: Flow<List<FoodItem>> = customs.observeAll().map { l -> l.map { it.toItem() } }
     val recent: Flow<List<FoodItem>> = logs.observeRecent().map { l ->

@@ -39,6 +39,10 @@ interface FoodLogDao {
     @Query("SELECT * FROM food_log WHERE data = :data AND deletedAt IS NULL ORDER BY updatedAt")
     fun observeDay(data: String): Flow<List<FoodLog>>
 
+    // ISO dates sort as text, so a text range is a date range
+    @Query("SELECT * FROM food_log WHERE data >= :from AND data <= :to AND deletedAt IS NULL")
+    fun observeRange(from: String, to: String): Flow<List<FoodLog>>
+
     // One log x food (the newest), for the "recent" list. Quick entries are not foods
     @Query(
         """SELECT * FROM food_log f WHERE deletedAt IS NULL AND fonte != 'veloce' AND updatedAt = (
