@@ -93,6 +93,8 @@ class BodyViewModel(private val c: AppContainer) : ViewModel() {
     val weights: StateFlow<List<WeightLog>?> = c.body.weights.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000), null)
 
     val measurements: StateFlow<List<Measurement>?> = c.body.measurements.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val target: StateFlow<Double?> = c.profiles.observe(c.ownerId()).map { it.pesoObiettivoKg }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     fun addWeight(kg: Double) = viewModelScope.launch { c.body.addWeight(LocalDate.now().toString(), kg, null) }
     fun deleteWeight(id: String) = viewModelScope.launch { c.body.deleteWeight(id) }
     fun addMeasurement(tipo: String, v: Double) = viewModelScope.launch { c.body.addMeasurement(LocalDate.now().toString(), tipo, v) }
@@ -190,6 +192,7 @@ fun BodyScreen(nav: NavHostController) {
 fun WeightScreen(nav: NavHostController) {
     val vm = forzaViewModel { BodyViewModel(it) }
     val weights by vm.weights.collectAsStateWithLifecycle()
+    val target by vm.target.collectAsStateWithLifecycle()
     val lb = LocalUseLb.current
     val unit = weightUnit()
     var input by rememberSaveable { mutableStateOf("") }
@@ -230,6 +233,17 @@ fun WeightScreen(nav: NavHostController) {
                             Row {
                                 StatBlock(signed(d7), stringResource(R.string.weight_last_7), Modifier.weight(1f), unit = unit)
                                 StatBlock(signed(d30), stringResource(R.string.weight_last_30), Modifier.weight(1f), unit = unit)
+                            }
+                        }
+                    }
+                }
+                target?.let { t ->
+                    item {
+                        SectionLabel(stringResource(R.string.weight_target))
+                        ForzaCard {
+                            Row {
+                                StatBlock(fmtWeight(t), stringResource(R.string.weight_target), Modifier.weight(1f), unit = unit)
+                                StatBlock(signed(t - w.last().pesoKg), stringResource(R.string.weight_to_target), Modifier.weight(1f), unit = unit)
                             }
                         }
                     }

@@ -81,6 +81,7 @@ fun GoalsScreen(nav: NavHostController) {
     var anno by rememberSaveable { mutableStateOf("") }
     var altezza by rememberSaveable { mutableStateOf("") }
     var peso by rememberSaveable { mutableStateOf("") }
+    var pesoTarget by rememberSaveable { mutableStateOf("") }
     var attivita by rememberSaveable { mutableStateOf("moderato") }
     var obiettivo by rememberSaveable { mutableStateOf("mantenimento") }
     var kcal by rememberSaveable { mutableStateOf("") }
@@ -101,6 +102,7 @@ fun GoalsScreen(nav: NavHostController) {
         altezza = pr.altezzaCm?.let { Units.format(it) }.orEmpty()
         attivita = pr.livelloAttivita ?: "moderato"
         obiettivo = pr.obiettivo ?: "mantenimento"
+        pesoTarget = pr.pesoObiettivoKg?.let { Units.format(Units.toDisplay(it, lb)) }.orEmpty()
         kcal = pr.kcalObiettivo?.toString().orEmpty()
         prot = pr.proteineG?.toString().orEmpty()
         carbo = pr.carboG?.toString().orEmpty()
@@ -172,6 +174,8 @@ fun GoalsScreen(nav: NavHostController) {
                 NumberField(acqua, { acqua = it }, stringResource(R.string.water_goal), Modifier.weight(1f), decimal = false, suffix = "ml")
                 NumberField(passi, { passi = it }, stringResource(R.string.steps_goal), Modifier.weight(1f), decimal = false)
             }
+            Spacer(Modifier.height(8.dp))
+            NumberField(pesoTarget, { pesoTarget = it }, stringResource(R.string.weight_target), Modifier.fillMaxWidth(), suffix = unit)
             Spacer(Modifier.height(16.dp))
         }
         PrimaryButton(stringResource(R.string.action_save), {
@@ -187,6 +191,7 @@ fun GoalsScreen(nav: NavHostController) {
                     grassiG = grassi.toIntOrNull()?.coerceIn(0, 1000),
                     acquaMlObiettivo = acqua.toIntOrNull()?.coerceIn(0, 10_000),
                     passiObiettivo = passi.toIntOrNull()?.coerceIn(0, 100_000),
+                    pesoObiettivoKg = parseDecimal(pesoTarget)?.let { Units.fromDisplay(it, lb) }?.takeIf { it in 20.0..500.0 },
                 )
             }) { nav.popBackStack() }
         }, modifier = Modifier.fillMaxWidth().padding(16.dp), large = true)

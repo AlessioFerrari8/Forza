@@ -73,4 +73,6 @@
     <string name="steps_last_days">Last 14 days</string>
     <string name="steps_avg_7">7-day avg</string>
     <string name="steps_days_at_goal">days at goal</string>
+    <string name="weight_target">Goal weight</string>
+    <string name="weight_to_target">To go</string>
 </resources>
