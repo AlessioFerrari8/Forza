@@ -74,4 +74,9 @@
     <string name="steps_days_at_goal">giorni a obiettivo</string>
     <string name="weight_target">Peso obiettivo</string>
     <string name="weight_to_target">Da fare</string>
+    <string name="bmi_title">Indice di massa corporea</string>
+    <string name="bmi_under">sottopeso</string>
+    <string name="bmi_normal">nella norma</string>
+    <string name="bmi_over">sovrappeso</string>
+    <string name="bmi_obese">obesità</string>
 </resources>

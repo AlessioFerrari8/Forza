@@ -93,6 +93,8 @@ class BodyViewModel(private val c: AppContainer) : ViewModel() {
     val weights: StateFlow<List<WeightLog>?> = c.body.weights.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000), null)
 
     val measurements: StateFlow<List<Measurement>?> = c.body.measurements.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val height: StateFlow<Double?> = c.profiles.observe(c.ownerId()).map { it.altezzaCm }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val target: StateFlow<Double?> = c.profiles.observe(c.ownerId()).map { it.pesoObiettivoKg }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     fun addWeight(kg: Double) = viewModelScope.launch { c.body.addWeight(LocalDate.now().toString(), kg, null) }
@@ -193,6 +195,7 @@ fun WeightScreen(nav: NavHostController) {
     val vm = forzaViewModel { BodyViewModel(it) }
     val weights by vm.weights.collectAsStateWithLifecycle()
     val target by vm.target.collectAsStateWithLifecycle()
+    val height by vm.height.collectAsStateWithLifecycle()
     val lb = LocalUseLb.current
     val unit = weightUnit()
     var input by rememberSaveable { mutableStateOf("") }
@@ -234,6 +237,15 @@ fun WeightScreen(nav: NavHostController) {
                                 StatBlock(signed(d7), stringResource(R.string.weight_last_7), Modifier.weight(1f), unit = unit)
                                 StatBlock(signed(d30), stringResource(R.string.weight_last_30), Modifier.weight(1f), unit = unit)
                             }
+                        }
+                    }
+                }
+                height?.let { h ->
+                    val bmi = Formulas.bmi(w.last().pesoKg, h)
+                    if (bmi != null) item {
+                        SectionLabel(stringResource(R.string.bmi_title))
+                        ForzaCard {
+                            StatBlock(Units.format(bmi), stringResource(Labels.bmiBand(bmi)))
                         }
                     }
                 }

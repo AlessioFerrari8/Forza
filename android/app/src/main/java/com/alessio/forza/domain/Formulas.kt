@@ -24,6 +24,21 @@ object Formulas {
         return last.second - ref.second
     }
 
+    // Body mass index: kg / m2. In the "human possible" limits
+    fun bmi(pesoKg: Double, altezzaCm: Double): Double? {
+        if (pesoKg !in 20.0..500.0 || altezzaCm !in 50.0..272.0) return null
+        val m = altezzaCm / 100.0
+        return pesoKg / (m * m)
+    }
+
+    // Who bands, as a key the UI turns into text: under, normal, over, obese
+    fun bmiBand(bmi: Double): String = when {
+        bmi < 18.5 -> "under"
+        bmi < 25.0 -> "normal"
+        bmi < 30.0 -> "over"
+        else -> "obese"
+    }
+
     // Change of each value from the one before it. values oldest first; the first has nothing before it, so null
     fun deltas(values: List<Double>): List<Double?> = values.mapIndexed { i, v -> if (i == 0) null else v - values[i - 1] }
 

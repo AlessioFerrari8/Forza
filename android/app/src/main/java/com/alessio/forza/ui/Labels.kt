@@ -49,6 +49,10 @@ object Labels {
         else -> R.string.set_normale
     }
 
+    @StringRes fun bmiBand(band: String): Int = when (band) {
+        "under" -> R.string.bmi_under; "normal" -> R.string.bmi_normal; "over" -> R.string.bmi_over; else -> R.string.bmi_obese
+    }
+
     // One letter abbreviation in the set badge
     @StringRes fun measure(m: String): Int = when (m) {
         "collo" -> R.string.ms_collo; "spalle" -> R.string.ms_spalle; "petto" -> R.string.ms_petto; "vita" -> R.string.ms_vita; "fianchi" -> R.string.ms_fianchi;

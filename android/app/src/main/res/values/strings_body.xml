@@ -75,4 +75,9 @@
     <string name="steps_days_at_goal">days at goal</string>
     <string name="weight_target">Goal weight</string>
     <string name="weight_to_target">To go</string>
+    <string name="bmi_title">Body mass index</string>
+    <string name="bmi_under">underweight</string>
+    <string name="bmi_normal">normal</string>
+    <string name="bmi_over">overweight</string>
+    <string name="bmi_obese">obese</string>
 </resources>
