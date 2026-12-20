@@ -3,6 +3,7 @@ package com.alessio.forza.data.repo
 import com.alessio.forza.data.db.ForzaDatabase
 import com.alessio.forza.data.db.Measurement
 import com.alessio.forza.data.db.Profile
+import com.alessio.forza.data.db.StepsDay
 import com.alessio.forza.data.db.WeightLog
 import com.alessio.forza.domain.Ids
 import kotlinx.coroutines.flow.Flow
@@ -42,6 +43,32 @@ class BodyRepository(
         val t = now()
         db.measurements().upsert(listOf(m.copy(deletedAt = t, updatedAt = t, dirty = true)))
         onChange()
+    }
+}
+
+class StepsRepository(
+    private val db: ForzaDatabase,
+    private val userId: () -> String,
+    private val onChange: () -> Unit,
+) {
+    // Steps per day. With more than one source for the same day the highest wins, so nothing is counted twice
+    fun observeRange(from: String, to: String): Flow<Map<String, Int>> =
+        db.stepsDay().observeRange(from, to).map { rows ->
+            rows.groupBy { it.data }.mapValues { (_, v) -> v.maxOf { it.passi } }
+        }
+
+    // The id depends only on user, day and source: writing the same day again updates the row, instead of adding a new one
+    suspend fun setManual(date: String, passi: Int) {
+        val id = Ids.stepsDayId(userId(), date, ORIGIN_MANUAL)
+        val value = passi.coerceIn(0, 200_000)
+        val existing = db.stepsDay().get(id)
+        if (existing != null && existing.deletedAt == null && existing.passi == value) return
+        db.stepsDay().upsert(listOf(StepsDay(id, now(), data = date, origine = ORIGINE_MANUAL, passi = value, dirty = true)))
+        onChange
+    }
+
+    companion object {
+        const val ORIGIN_MANUAL = "manuale"
     }
 }
 

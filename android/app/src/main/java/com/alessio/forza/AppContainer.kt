@@ -38,6 +38,7 @@ class LocalPrefs(context: Context) {
 
     private companion object {
         const val K_LOCAL_ID = "local_id"
+        const val K_USE_LB = "use_lb"
     }
 }
 
@@ -54,6 +55,7 @@ class AppContainer(private val app: Application) {
     val workouts = WorkoutRepository(db, exercises, onChange)
     val foods = FoodRepository(db, onChange)
     val body = BodyRepository(db, onChange)
+    val steps = StepsRepository(db, ::ownerId, onChange)
     // Food picked in the search, waiting for a portion: passed between screens without serializing it in the route
     val selectedFood = MutableStateFlow<FoodItem?>(null)
 
