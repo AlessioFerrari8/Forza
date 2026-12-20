@@ -9,6 +9,7 @@ import com.alessio.forza.data.db.WaterLog
 import com.alessio.forza.domain.Formulas
 import com.alessio.forza.domain.Ids
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 // A food you can pick. For now custom only (ref = UUID); open food facts (ref = EAN) comes later
@@ -86,17 +87,24 @@ class FoodRepository(
     suspend fun addQuick(date: String, pasto: String, nome: String, kcal: Double, proteine: Double?, carbo: Double?,
                          grassi: Double?): String {
         val id = Ids.random()
-        // logs.upsert(listOf(quickLog(id, date, pasto, nome, kcal, proteine, carbo, grassi)))
+        logs.upsert(listOf(quickLog(id, date, pasto, nome, kcal, proteine, carbo, grassi)))
         onChange()
         return id
     }
 
-    suspend fun updateQuick(id: String, date: String, pasto: String, nome: String, kcal: Double, proteine: Double, carbo: Double?,
+    suspend fun updateQuick(id: String, pasto: String, nome: String, kcal: Double, proteine: Double?, carbo: Double?,
                             grassi: Double?) {
+        val old = logs.get(id) ?: return
+        logs.upsert(listOf(quickLog(id, old.data, pasto, nome, kcal, proteine, carbo, grassi)))
+        onChange()
+    }
+
+    // per100g has upper limits, so big entries are split into k fake portions of 100g
+    private fun quickLog(id: String, date: String, pasto: String, nome: String, kcal: Double, proteine: Double?, carbo: Double?, grassi: Double?): FoodLog {
         val k = quickFactor(kcal, proteine, carbo, grassi)
-        // return FoodLog(id = id, updatedAt = now(), data = date, pasto = pasto, fonte = FONTE_QUICK, foodRef = id,
-            // nome = nome.trim().take(120).ifEmpty { QUICK_DEFAULT_NAME }, per100g = Per100g(kcal = kcal / k, proteine = proteine?.div(k), carbo = carbo?.div(k),
-             //   grassi = grassi?.div(k)), quantitaG = 100.0 * k, dirty = true,)
+        return FoodLog(id = id, updatedAt = now(), data = date, pasto = pasto, fonte = FONTE_QUICK, foodRef = id, nome = nome.trim().take(120).ifEmpty { QUICK_DEFAULT_NAME },
+            per100g = Per100g(kcal = kcal / k, proteine = proteine?.div(k), carbo = carbo?.div(k), grassi = grassi?.div(k)),
+            quantitaG = 100.0 * k, dirty = true)
     }
 
     suspend fun updateLog(id: String, grams: Double, pasto: String) {
@@ -113,6 +121,16 @@ class FoodRepository(
     }
 
     suspend fun getLog(id: String): FoodLog? = logs.get(id)
+
+    // Copies one meal of [from] to [to] (same meal). New ids, so the copies can be edited on their own. Returns how many
+    suspend fun copyMeal(from: String, to: String, pasto: String): Int {
+        val src = logs.observeDay(from).first().filter { it.pasto == pasto }
+        if (src.isEmpty()) return 0
+        val t = now()
+        logs.upsert(src.map { it.copy(id = Ids.random(), data = to, updatedAt = t, deletedAt = null, dirty = true) })
+        onChange()
+        return src.size
+    }
 
     suspend fun createCustomFood(nome: String, marca: String?, ean: String?, per100g: Per100g, porzioneG: Double?): FoodItem {
         val f = FoodCustom(

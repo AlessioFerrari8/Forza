@@ -80,6 +80,10 @@ class DiaryViewModel(private val c: AppContainer) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     fun shift (days: Long) { date.value = date.value.plusDays(days) }
     fun addWater(ml: Int) = viewModelScope.launch { c.foods.addWater(date.value.toString(), ml) }
+    // Same meal as the day before: the usual breakfast in one tap
+    fun copyYesterday(meal: String) = viewModelScope.launch {
+        c.foods.copyMeal(date.value.minusDays(1).toString(), date.value.toString(), meal)
+    }
     fun undoWater() = viewModelScope.launch { water.value.lastOrNull()?.let { c.foods.deleteWater(it.id) } }
 }
 
@@ -120,7 +124,11 @@ fun DiaryScreen(nav: NavHostController) {
                             GhostButton(stringResource(R.string.food_add_short), { nav.navigate(Routes.addFood(date.toString(), meal)) })
                         }
                         ListGroup {
-                            if (entries.isEmpty()) ListRow(stringResource(R.string.meal_empty), divider = false)
+                            if (entries.isEmpty()) {
+                                ListRow(stringResource(R.string.meal_empty), divider = false, trailing = {
+                                    GhostButton(stringResource(R.string.meal_copy_yesterday), { vm.copyYesterday (meal) })
+                                })
+                            }
                             entries.forEachIndexed { i, e -> LogRow(e, divider = i > 0) {
                                 nav.navigate(if (e.fonte == FoodRepository.FONTE_QUICK) Routes.quickFood(date.toString(), meal, e.id)
                                 else Routes.portion(date.toString(), meal, e.id))

@@ -63,4 +63,5 @@
     <string name="totals_detail">%1$s/%2$s kcal · sugars %3$s g · saturated %4$s g · fiber %5$s g · salt %6$s g</string>
     <string name="water_goal">Water goal</string>
     <string name="water_title">Water</string>
+    <string name="meal_copy_yesterday">Copy from yesterday</string>
 </resources>
