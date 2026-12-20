@@ -331,21 +331,15 @@ fun MeasurementScreen(nav: NavHostController) {
                     }
                     item { SectionLabel(stringResource(R.string.history_title)) }
                     item {
+                        val deltas = Formulas.deltas(list.map { it.valore }).asReversed()
                         ListGroup {
                             list.asReversed().forEachIndexed { i, e ->
-                                ListRow(
-                                    fmtDate(LocalDate.parse(e.data)),
-                                    divider = i > 0,
-                                    trailing = {
-                                        Text(
-                                            "${Units.format(e.valore)} $suffix",
-                                            style = NumberStyle
-                                        )
+                                val delta = deltas[i]
+                                ListRow(fmtDate(LocalDate.parse(e.data)), divider = i > 0,
+                                    subtitle = delta?.let { (if (it > 0) "+" else "") + Units.format(it) + " " + suffix }, trailing = {
+                                        Text("${Units.format(e.valore)} $suffix", style = NumberStyle)
                                         IconButton(onClick = { vm.deleteMeasurement(e.id) }) {
-                                            Icon(
-                                                ForzaIcons.Trash,
-                                                stringResource(R.string.action_delete)
-                                            )
+                                            Icon(ForzaIcons.Trash, stringResource(R.string.action_delete))
                                         }
                                     })
                             }

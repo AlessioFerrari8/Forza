@@ -24,6 +24,9 @@ object Formulas {
         return last.second - ref.second
     }
 
+    // Change of each value from the one before it. values oldest first; the first has nothing before it, so null
+    fun deltas(values: List<Double>): List<Double?> = values.mapIndexed { i, v -> if (i == 0) null else v - values[i - 1] }
+
     // Average steps over the days given, counting a missing day as zero. Empty list gives 0
     fun stepsAverage(days: List<Int>): Int = if (days.isEmpty()) 0 else roundHalfUp(days.sum().toDouble() / days.size)
 
