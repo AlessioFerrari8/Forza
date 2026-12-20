@@ -61,7 +61,24 @@ interface MeasurementDao {
 
     @Upsert
     suspend fun upsert(items: List<Measurement>)
+}
 
+@Dao
+interface StepsDayDao {
+    @Query("SELECT * FROM steps_day WHERE deletedAt IS NULL")
+    suspend fun allLive(): List<StepsDay>
+
+    @Query("SELECT * FROM steps_day WHERE deletedAt IS NULL AND data >= :from AND data <= :to ORDER BY data")
+    fun observeRange(from: String, to: String): Flow<List<StepsDay>>
+
+    @Query("SELECT * FROM steps_day WHERE id = :id")
+    suspend fun get(id: String): StepsDay?
+
+    @Query("SELECT * FROM steps_day WHERE dirty = 1")
+    suspend fun dirty(): List<StepsDay>
+
+    @Upsert
+    suspend fun upsert(items: List<StepsDay>)
 }
 
 @Dao

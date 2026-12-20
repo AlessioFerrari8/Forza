@@ -43,6 +43,18 @@ data class Measurement(
 ) : SyncEntity
 
 @Serializable
+@Entity(tableName = "steps_day", indices = [Index("data")])
+data class StepsDay(
+    @PrimaryKey override val id: String,
+    @SerialName("updated_at") override val updatedAt: Long,
+    @SerialName("deleted_at") override val deletedAt: Long? = null,
+    val data: String,
+    val origine: String,
+    val passi: Int,
+    @Transient override val dirty: Boolean = false,
+) : SyncEntity
+
+@Serializable
 @Entity(tableName = "profile")
 data class Profile(
     @PrimaryKey override val id: String,
