@@ -64,4 +64,6 @@
     <string name="water_goal">Obiettivo acqua</string>
     <string name="water_title">Acqua</string>
     <string name="meal_copy_yesterday">Copia da ieri</string>
+    <string name="food_delete_title">Eliminare %1$s?</string>
+    <string name="food_delete_body">Sparisce dai tuoi alimenti. Quello che hai già registrato nel diario resta com\'è</string>
 </resources>

@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -47,6 +49,7 @@ import com.alessio.forza.ui.forzaViewModel
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.ControlShape
 import com.alessio.forza.ui.theme.NumberStyle
+import com.alessio.forza.ui.workout.ConfirmDialog
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +65,7 @@ class AddFoodViewModel(private val c: AppContainer) : ViewModel() {
     val customs = c.foods.customFoods.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val search = MutableStateFlow(SearchUi())
     fun select(f: FoodItem) { c.selectedFood.value = f }
+    fun deleteCustom(f: FoodItem) = viewModelScope.launch { c.foods.deleteCustomFood(f.ref) }
     private var job: Job? = null
 
     fun onQuery(q: String) {
@@ -85,6 +89,7 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
     val customs by vm.customs.collectAsStateWithLifecycle()
     val search by vm.search.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableIntStateOf(0) }
+    var toDelete by remember { mutableStateOf<FoodItem?>(null) }
     val pick: (FoodItem) -> Unit = { vm.select(it); nav.navigate(Routes.portion(date, meal, )) }
 
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -128,14 +133,18 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
                     }),
                     stringResource(R.string.food_empty_body),
                 )
-                else -> FoodList(list, pick)
+                else -> FoodList(list, pick, onDelete = if (tab == 2) ({ toDelete = it }) else null)
             }
         }
+    }
+    toDelete?.let { f ->
+        ConfirmDialog(stringResource(R.string.food_delete_title, f.nome), stringResource(R.string.food_delete_body),
+            onDismiss = { toDelete = null }, onConfirm = { vm.deleteCustom(f); toDelete = null })
     }
 }
 
 @Composable
-private fun FoodList(items: List<FoodItem>, onPick: (FoodItem) -> Unit) {
+private fun FoodList(items: List<FoodItem>, onPick: (FoodItem) -> Unit, onDelete: ((FoodItem) -> Unit)? = null) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             Spacer(Modifier.height(4.dp))
@@ -148,7 +157,10 @@ private fun FoodList(items: List<FoodItem>, onPick: (FoodItem) -> Unit) {
                         onClick = { onPick(f) },
                         trailing = {
                             Text(f.per100g.kcal?.let { "${fmtInt(it)} kcal" } ?: "- kcal",
-                                style = NumberStyle.copy(fontSize = 15.sp), modifier = Modifier.padding(end = 8.dp))
+                                style = NumberStyle.copy(fontSize = 15.sp), modifier = Modifier.padding(end = if (onDelete == null) 8.dp else 0.dp))
+                            if (onDelete != null) {
+                                IconButton(onClick = { onDelete(f) }) { Icon(ForzaIcons.Trash, stringResource(R.string.action_delete)) }
+                            }
                         },
                     )
                 }

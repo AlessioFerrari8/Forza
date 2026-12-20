@@ -64,4 +64,6 @@
     <string name="water_goal">Water goal</string>
     <string name="water_title">Water</string>
     <string name="meal_copy_yesterday">Copy from yesterday</string>
+    <string name="food_delete_title">Delete %1$s?</string>
+    <string name="food_delete_body">It will be removed from your foods. Anything already logged in your diary stays as is.</string>
 </resources>
