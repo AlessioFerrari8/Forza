@@ -71,5 +71,6 @@
     <string name="steps_today_of">today · goal %1$d</string>
     <string name="steps_today_manual">Today\'s steps</string>
     <string name="steps_last_days">Last 14 days</string>
-
+    <string name="steps_avg_7">7-day avg</string>
+    <string name="steps_days_at_goal">days at goal</string>
 </resources>

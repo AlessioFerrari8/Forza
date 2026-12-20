@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -374,6 +375,11 @@ fun StepsScreen(nav: NavHostController) {
                         isError = input.isNotEmpty() && !ok)
                     Spacer(Modifier.width(8.dp))
                     PrimaryButton(stringResource(R.string.action_save), { vm.setToday(value!!); input = "" }, enabled = ok)
+                }
+                val week = (0 until 7).map { daily[LocalDate.now().minusDays(it.toLong()).toString()] ?: 0 }
+                Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    StatBlock(Formulas.stepsAverage(week).toString(), stringResource(R.string.steps_avg_7), Modifier.weight(1f))
+                    StatBlock("${Formulas.daysAtGoal(week, goal)}/7", stringResource(R.string.steps_days_at_goal), Modifier.weight(1f))
                 }
                 SectionLabel(stringResource(R.string.steps_last_days))
             }

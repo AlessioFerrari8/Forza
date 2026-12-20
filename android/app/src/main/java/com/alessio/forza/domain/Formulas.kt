@@ -24,6 +24,12 @@ object Formulas {
         return last.second - ref.second
     }
 
+    // Average steps over the days given, counting a missing day as zero. Empty list gives 0
+    fun stepsAverage(days: List<Int>): Int = if (days.isEmpty()) 0 else roundHalfUp(days.sum().toDouble() / days.size)
+
+    // How many of the days reached the goal. A goal of 0 or less means "no goal", so nothing  counts
+    fun daysAtGoal(days: List<Int>, goal: Int): Int = if (goal <= 0) 0 else days.count { it >= goal }
+
     // floor(x + 0.5): not banker's rounding, the same on each platform
     fun roundHalfUp(x: Double): Int = floor(x + 0.5).toInt()
     private const val EPS = 1e-9
