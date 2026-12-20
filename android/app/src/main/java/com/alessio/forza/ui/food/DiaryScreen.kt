@@ -1,5 +1,6 @@
 package com.alessio.forza.ui.food
 
+import android.app.AlertDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +19,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,7 +52,9 @@ import com.alessio.forza.ui.components.ListGroup
 import com.alessio.forza.ui.components.ListRow
 import com.alessio.forza.ui.components.LoadingBox
 import com.alessio.forza.ui.components.MeterBar
+import com.alessio.forza.ui.components.NumberField
 import com.alessio.forza.ui.components.PageTitle
+import com.alessio.forza.ui.components.PrimaryButton
 import com.alessio.forza.ui.components.Ring
 import com.alessio.forza.ui.components.SecondaryButton
 import com.alessio.forza.ui.components.SectionLabel
@@ -247,6 +253,7 @@ private fun LogRow(e: FoodLog, divider: Boolean, onClick: () -> Unit) {
 @Composable
 fun WaterCard(ml: Int, goal: Int, onAdd: (Int) -> Unit, onUndo: () -> Unit, canUndo: Boolean) {
     val colors = LocalForzaColors.current
+    var custom by rememberSaveable { mutableStateOf(false) }
     ForzaCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(ForzaIcons.Water, null, tint = colors.water)
@@ -260,6 +267,25 @@ fun WaterCard(ml: Int, goal: Int, onAdd: (Int) -> Unit, onUndo: () -> Unit, canU
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SecondaryButton("+250 ml", { onAdd (250) }, modifier = Modifier.weight(1f))
             SecondaryButton("+500 ml", { onAdd (500) }, modifier = Modifier.weight(1f))
+            SecondaryButton(stringResource(R.string.water_other), { custom = true }, modifier = Modifier.weight(1f))
         }
     }
+    if (custom) WaterDialog(onDismiss = { custom = false }, onConfirm = { onAdd(it); custom = false })
+}
+
+// Any amount between 1 and 5000 ml, for the glass or bottle that is not 250 or 500
+@Composable
+private fun WaterDialog(onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
+    var text by rememberSaveable { mutableStateOf("") }
+    val ml = text.toIntOrNull()
+    val ok = ml != null && ml in 1..5000
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.water_custom_title)) },
+        text = { NumberField(text, { text = it }, stringResource(R.string.water_title), decimal = false,
+            suffix = "ml", isError = text.isNotEmpty() && !ok) },
+        confirmButton = { PrimaryButton(stringResource(R.string.action_add), { onConfirm(ml!!) }, enabled = ok) },
+        dismissButton = { GhostButton(stringResource(R.string.action_cancel), onDismiss) },
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+    )
 }
