@@ -66,4 +66,8 @@
     <string name="settings_units_hint">Cambia solo come vedi i pesi. I dati restano salvati in kg.</string>
     <string name="settings_targets">Obiettivi</string>
     <string name="settings_targets_hint">Calorie, macro, acqua e passi</string>
+    <string name="steps_title">Passi</string>
+    <string name="steps_today_of">oggi · obiettivo %1$d</string>
+    <string name="steps_today_manual">Passi di oggi</string>
+    <string name="steps_last_days">Ultimi 14 giorni</string>
 </resources>

@@ -48,6 +48,7 @@ import com.alessio.forza.ui.components.LineChart
 import com.alessio.forza.ui.components.ListGroup
 import com.alessio.forza.ui.components.ListRow
 import com.alessio.forza.ui.components.LoadingBox
+import com.alessio.forza.ui.components.MeterBar
 import com.alessio.forza.ui.components.NumberField
 import com.alessio.forza.ui.components.PageTitle
 import com.alessio.forza.ui.components.PrimaryButton
@@ -60,13 +61,32 @@ import com.alessio.forza.ui.fmtWeight
 import com.alessio.forza.ui.forzaViewModel
 import com.alessio.forza.ui.parseDecimal
 import com.alessio.forza.ui.theme.ForzaIcons
+import com.alessio.forza.ui.theme.LocalForzaColors
 import com.alessio.forza.ui.theme.NumberStyle
 import com.alessio.forza.ui.weightUnit
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
+
+
+class StepsViewModel(private val c: AppContainer) : ViewModel() {
+    private val from = LocalDate.now().minusDays(13).toString()
+    private val to = LocalDate.now().toString()
+    val daily: StateFlow<Map<String, Int>> = c.steps.observeRange(from, to)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+    val goal: StateFlow<Int> = c.profiles.observe(c.ownerId()).map { it.passiObiettivo ?: DEFAULT_GOAL }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DEFAULT_GOAL)
+
+    fun setToday(passi: Int) = viewModelScope.launch { c.steps.setManual(LocalDate.now().toString(), passi) }
+
+    private companion object {
+        const val DEFAULT_GOAL = 8000
+    }
+}
 
 class BodyViewModel(private val c: AppContainer) : ViewModel() {
     val weights: StateFlow<List<WeightLog>?> = c.body.weights.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000), null)
@@ -91,6 +111,9 @@ fun BodyScreen(nav: NavHostController) {
     val vm = forzaViewModel { BodyViewModel(it) }
     val weights by vm.weights.collectAsStateWithLifecycle()
     val measures by vm.measurements.collectAsStateWithLifecycle()
+    val steps = forzaViewModel { StepsViewModel(it) }
+    val daily by steps.daily.collectAsStateWithLifecycle()
+    val goal by steps.goal.collectAsStateWithLifecycle()
     val unit = weightUnit()
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         PageTitle(stringResource(R.string.tab_body))
@@ -129,6 +152,16 @@ fun BodyScreen(nav: NavHostController) {
                     )
                 }
             }
+            item {
+                SectionLabel(stringResource(R.string.steps_title))
+                ForzaCard(onClick = { nav.navigate(Routes.STEPS) }) {
+                    val today = daily[LocalDate.now().toString()] ?: 0
+                    StatBlock(today.toString(), stringResource(R.string.steps_today_of, goal))
+                    Spacer(Modifier.height(10.dp))
+                    MeterBar(if (goal > 0) today / goal.toFloat() else 0f, MaterialTheme.colorScheme.primary)
+                }
+            }
+
             item {
                 SectionLabel(stringResource(R.string.measures_title))
                 ForzaCard(onClick = { nav.navigate(Routes.MEASURES)} ) {
@@ -316,6 +349,45 @@ fun MeasurementScreen(nav: NavHostController) {
                                     })
                             }
                         }
+                    }
+                }
+            }
+            item { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+}
+
+@Composable
+fun StepsScreen(nav: NavHostController) {
+    val vm = forzaViewModel { StepsViewModel(it) }
+    val daily by vm.daily.collectAsStateWithLifecycle()
+    val goal by vm.goal.collectAsStateWithLifecycle()
+    var input by rememberSaveable { mutableStateOf("") }
+    val value = input.toIntOrNull()
+    val ok = value != null && value in 0..200_000
+    Column(Modifier.fillMaxSize().imePadding()) {
+        ForzaTopBar(stringResource(R.string.steps_title), onBack = { nav.popBackStack() })
+        LazyColumn(Modifier.padding(horizontal = 16.dp)) {
+            item {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NumberField(input, { input = it }, stringResource(R.string.steps_today_manual), Modifier.weight(1f), decimal = false,
+                        isError = input.isNotEmpty() && !ok)
+                    Spacer(Modifier.width(8.dp))
+                    PrimaryButton(stringResource(R.string.action_save), { vm.setToday(value!!); input = "" }, enabled = ok)
+                }
+                SectionLabel(stringResource(R.string.steps_last_days))
+            }
+            item {
+                ListGroup {
+                    (0 until 14).map { LocalDate.now().minusDays(it.toLong()) }.forEachIndexed { i, d ->
+                        val n = daily[d.toString()] ?: 0
+                        val done = goal in 1..n
+                        ListRow(fmtDate(d), divider = i > 0, trailing = {
+                            Text(n.toString(), style = NumberStyle, color = if (done) LocalForzaColors.current.success else MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(end = 8.dp))
+                        })
+                        MeterBar(if (goal > 0) n / goal.toFloat() else 0f, if (done) LocalForzaColors.current.success else MaterialTheme.colorScheme.primary,
+                            Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp), height = 6.dp)
                     }
                 }
             }

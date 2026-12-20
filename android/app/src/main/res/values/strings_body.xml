@@ -67,4 +67,9 @@
     <string name="settings_units_hint">Only changes how weights are displayed. Data stays saved in kg.</string>
     <string name="settings_targets">Goals</string>
     <string name="settings_targets_hint">Calories, macros, water and steps</string>
+    <string name="steps_title">Steps</string>
+    <string name="steps_today_of">today · goal %1$d</string>
+    <string name="steps_today_manual">Today\'s steps</string>
+    <string name="steps_last_days">Last 14 days</string>
+
 </resources>

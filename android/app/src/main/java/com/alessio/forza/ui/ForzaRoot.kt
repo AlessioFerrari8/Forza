@@ -37,6 +37,7 @@ import com.alessio.forza.ui.food.CustomFoodScreen
 import com.alessio.forza.ui.food.PortionScreen
 import com.alessio.forza.ui.food.QuickFoodScreen
 import com.alessio.forza.ui.food.QuickFoodViewModel
+import com.alessio.forza.ui.settings.SettingsScreen
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.ForzaTheme
 import com.alessio.forza.ui.today.TodayScreen
@@ -58,6 +59,7 @@ object Routes {
     const val BODY = "body"
     const val WEIGHT = "weight"
     const val MEASURES = "measures"
+    const val STEPS = "steps"
     const val GOALS = "goals"
     const val SETTINGS = "settings"
     const val NEW_EXERCISE = "exercise/new"
@@ -142,6 +144,7 @@ private fun MainNav() {
             composable(Routes.BODY) { BodyScreen(nav) }
             composable(Routes.WEIGHT) { WeightScreen(nav) }
             composable(Routes.MEASURES) { MeasurementScreen(nav) }
+            composable(Routes.STEPS) { StepsScreen(nav) }
             composable(Routes.GOALS) { GoalsScreen(nav) }
             composable(Routes.SETTINGS) { SettingsScreen(nav) }
             composable(Routes.NEW_EXERCISE) { NewExerciseScreen(nav) }
