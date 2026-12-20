@@ -1,6 +1,10 @@
 package com.alessio.forza.ui.body
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,6 +13,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -27,11 +32,14 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavHostController
 import com.alessio.forza.AppContainer
 import com.alessio.forza.R
+import com.alessio.forza.data.db.Measurement
 import com.alessio.forza.data.db.WeightLog
 import com.alessio.forza.domain.Units
+import com.alessio.forza.ui.Labels
 import com.alessio.forza.ui.LocalUseLb
 import com.alessio.forza.ui.Routes
 import com.alessio.forza.ui.components.ChartPoint
+import com.alessio.forza.ui.components.Chip
 import com.alessio.forza.ui.components.EmptyState
 import com.alessio.forza.ui.components.ForzaCard
 import com.alessio.forza.ui.components.ForzaTopBar
@@ -62,14 +70,18 @@ import java.time.LocalDate
 class BodyViewModel(private val c: AppContainer) : ViewModel() {
     val weights: StateFlow<List<WeightLog>?> = c.body.weights.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000), null)
 
+    val measurements: StateFlow<List<Measurement>?> = c.body.measurements.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     fun addWeight(kg: Double) = viewModelScope.launch { c.body.addWeight(LocalDate.now().toString(), kg, null) }
     fun deleteWeight(id: String) = viewModelScope.launch { c.body.deleteWeight(id) }
+    fun addMeasurement(tipo: String, v: Double) = viewModelScope.launch { c.body.addMeasurement(LocalDate.now().toString(), tipo, v) }
+    fun deleteMeasurement(id: String) = viewModelScope.launch { c.body.deleteMeasurement(id) }
 }
 
 @Composable
 fun BodyScreen(nav: NavHostController) {
     val vm = forzaViewModel { BodyViewModel(it) }
     val weights by vm.weights.collectAsStateWithLifecycle()
+    val measures by vm.measurements.collectAsStateWithLifecycle()
     val unit = weightUnit()
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         PageTitle(stringResource(R.string.tab_body))
@@ -80,20 +92,57 @@ fun BodyScreen(nav: NavHostController) {
                     val w = weights
                     when {
                         w == null -> LoadingBox()
-                        w.isEmpty() -> Text(stringResource(R.string.weight_title_empty_short), style = MaterialTheme.typography.bodyMedium)
+                        w.isEmpty() -> Text(
+                            stringResource(R.string.weight_title_empty_short),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+
                         else -> {
                             val last = w.last()
                             val delta = if (w.size > 1) last.pesoKg - w[w.size - 2].pesoKg else null
                             Row {
-                                StatBlock(fmtWeight(last.pesoKg), fmtDate(LocalDate.parse(last.data)), Modifier.weight(1f), unit = unit)
+                                StatBlock(
+                                    fmtWeight(last.pesoKg),
+                                    fmtDate(LocalDate.parse(last.data)),
+                                    Modifier.weight(1f),
+                                    unit = unit
+                                )
                                 if (delta != null) {
-                                    StatBlock((if (delta > 0) "+" else "") + fmtWeight(delta), stringResource(R.string.weight_delta), Modifier.weight(1f), unit = unit)
+                                    StatBlock(
+                                        (if (delta > 0) "+" else "") + fmtWeight(delta),
+                                        stringResource(R.string.weight_delta),
+                                        Modifier.weight(1f),
+                                        unit = unit
+                                    )
                                 }
                             }
                         }
                     }
-                SecondaryButton(stringResource(R.string.weight_open), { nav.navigate(Routes.WEIGHT) }, modifier = Modifier.padding(top = 12.dp))
+                    SecondaryButton(
+                        stringResource(R.string.weight_open),
+                        { nav.navigate(Routes.WEIGHT) },
+                        modifier = Modifier.padding(top = 12.dp)
+                    )
                 }
+            }
+            item {
+                SectionLabel(stringResource(R.string.measures_title))
+                ForzaCard(onClick = { nav.navigate(Routes.MEASURES)} ) {
+                    val m = measures
+                    if (m.isNullOrEmpty()) {
+                        Text(stringResource(R.string.measures_empty_short), style = MaterialTheme.typography.bodyMedium)
+                    } else {
+                        // Latest value of the first four types logged
+                        m.groupBy { it.tipo }.entries.take(4).forEach { (tipo, list) ->
+                            Row(Modifier.padding(vertical = 3.dp)) {
+                                Text(stringResource(Labels.measure(tipo)), Modifier.weight(1f))
+                                Text(Units.format(list.last().valore) + if (tipo == "massa_grassa_pct") " %" else " cm", style = NumberStyle)
+                            }
+                        }
+                    }
+                    SecondaryButton(stringResource(R.string.measures_open), { nav.navigate(Routes.MEASURES) }, modifier = Modifier.padding(top = 12.dp))
+                }
+                Spacer(Modifier.height(24.dp))
             }
         }
     }
@@ -139,13 +188,119 @@ fun WeightScreen(nav: NavHostController) {
                         w.asReversed().forEachIndexed { i, e ->
                             ListRow(fmtDate(LocalDate.parse(e.data)), divider = i > 0, trailing = {
                                 Text("${fmtWeight(e.pesoKg)} $unit", style = NumberStyle)
-                                IconButton(onClick = { vm.deleteWeight(e.id) }) { Icon(ForzaIcons.Train, stringResource(R.string.action_delete)) }
+                                IconButton(onClick = { vm.deleteWeight(e.id) }) { Icon(ForzaIcons.Trash, stringResource(R.string.action_delete)) }
                             })
                         }
                     }
                 }
                 item { Spacer(Modifier.height(24.dp)) }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun MeasurementScreen(nav: NavHostController) {
+    val vm = forzaViewModel { BodyViewModel(it) }
+    val all by vm.measurements.collectAsStateWithLifecycle()
+    var tipo by rememberSaveable { mutableStateOf("vita") }
+    var input by rememberSaveable { mutableStateOf("") }
+    val suffix = if (tipo == "massa_grassa_pct") "%" else "cm"
+    Column(Modifier.fillMaxSize().imePadding()) {
+        ForzaTopBar(stringResource(R.string.measures_title), onBack = { nav.popBackStack() })
+        LazyColumn(Modifier.padding(horizontal = 16.dp)) {
+            item {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Labels.MEASURES.forEach { m ->
+                        Chip(
+                            stringResource(Labels.measure(m)),
+                            tipo == m,
+                            { tipo = m })
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                val v = parseDecimal(input)
+                val ok =
+                    v != null && v > 0 && v <= (if (tipo == "massa_grassa_pct") 100.0 else 300.0)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NumberField(
+                        input,
+                        { input = it },
+                        stringResource(Labels.measure(tipo)),
+                        Modifier.weight(1f),
+                        suffix = suffix,
+                        isError = input.isNotEmpty() && !ok
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    PrimaryButton(
+                        stringResource(R.string.action_add),
+                        { vm.addMeasurement(tipo, v!!); input = "" },
+                        enabled = ok
+                    )
+                }
+            }
+            val list = all?.filter { it.tipo == tipo }
+            when {
+                list == null -> item { LoadingBox() }
+                list.isEmpty() -> item {
+                    EmptyState(
+                        ForzaIcons.Ruler,
+                        stringResource(R.string.measures_empty_title),
+                        stringResource(R.string.measures_empty_body)
+                    )
+                }
+
+                else -> {
+                    if (list.size >= 2) item {
+                        SectionLabel(stringResource(R.string.chart_trend))
+                        val pts = list.map {
+                            val d = LocalDate.parse(it.data)
+                            ChartPoint(
+                                d.toEpochDay().toFloat(),
+                                it.valore.toFloat(),
+                                fmtShortDate(d)
+                            )
+                        }
+                        ForzaCard {
+                            LineChart(
+                                pts, stringResource(
+                                    R.string.chart_desc_progress,
+                                    pts.size,
+                                    Units.format(pts.first().y.toDouble()),
+                                    Units.format(pts.last().y.toDouble()),
+                                    suffix
+                                ), formatY = { Units.format(it.toDouble()) })
+                        }
+                    }
+                    item { SectionLabel(stringResource(R.string.history_title)) }
+                    item {
+                        ListGroup {
+                            list.asReversed().forEachIndexed { i, e ->
+                                ListRow(
+                                    fmtDate(LocalDate.parse(e.data)),
+                                    divider = i > 0,
+                                    trailing = {
+                                        Text(
+                                            "${Units.format(e.valore)} $suffix",
+                                            style = NumberStyle
+                                        )
+                                        IconButton(onClick = { vm.deleteMeasurement(e.id) }) {
+                                            Icon(
+                                                ForzaIcons.Trash,
+                                                stringResource(R.string.action_delete)
+                                            )
+                                        }
+                                    })
+                            }
+                        }
+                    }
+                }
+            }
+            item { Spacer(Modifier.height(24.dp)) }
         }
     }
 }

@@ -11,6 +11,8 @@ object Labels {
     val EQUIPMENT = listOf("bilanciere", "bilanciere_ez", "trap_bar", "manubri", "kettlebell", "macchina", "smith", "cavi", "corpo_libero", "sbarra", "parallele",
         "elastici", "palla_medica", "cardio_macchina", "altro")
     val EXERCISE_TYPES = listOf("carico_reps", "corpo_libero", "tempo")
+    val MEASURES = listOf("vita", "petto", "fianchi", "spalle", "collo", "braccio_sx", "braccio_dx", "avambraccio_sx", "avambraccio_dx",
+        "coscia_sx", "coscia_dx", "polpaccio_sx", "poplaccio_dx", "massa_grassa_pct")
     val ACTIVITY = listOf("sedentario", "leggero", "moderato", "attivo", "molto_attivo")
     val GOALS = listOf("massa", "definizione", "mantenimento")
     val MEALS = listOf("colazione", "pranzo", "cena", "snack")
@@ -48,6 +50,15 @@ object Labels {
     }
 
     // One letter abbreviation in the set badge
+    @StringRes fun measure(m: String): Int = when (m) {
+        "collo" -> R.string.ms_collo; "spalle" -> R.string.ms_spalle; "petto" -> R.string.ms_petto; "vita" -> R.string.ms_vita; "fianchi" -> R.string.ms_fianchi;
+        "braccio_sx" -> R.string.ms_braccio_sx; "braccio_dx" -> R.string.ms_braccio_dx; "avambraccio_sx" -> R.string.ms_avambraccio_sx; "avambraccio_dx" -> R.string.ms_avambraccio_dx;
+        "coscia_sx" -> R.string.ms_coscia_sx; "coscia_dx" -> R.string.ms_coscia_dx; "polpaccio_sx" -> R.string.ms_polpaccio_sx; "polpaccio_dx" -> R.string.ms_polpaccio_dx;
+        "massa_grassa_pct" -> R.string.ms_massa_grassa_pct
+        else -> R.string.unknown
+    }
+
+
     @StringRes fun activity(a: String): Int = when (a) {
         "sedentario" -> R.string.act_sedentario; "leggero" -> R.string.act_leggero; "moderato" -> R.string.act_moderato;
         "attivo" -> R.string.act_attivo

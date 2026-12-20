@@ -33,4 +33,24 @@
     <string name="weight_empty_short">No weigh-ins: add your first one.</string>
     <string name="weight_empty_title">No weigh-ins</string>
     <string name="weight_empty_body">Weigh yourself at the same hour, ideally in the morning, for a more reliable trend.</string>
+    <string name="ms_avambraccio_dx">Right forearm</string>
+    <string name="ms_avambraccio_sx">Left forearm</string>
+    <string name="ms_braccio_dx">Right arm</string>
+    <string name="ms_braccio_sx">Left arm</string>
+    <string name="ms_collo">Neck</string>
+    <string name="ms_coscia_dx">Right thigh</string>
+    <string name="ms_coscia_sx">Left thigh</string>
+    <string name="ms_fianchi">Hips</string>
+    <string name="ms_massa_grassa_pct">Body fat %</string>
+    <string name="ms_petto">Chest</string>
+    <string name="ms_polpaccio_dx">Right calf</string>
+    <string name="ms_polpaccio_sx">Left calf</string>
+    <string name="ms_spalle">Shoulders</string>
+    <string name="ms_vita">Waist</string>
+    <string name="measures_title">Measurements</string>
+    <string name="measures_open">All measurements</string>
+    <string name="measures_empty_short">No measurements: add waist, chest, arms...</string>
+    <string name="measures_empty_title">No measurements</string>
+    <string name="measures_empty_body">Add your first measurement to see its trend.</string>
+
 </resources>
