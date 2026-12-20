@@ -59,6 +59,7 @@ object Routes {
     const val WEIGHT = "weight"
     const val MEASURES = "measures"
     const val GOALS = "goals"
+    const val SETTINGS = "settings"
     const val NEW_EXERCISE = "exercise/new"
 
     // mode: browse | routine | workout; target: routine or workoutId
@@ -142,6 +143,7 @@ private fun MainNav() {
             composable(Routes.WEIGHT) { WeightScreen(nav) }
             composable(Routes.MEASURES) { MeasurementScreen(nav) }
             composable(Routes.GOALS) { GoalsScreen(nav) }
+            composable(Routes.SETTINGS) { SettingsScreen(nav) }
             composable(Routes.NEW_EXERCISE) { NewExerciseScreen(nav) }
             composable("library/{mode}/{target}", listOf(navArgument("mode") { type = NavType.StringType },
                 navArgument("target") { type = NavType.StringType })) { e ->

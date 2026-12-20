@@ -61,4 +61,9 @@
     <string name="weight_log_cta">Registra il peso</string>
     <string name="weight_last_7">Ultimi 7 giorni</string>
     <string name="weight_last_30">Ultimi 30 giorni</string>
+    <string name="settings_title">Impostazioni</string>
+    <string name="settings_units">Unità di peso</string>
+    <string name="settings_units_hint">Cambia solo come vedi i pesi. I dati restano salvati in kg.</string>
+    <string name="settings_targets">Obiettivi</string>
+    <string name="settings_targets_hint">Calorie, macro, acqua e passi</string>
 </resources>

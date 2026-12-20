@@ -62,4 +62,9 @@
     <string name="weight_log_cta">Log weight</string>
     <string name="weight_last_7">Last 7 days</string>
     <string name="weight_last_30">Last 30 days</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_units">Weight unit</string>
+    <string name="settings_units_hint">Only changes how weights are displayed. Data stays saved in kg.</string>
+    <string name="settings_targets">Goals</string>
+    <string name="settings_targets_hint">Calories, macros, water and steps</string>
 </resources>
