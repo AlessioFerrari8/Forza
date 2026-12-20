@@ -12,7 +12,7 @@ object Labels {
         "elastici", "palla_medica", "cardio_macchina", "altro")
     val EXERCISE_TYPES = listOf("carico_reps", "corpo_libero", "tempo")
     val MEASURES = listOf("vita", "petto", "fianchi", "spalle", "collo", "braccio_sx", "braccio_dx", "avambraccio_sx", "avambraccio_dx",
-        "coscia_sx", "coscia_dx", "polpaccio_sx", "poplaccio_dx", "massa_grassa_pct")
+        "coscia_sx", "coscia_dx", "polpaccio_sx", "polpaccio_dx", "massa_grassa_pct")
     val ACTIVITY = listOf("sedentario", "leggero", "moderato", "attivo", "molto_attivo")
     val GOALS = listOf("massa", "definizione", "mantenimento")
     val MEALS = listOf("colazione", "pranzo", "cena", "snack")

@@ -172,7 +172,7 @@ class FoodRepository(
 
     suspend fun addWater(date: String, ml: Int) {
         water.upsert(listOf(WaterLog(Ids.random(), now(), data = date, ml = ml.coerceIn(1, 10_000), dirty = true)))
-        onChange
+        onChange()
     }
 
     suspend fun deleteWater(id: String) {
