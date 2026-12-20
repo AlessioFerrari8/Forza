@@ -256,7 +256,7 @@ fun SessionScreen(nav: NavHostController) {
             delay(1000)
         }
     }
-    val addExercise = { nav.navigate(Routes.library("workouts", w.id)) }
+    val addExercise = { nav.navigate(Routes.library("workout", w.id)) }
 
     BackHandler { nav.popBackStack() }
     Column(Modifier
@@ -412,30 +412,40 @@ private fun ExerciseBlock(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(name.uppercase(), style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f))
-                IconButton(onClick = onMenu) { Icon(ForzaIcons.More, stringResource(R.string.action_more) + ": " + name) }
-                Row(Modifier.padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(ColGap)) {
-                    MetaText(stringResource(R.string.session_col_set), Modifier.width(ColSet), TextAlign.Center)
-                    MetaText(stringResource(R.string.session_col_prev), Modifier.weight(1f))
-                    if (timed) {
-                        MetaText(stringResource(R.string.session_col_seconds), Modifier.width(ColTime), TextAlign.Center)
-                    } else {
-                        MetaText(weightUnit(), Modifier.width(ColWeight), TextAlign.Center)
-                        MetaText(stringResource(R.string.session_col_reps), Modifier.width(ColReps), TextAlign.Center)
-                    }
-                    Spacer(Modifier.width(TouchMin))
+                Text(
+                    name.uppercase(),
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onMenu) {
+                    Icon(
+                        ForzaIcons.More,
+                        stringResource(R.string.action_more) + ": " + name
+                    )
                 }
-                var working = 0
-                sets.forEachIndexed { i, s ->
-                    if (s.tipo != "riscaldamento") working++
-                    SetRow(i + 1, working, s, previous.getOrNull(i), timed, onOptions = { onSetOptions(s.id) },
-                        onUpdate = onUpdate, onToggle = onToggle)
-                }
-                    GhostButton(stringResource(R.string.session_add_set), onAddSet, Modifier.fillMaxWidth(), icon = ForzaIcons.Plus,
-                        color = LocalForzaColors.current.muted)
             }
-        }
+            Row(Modifier.padding(bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(ColGap)) {
+                MetaText(stringResource(R.string.session_col_set), Modifier.width(ColSet), TextAlign.Center)
+                MetaText(stringResource(R.string.session_col_prev), Modifier.weight(1f))
+                if (timed) {
+                    MetaText(stringResource(R.string.session_col_seconds), Modifier.width(ColTime), TextAlign.Center)
+                } else {
+                    MetaText(weightUnit(), Modifier.width(ColWeight), TextAlign.Center)
+                    MetaText(stringResource(R.string.session_col_reps), Modifier.width(ColReps), TextAlign.Center)
+                }
+                Spacer(Modifier.width(TouchMin))
+            }
+            var working = 0
+            sets.forEachIndexed { i, s ->
+                if (s.tipo != "riscaldamento") working++
+                SetRow(i + 1, working, s, previous.getOrNull(i), timed, onOptions = { onSetOptions(s.id) },
+                    onUpdate = onUpdate, onToggle = onToggle)
+            }
+                GhostButton(stringResource(R.string.session_add_set), onAddSet, Modifier.fillMaxWidth(), icon = ForzaIcons.Plus,
+                    color = LocalForzaColors.current.muted)
+            }
     }
 }
 
