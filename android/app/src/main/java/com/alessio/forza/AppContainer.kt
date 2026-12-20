@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 
 // Local-only preferences (not synced)
@@ -25,6 +26,15 @@ class LocalPrefs(context: Context) {
 
     // Id of the local data until an account signs in. Created once
     val localId: String = p.getString(K_LOCAL_ID, null) ?: Ids.random().also { id -> p.edit { putString(K_LOCAL_ID, id) } }
+
+    // Weights are stored in kg; this only decides what the screens show and what the fields accept
+    private val _useLb = MutableStateFlow(p.getBoolean(K_USE_LB, false))
+    val useLb: StateFlow<Boolean> = _useLb
+
+    fun setUseLb(v: Boolean) {
+        p.edit { putBoolean(K_USE_LB, v) }
+        _useLb.value = v
+    }
 
     private companion object {
         const val K_LOCAL_ID = "local_id"

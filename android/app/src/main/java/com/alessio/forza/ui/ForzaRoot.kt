@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -83,7 +84,8 @@ private val TABS = listOf(
 @Composable
 fun ForzaRoot(container: AppContainer) {
     ForzaTheme(dark = true) {
-        CompositionLocalProvider(LocalContainer provides container) {
+        val lb by container.prefs.useLb.collectAsStateWithLifecycle()
+        CompositionLocalProvider(LocalContainer provides container, LocalUseLb provides lb) {
             MainNav()
         }
     }
