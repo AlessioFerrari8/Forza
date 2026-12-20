@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -97,7 +98,7 @@ class BodyViewModel(private val c: AppContainer) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val target: StateFlow<Double?> = c.profiles.observe(c.ownerId()).map { it.pesoObiettivoKg }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-    fun addWeight(kg: Double) = viewModelScope.launch { c.body.addWeight(LocalDate.now().toString(), kg, null) }
+    fun addWeight(kg: Double, note: String?) = viewModelScope.launch { c.body.addWeight(LocalDate.now().toString(), kg, note) }
     fun deleteWeight(id: String) = viewModelScope.launch { c.body.deleteWeight(id) }
     fun addMeasurement(tipo: String, v: Double) = viewModelScope.launch { c.body.addMeasurement(LocalDate.now().toString(), tipo, v) }
     fun deleteMeasurement(id: String) = viewModelScope.launch { c.body.deleteMeasurement(id) }
@@ -199,6 +200,7 @@ fun WeightScreen(nav: NavHostController) {
     val lb = LocalUseLb.current
     val unit = weightUnit()
     var input by rememberSaveable { mutableStateOf("") }
+    var note by rememberSaveable { mutableStateOf("") }
     Column(Modifier.fillMaxSize().imePadding()) {
         ForzaTopBar(stringResource(R.string.weight_title), onBack = { nav.popBackStack() })
         // The field works in the shown unit; the db always holds kg
@@ -208,8 +210,10 @@ fun WeightScreen(nav: NavHostController) {
             NumberField(input, { input = it }, stringResource(R.string.weight_today), Modifier.weight(1f), suffix = unit,
                 isError = input.isNotEmpty() && !ok)
             Spacer(Modifier.width(8.dp))
-            PrimaryButton(stringResource(R.string.action_add), { vm.addWeight(kg!!); input = "" }, enabled = ok)
+            PrimaryButton(stringResource(R.string.action_add), { vm.addWeight(kg!!, note); input = ""; note = "" }, enabled = ok)
         }
+        OutlinedTextField(note, { note = it.take(200) }, label = { Text(stringResource(R.string.weight_note)) }, singleLine = true,
+            shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
         val w = weights
         when {
             w == null -> LoadingBox()
@@ -265,7 +269,7 @@ fun WeightScreen(nav: NavHostController) {
                 item {
                     ListGroup {
                         w.asReversed().forEachIndexed { i, e ->
-                            ListRow(fmtDate(LocalDate.parse(e.data)), divider = i > 0, trailing = {
+                            ListRow(fmtDate(LocalDate.parse(e.data)), subtitle = e.note, divider = i > 0, trailing = {
                                 Text("${fmtWeight(e.pesoKg)} $unit", style = NumberStyle)
                                 IconButton(onClick = { vm.deleteWeight(e.id) }) { Icon(ForzaIcons.Trash, stringResource(R.string.action_delete)) }
                             })

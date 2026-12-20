@@ -80,4 +80,5 @@
     <string name="bmi_normal">normal</string>
     <string name="bmi_over">overweight</string>
     <string name="bmi_obese">obese</string>
+    <string name="weight_note">Note (optional)</string>
 </resources>

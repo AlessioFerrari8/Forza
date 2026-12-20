@@ -79,4 +79,5 @@
     <string name="bmi_normal">nella norma</string>
     <string name="bmi_over">sovrappeso</string>
     <string name="bmi_obese">obesità</string>
+    <string name="weight_note">Nota (facoltativa)</string>
 </resources>
