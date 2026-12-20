@@ -86,5 +86,12 @@ object Labels {
         PrType.E1RM -> R.string.pr_e1rm; PrType.VOLUME -> R.string.pr_volume
     }
 
+    // Meal suggested by the time of day
+    fun mealForHour(h: Int) = when (h) {
+        in 5..10 -> "colazione"
+        in 11..14 -> "pranzo"
+        in 18..22 -> "cena"
+        else -> "snack"
+    }
 
 }

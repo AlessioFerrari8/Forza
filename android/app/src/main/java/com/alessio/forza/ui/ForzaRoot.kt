@@ -38,6 +38,7 @@ import com.alessio.forza.ui.food.QuickFoodScreen
 import com.alessio.forza.ui.food.QuickFoodViewModel
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.ForzaTheme
+import com.alessio.forza.ui.today.TodayScreen
 import com.alessio.forza.ui.workout.ExerciseDetailScreen
 import com.alessio.forza.ui.workout.ExerciseLibraryScreen
 import com.alessio.forza.ui.workout.HistoryScreen
@@ -48,6 +49,7 @@ import com.alessio.forza.ui.workout.TrainScreen
 import com.alessio.forza.ui.workout.WorkoutDetailScreen
 
 object Routes {
+    const val TODAY = "today"
     const val TRAIN = "train"
     const val SESSION = "session"
     const val HISTORY = "history"
@@ -72,6 +74,7 @@ object Routes {
 private data class Tab(val route: String, val label: Int, val icon: ImageVector)
 
 private val TABS = listOf(
+    Tab(Routes.TODAY, R.string.tab_today, ForzaIcons.Today),
     Tab(Routes.TRAIN, R.string.tab_train, ForzaIcons.Train),
     Tab(Routes.FOOD, R.string.tab_food, ForzaIcons.Food),
     Tab(Routes.BODY, R.string.tab_body, ForzaIcons.Body),
@@ -114,6 +117,7 @@ private fun MainNav() {
         },
         ) { pad ->
         NavHost(nav, startDestination = Routes.TRAIN, modifier = Modifier.padding(pad)) {
+            composable(Routes.TODAY) { TodayScreen(nav) }
             composable(Routes.TRAIN) { TrainScreen(nav) }
             composable(Routes.SESSION) { SessionScreen(nav) }
             composable(Routes.HISTORY) { HistoryScreen(nav) }

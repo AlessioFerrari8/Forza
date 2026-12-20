@@ -52,5 +52,12 @@
     <string name="measures_empty_short">No measurements: add waist, chest, arms...</string>
     <string name="measures_empty_title">No measurements</string>
     <string name="measures_empty_body">Add your first measurement to see its trend.</string>
-
+    <string name="today_title">Today</string>
+    <string name="today_training">Training</string>
+    <string name="today_nutrition">Nutrition</string>
+    <string name="today_next_routine">Next routine</string>
+    <string name="today_no_routine">No routine</string>
+    <string name="today_free_session">Freestyle session</string>
+    <string name="today_streak">Active streak: %1$d weeks</string>
+    <string name="weight_log_cta">Log weight</string>
 </resources>
