@@ -35,7 +35,7 @@ fun SettingsScreen(nav: NavHostController) {
         ForzaTopBar(stringResource(R.string.settings_title), onBack = { nav.popBackStack() })
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
             SectionLabel(stringResource(R.string.settings_units), Modifier.padding(top = 4.dp))
-            Row(horizontaArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip(stringResource(R.string.unit_kg), !lb, { prefs.setUseLb(false) })
                 Chip(stringResource(R.string.unit_lb), lb, { prefs.setUseLb(true) })
             }

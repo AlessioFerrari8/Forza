@@ -63,8 +63,8 @@ class StepsRepository(
         val value = passi.coerceIn(0, 200_000)
         val existing = db.stepsDay().get(id)
         if (existing != null && existing.deletedAt == null && existing.passi == value) return
-        db.stepsDay().upsert(listOf(StepsDay(id, now(), data = date, origine = ORIGINE_MANUAL, passi = value, dirty = true)))
-        onChange
+        db.stepsDay().upsert(listOf(StepsDay(id, now(), data = date, origine = ORIGIN_MANUAL, passi = value, dirty = true)))
+        onChange()
     }
 
     companion object {

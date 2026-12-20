@@ -29,6 +29,7 @@ import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.ui.body.BodyScreen
 import com.alessio.forza.ui.body.MeasurementScreen
+import com.alessio.forza.ui.body.StepsScreen
 import com.alessio.forza.ui.body.WeightScreen
 import com.alessio.forza.ui.food.AddFoodScreen
 import com.alessio.forza.ui.food.DiaryScreen

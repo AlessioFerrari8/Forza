@@ -231,7 +231,7 @@ fun WeightScreen(nav: NavHostController) {
                     }
                 }
                 item {
-                    val pts = w.map { LocalDate.parse(it.data) to it.pesokg }
+                    val pts = w.map { LocalDate.parse(it.data) to it.pesoKg }
                     val d7 = Formulas.weightChange(pts, 7)
                     val d30 = Formulas.weightChange(pts, 30)
                     if (d7 != null || d30 != null) {
@@ -249,7 +249,7 @@ fun WeightScreen(nav: NavHostController) {
                     if (bmi != null) item {
                         SectionLabel(stringResource(R.string.bmi_title))
                         ForzaCard {
-                            StatBlock(Units.format(bmi), stringResource(Labels.bmiBand(bmi)))
+                            StatBlock(Units.format(bmi), stringResource(Labels.bmiBand(Formulas.bmiBand(bmi))))
                         }
                     }
                 }

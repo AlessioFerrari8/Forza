@@ -157,7 +157,7 @@ fun DiaryScreen(nav: NavHostController) {
 
 // One bar per day, against the goal when there is one, otherwise against the highest day of the week
 @Composable
-private fun WeekCard(days: List<Pair<LocalDate, Double>>, goal: Int) {
+private fun WeekCard(days: List<Pair<LocalDate, Double>>, goal: Int?) {
     val scale = (goal?.toDouble() ?: days.maxOfOrNull { it.second } ?: 0.0).coerceAtLeast(1.0)
     ForzaCard {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
