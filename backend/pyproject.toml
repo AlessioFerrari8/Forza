@@ -1,0 +1,24 @@
+[project]
+name = "forza_backend"
+version = "0.5"
+description = "Forza: food data for the app"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -m 'not live'"
+markers = ["live: test against the real Open Food Facts (needs network). Run with: pytest -m live",]
+filterwarnings = [
+    "error::DeprecationWarning:app.*",
+    "ignore:Using `httpx` with `starlette.testclient`",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["F", "E", "W", "B", "UP", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "tests"]
