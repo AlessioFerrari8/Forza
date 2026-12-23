@@ -24,6 +24,8 @@ class Settings(BaseSettings):
 
     # OFF - Open Food Facts
     off_base_url: str = "https://world.openfoodfacts.org"
+    # text search is a separate service (search-a-licious): the old /cgi/search.pl is limited
+    off_search_url: str = "https://search.openfoodfacts.org"
     # an email: OFF asks every app to say who is calling
     off_contact: str = ""
     off_timeout_s: float = Field(8.0, gt = 0, le = 60)

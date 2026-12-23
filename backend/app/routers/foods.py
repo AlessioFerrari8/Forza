@@ -2,10 +2,10 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Request, status
+from fastapi import APIRouter, HTTPException, Path, Query, Request, status
 
 from backend.app.db import DB
-from app.schemas.foods import FoodOut
+from app.schemas.foods import FoodOut, FoodSearchOut
 from app.services.off import OffUnavailable
 
 router = APIRouter(prefix = "/foods", tags = ["foods"])
@@ -25,3 +25,16 @@ def barcode(ean: Annotated[str, Path(pattern = r"^\d{8,14}$", description = "EAN
         raise _off_down() from None
     if food is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, detail = "Prodotto non trovato")
+    
+@router.get("/search", response_model = FoodSearchOut, responses = _ERRORS)
+def search(q: Annotated[str, Query(min_length = 2, max_length = 100)], request: Request, db: DB,
+           page: Annotated[int, Query(ge = 1, le = 50)] = 1) -> FoodSearchOut:
+    # "    Nutella   " and "nutella" are the same search, and the same cache row
+    query = " ".join(q.lower().split())
+    if len(query) < 2:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail = "Ricerca troppo corta")
+    try: 
+        results = request.app.state.off.search(db, query, page)
+    except OffUnavailable:
+        raise _off_down() from None
+    return FoodSearchOut(query = query, page = page, risultati = results)

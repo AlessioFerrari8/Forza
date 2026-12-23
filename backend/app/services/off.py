@@ -96,8 +96,8 @@ def normalize_product(p: dict[str, Any], ean: str | None = None) -> FoodOut:
     if not isinstance(n, dict):
         n = {}
     brands = p.get("brands")
-    if isinstance(brands, list): # the serach API sends a list
-        first = next((b for b in brands if isinstance(b, str) and b.strip()), None)
+    if isinstance(brands, list): # the search API sends a list, sometimes tagged ("xx:Barilla")
+        first = next((re.sub(r"^[a-z]{2}:", "", b) for b in brands if isinstance(b, str) and b.strip()), None)
     else:
         first = (_str(brands, 500) or "").split(",")[0]
     nome = (_str(p.get("product_name_it")) or _str(p.get("product_name"))
@@ -132,6 +132,7 @@ class OffClient:
             transport = transport,
             follow_redirects = True,
         )
+        self._search_url = settings.off_search_url.rstrip("/") + "/search"
         # in ms
         self._ttl_ms = settings.off_cache_ttl_days * 24 * 3600 * 1000
         self._neg_ttl_ms = settings.off_negative_cache_ttl_hours * 3600 * 1000
@@ -189,3 +190,31 @@ class OffClient:
         food = normalize_product(product, ean)
         self._store(db, key, True, food.model_dump(mode = "json"))
         return food
+    
+    def search(self, db: Session, query: str, page: int, page_size: int = 20) -> list[FoodOut]:
+        key = f"search:{page}:{query}"[:160]
+        row, fresh = self._cached(db, key)
+        if row is not None and fresh:
+            return [FoodOut.model_validate(x) for x in row.payload["risultati"]]
+        params = {"q": query, "page": str(page), "page_size": str(page_size), "fields": FIELDS, "langs": "it,en"}
+        
+        try:        
+            _, body = self._get_json(self._search_url, params)
+        except OffUnavailable:
+            if row is not None:
+                return [FoodOut.model_validate(x) for x in row.payload["risultati"]]
+            raise
+        hits = body.get("hits") if isinstance(body, dict) else None
+        results: list[FoodOut] = []
+        seen: set[str] = set()
+        for p in hits or []:
+            if not isinstance(p, dict):
+                continue
+            # products without a valid barcode can't be found again later: skip them, and the doubles
+            code = str(p.get("code") or "")
+            if not re.fullmatch(r"\d{8,14}", code) or code in seen:
+                continue
+            seen.add(code)
+            results.append(normalize_product(p, code))
+        self._store(db, key, True, {"risultati": [f.model_dump(mode = "json") for f in results]})
+        return results
