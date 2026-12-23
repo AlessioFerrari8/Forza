@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APP_VERSION = "0.5"
@@ -20,3 +21,16 @@ class Settings(BaseSettings):
     # in production there is no /docs page
     env: Literal["development", "production"] = "development"
     database_url: str = "sqlite:///./forza.db"
+
+    # OFF - Open Food Facts
+    off_base_url: str = "https://world.openfoodfacts.org"
+    # an email: OFF asks every app to say who is calling
+    off_contact: str = ""
+    off_timeout_s: float = Field(8.0, gt = 0, le = 60)
+    off_cache_ttl_days: int = Field(30, ge = 1)
+    off_negative_cache_ttl_hours: int = Field(24, ge = 0)
+
+    @property
+    def off_user_agent(self) -> str:
+        contact = self.off_contact.strip()
+        return f"Forza/{APP_VERSION} ({contact})" if contact else f"Forza/{APP_VERSION}"

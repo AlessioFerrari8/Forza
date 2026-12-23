@@ -1,4 +1,4 @@
-"""Shared fixtures: the app on an in-memory SQLite db."""
+"""Shared fixtures: the app on an in-memory SQLite db"""
 
 from __future__ import annotations
 
