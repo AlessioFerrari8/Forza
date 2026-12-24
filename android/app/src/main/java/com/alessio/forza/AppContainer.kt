@@ -3,6 +3,8 @@ package com.alessio.forza
 import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
+import com.alessio.forza.data.net.ForzaApi
+import com.alessio.forza.data.net.Network
 import androidx.core.content.edit
 import com.alessio.forza.data.db.ForzaDatabase
 import com.alessio.forza.data.repo.BodyRepository
@@ -48,6 +50,7 @@ class AppContainer(private val app: Application) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val db: ForzaDatabase = ForzaDatabase.create(app)
     val prefs = LocalPrefs(app)
+    val api: ForzaApi = Network.create(BuildConfig.API_BASE_URL)
 
     // No-op for now: with sync every change will request a sync
     private val onChange: () -> Unit = {}
