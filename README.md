@@ -3,7 +3,7 @@ Ever dreamed about an app that contains everything for your training, in just on
 > This is Forza, made for this purpose, your new favorite offline-first fitness tracker for Android
 
 
-## Features (v0.3)
+## Features (v0.4)
 
 - Today: active session or next routine, week streak, calories, water, steps, and latest weight on one screen.
 - Routines: build you own routines with exercises, sets and rest time; then start a session from a routine. You can duplicate, reorder and delete them
