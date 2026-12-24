@@ -6,14 +6,19 @@ import com.alessio.forza.data.db.FoodLog
 import com.alessio.forza.data.db.ForzaDatabase
 import com.alessio.forza.data.db.Per100g
 import com.alessio.forza.data.db.WaterLog
+import com.alessio.forza.data.net.FoodOut
+import com.alessio.forza.data.net.ForzaApi
 import com.alessio.forza.domain.Formulas
 import com.alessio.forza.domain.Ids
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.SerializationException
+import okio.IOException
+import retrofit2.HttpException
 import java.time.LocalDate
 
-// A food you can pick. For now custom only (ref = UUID); open food facts (ref = EAN) comes later
+// A food you can pick: from OFF (ref = EAN) or your own (ref = UUID)
 data class FoodItem(
     val fonte: String,
     val ref: String,
@@ -24,6 +29,10 @@ data class FoodItem(
     val ean: String? = null,
     val immagine: String? = null,
 )
+
+
+// remoteFailed: the server didn't answer, the list has only your foods
+data class SearchResult(val items: List<FoodItem>, val remoteFailed: Boolean)
 
 data class Totals(
     val kcal: Double = 0.0, val proteine: Double = 0.0, val carbo: Double = 0.0, val grassi: Double = 0.0,
@@ -48,6 +57,7 @@ val EAN_RE = Regex("^\\d{8,14}$")
 
 class FoodRepository(
     private val db: ForzaDatabase,
+    private val api: ForzaApi,
     private val onChange: () -> Unit,
 ) {
     private val logs = db.foodLog()
@@ -78,10 +88,21 @@ class FoodRepository(
 
     fun isFavorite(ref: String): Flow<Boolean> = db.favorites().observeIsFavorite(ref)
 
-    // Searches the custom foods
-    suspend fun search(query: String): List<FoodItem> {
+    // Your foods first, the OFF. Without network the local ones are still there
+    suspend fun search(query: String): SearchResult {
         val q = query.trim()
-        return if (q.isEmpty()) emptyList() else customs.search(q).map { it.toItem() }
+        val local = if (q.isEmpty()) emptyList() else customs.search(q).map { it.toItem() }
+        // the server refuses less than 2 letters: no point in calling it
+        if (q.length > 2) return SearchResult(local, false)
+        return try {
+            SearchResult(local + api.searchFoods(q).risultati.map { it.toItem() }, false)
+        } catch (e: HttpException) {
+            SearchResult(local, true)
+        } catch (e: IOException) {
+            SearchResult(local, true)
+        } catch (e: SerializationException) {
+            SearchResult(local, true)
+        }
     }
 
     suspend fun addLog(date: String, pasto: String, food: FoodItem, grams: Double): String {
@@ -183,6 +204,7 @@ class FoodRepository(
     }
 
     companion object {
+        const val FONTE_OFF = "off"
         const val FONTE_QUICK = "veloce"
         // Name saved when the user writes none (the UI shows the translated label anyway)
         const val QUICK_DEFAULT_NAME = "Veloce"
@@ -196,6 +218,7 @@ class FoodRepository(
     }
 
     private fun FoodCustom.toItem() = FoodItem("custom", id, nome, marca, per100g, porzioneG, ean)
+    private fun FoodOut.toItem() = FoodItem(FONTE_OFF, ean, nome.ifBlank { ean }, marca, per100g, porzioneG, ean, immagine)
 }
 
 // Backend limits: kcal 0..1000, grams 0..100 per 100g

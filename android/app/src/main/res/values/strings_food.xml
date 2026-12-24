@@ -22,7 +22,7 @@
     <string name="food_missing_title">Food unavailable</string>
     <string name="food_recent">Recent</string>
     <string name="food_recent_empty">Nothing recent yet</string>
-    <string name="food_search_hint">Search your foods</string>
+    <string name="food_search_hint">Search foods</string>
     <string name="food_search_none_body">Try with a simpler name or create the food.</string>
     <string name="food_search_none_title">No results</string>
     <string name="kcal_desc">%1$s kcal eaten</string>
@@ -69,4 +69,6 @@
     <string name="diary_week">Last 7 days</string>
     <string name="water_other">Other</string>
     <string name="water_custom_title">How much water?</string>
+    <string name="food_search_offline">Online search is not available right now: showing only your foods.</string>
+    <string name="off_attribution">Food data © Open Food Facts contributors, ODbL license.</string>
 </resources>

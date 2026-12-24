@@ -41,8 +41,10 @@ import com.alessio.forza.ui.components.EmptyState
 import com.alessio.forza.ui.components.ForzaTopBar
 import com.alessio.forza.ui.components.LoadingBox
 import com.alessio.forza.ui.components.Chip
+import com.alessio.forza.ui.components.InfoBanner
 import com.alessio.forza.ui.components.ListGroup
 import com.alessio.forza.ui.components.ListRow
+import com.alessio.forza.ui.components.MetaText
 import com.alessio.forza.ui.components.SecondaryButton
 import com.alessio.forza.ui.fmtInt
 import com.alessio.forza.ui.forzaViewModel
@@ -57,7 +59,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-data class SearchUi(val query: String = "", val loading: Boolean = false, val results: List<FoodItem>? = null)
+data class SearchUi(val query: String = "", val loading: Boolean = false, val results: List<FoodItem>? = null,
+    val remoteFailed: Boolean = false,)
 
 class AddFoodViewModel(private val c: AppContainer) : ViewModel() {
     val recent = c.foods.recent.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
@@ -76,7 +79,7 @@ class AddFoodViewModel(private val c: AppContainer) : ViewModel() {
             delay(300) // debounce: no search on every key
             search.value = search.value.copy(loading = true)
             val r = c.foods.search(q)
-            search.value = search.value.copy(loading = false, results = r)
+            search.value = search.value.copy(loading = false, results = r, remoteFailed = r.remoteFailed)
         }
     }
 }
@@ -109,12 +112,15 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
                 icon = ForzaIcons.Bolt, modifier = Modifier.weight(1f))
         }
         if (search.query.isNotBlank()) {
+            if (search.remoteFailed && !search.loading) {
+                InfoBanner(stringResource(R.string.food_search_offline), Modifier.padding(horizontal = 16.dp).padding(bottom = 8.dp))
+            }
             when {
                 search.loading && search.results == null -> LoadingBox()
                 search.results.isNullOrEmpty() && !search.loading -> EmptyState(ForzaIcons.Search,
                     stringResource(R.string.food_search_none_title), stringResource(R.string.food_search_none_body),
                     action = stringResource(R.string.food_custom_new), onAction = { nav.navigate(Routes.customFood(date, meal)) })
-                else -> FoodList(search.results.orEmpty(), pick)
+                else -> FoodList(search.results.orEmpty(), pick, footer = stringResource(R.string.off_attribution))
             }
         } else {
             Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -144,7 +150,8 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
 }
 
 @Composable
-private fun FoodList(items: List<FoodItem>, onPick: (FoodItem) -> Unit, onDelete: ((FoodItem) -> Unit)? = null) {
+private fun FoodList(items: List<FoodItem>, onPick: (FoodItem) -> Unit, onDelete: ((FoodItem) -> Unit)? = null,
+                     footer: String? = null) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item {
             Spacer(Modifier.height(4.dp))
@@ -165,6 +172,8 @@ private fun FoodList(items: List<FoodItem>, onPick: (FoodItem) -> Unit, onDelete
                     )
                 }
             }
+            // OFF data is OBdL: whoever shows it must say where it comes from
+            footer?.let { MetaText(it, Modifier.padding(top = 12.dp)) }
             Spacer(Modifier.height(24.dp))
         }
     }

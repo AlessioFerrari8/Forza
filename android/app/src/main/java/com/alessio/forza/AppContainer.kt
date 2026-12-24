@@ -57,7 +57,7 @@ class AppContainer(private val app: Application) {
 
     val exercises = ExerciseRepository(db, { app.assets.open("exercises-seed.json").bufferedReader().use { it.readText() } }, onChange)
     val workouts = WorkoutRepository(db, exercises, onChange)
-    val foods = FoodRepository(db, onChange)
+    val foods = FoodRepository(db, api, onChange)
     val body = BodyRepository(db, onChange)
     val steps = StepsRepository(db, ::ownerId, onChange)
     // Food picked in the search, waiting for a portion: passed between screens without serializing it in the route
