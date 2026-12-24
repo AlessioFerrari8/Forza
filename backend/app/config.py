@@ -21,6 +21,11 @@ class Settings(BaseSettings):
     # in production there is no /docs page
     env: Literal["development", "production"] = "development"
     database_url: str = "sqlite:///./forza.db"
+    
+    # requests per client IP on /v1/foods, in a sliding window
+    rate_limit_enabled: bool = True
+    rate_limit_lookup_requests: int = Field(60, ge = 1)
+    rate_limit_lookup_window_s: int = Field(60, ge = 1)
 
     # OFF - Open Food Facts
     off_base_url: str = "https://world.openfoodfacts.org"

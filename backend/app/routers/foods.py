@@ -2,15 +2,18 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Path, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, Request, status
 
 from backend.app.db import DB
 from app.schemas.foods import FoodOut, FoodSearchOut
 from app.services.off import OffUnavailable
+from backend.app.ratelimit import lookup_rate_limit
 
-router = APIRouter(prefix = "/foods", tags = ["foods"])
+# every call can reach OFF: the limit protects both OFF and the server
+router = APIRouter(prefix = "/foods", tags = ["foods"], dependencies = [Depends(lookup_rate_limit)])
 
-_ERRORS = { 502: { "description": "Open Food Facts not reachable: the app offers to create the food"}}
+_ERRORS = { 429: { "description": "Too many requests" },
+            502: { "description": "Open Food Facts not reachable: the app offers to create the food"}}
 
 
 def _off_down() -> HTTPException:
