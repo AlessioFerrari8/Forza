@@ -17,9 +17,9 @@ Ever dreamed about an app that contains everything for your training, in just on
 
 ## Screenshots
 <p align="center">
-  <img src="public/Train.jpeg" alt="Train tab with weekly stats" width="250">
-  <img src="public/Session.jpeg" alt="Workout session" width="250">
-  <img src="public/RestTimer.jpeg" alt="Rest timer" width="250">
+  <img src="public/Train.jpg" alt="Train tab with weekly stats" width="250">
+  <img src="public/Session.jpg" alt="Workout session" width="250">
+  <img src="public/RestTimer.jpg" alt="Rest timer" width="250">
 </p>
 
 ## Installation
