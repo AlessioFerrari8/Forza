@@ -30,6 +30,13 @@ data class FoodItem(
     val immagine: String? = null,
 )
 
+sealed interface LookupResult {
+    data class Found(val food: FoodItem) : LookupResult
+    data object NotFound : LookupResult
+    // No network or OFF down (502): the app still offers to create your own food
+    data object Unavailable : LookupResult
+}
+
 
 // remoteFailed: the server didn't answer, the list has only your foods
 data class SearchResult(val items: List<FoodItem>, val remoteFailed: Boolean)
@@ -87,6 +94,21 @@ class FoodRepository(
     }
 
     fun isFavorite(ref: String): Flow<Boolean> = db.favorites().observeIsFavorite(ref)
+
+    // Your own foods win: a product you created after a failed scan is found also without network
+    suspend fun lookupBarcode(ean: String): LookupResult {
+        require(EAN_RE.matches(ean))
+        customs.byEan(ean)?.let { return LookupResult.Found(it.toItem()) }
+        return try {
+            LookupResult.Found(api.barcode(ean).toItem())
+        } catch (e: HttpException) {
+            if (e.code() == 404) LookupResult.NotFound else LookupResult.Unavailable
+        } catch (e: IOException) {
+            LookupResult.Unavailable
+        } catch (e: SerializationException) {
+            LookupResult.Unavailable
+        }
+    }
 
     // Your foods first, the OFF. Without network the local ones are still there
     suspend fun search(query: String): SearchResult {
