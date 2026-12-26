@@ -81,4 +81,6 @@
     <string name="bmi_over">overweight</string>
     <string name="bmi_obese">obese</string>
     <string name="weight_note">Note (optional)</string>
+    <string name="hc_title" translatable="false">Health Connect</string>
+    <string name="hc_rationale">Forza only reads your daily step count, to show it next to your goal. It writes nothing and reads no other health data.</string>
 </resources>

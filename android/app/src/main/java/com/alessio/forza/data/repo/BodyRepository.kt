@@ -67,8 +67,24 @@ class StepsRepository(
         onChange()
     }
 
+    // Days read from the Health Connect. Same id for day and source: importing again updates, never doubles
+    suspend fun importDaily(values: Map<String, Long>) {
+        var changed = false
+        for ((date, v) in values) {
+            val id = Ids.stepsDayId(userId(), date, ORIGIN_HEALTH_CONNECT)
+            val value = v.coerceIn(0, 200_000).toInt()
+            val existing = db.stepsDay().get(id)
+            if (existing != null && existing.deletedAt == null && existing.passi == value) continue
+            db.stepsDay().upsert(listOf(StepsDay(id, now(), data = date, origine = ORIGIN_HEALTH_CONNECT, passi = value,
+                dirty = true)))
+        }
+        // nothing new: no sync to request
+        if (changed) onChange()
+    }
+
     companion object {
         const val ORIGIN_MANUAL = "manuale"
+        const val ORIGIN_HEALTH_CONNECT = "health_connect"
     }
 }
 

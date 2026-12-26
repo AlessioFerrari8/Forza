@@ -39,7 +39,13 @@ class LocalPrefs(context: Context) {
         _useLb.value = v
     }
 
+    // true after the first permission given: from then on Today reads the steps silently
+    var healthConnectEnabled: Boolean
+        get() = p.getBoolean(K_HC, false)
+        set(v) = p.edit { putBoolean(K_HC, v) }
+
     private companion object {
+        const val K_HC = "health_connect"
         const val K_LOCAL_ID = "local_id"
         const val K_USE_LB = "use_lb"
     }
@@ -60,6 +66,7 @@ class AppContainer(private val app: Application) {
     val foods = FoodRepository(db, api, onChange)
     val body = BodyRepository(db, onChange)
     val steps = StepsRepository(db, ::ownerId, onChange)
+    val healthConnect = HealthConnectSteps(app)
     // Food picked in the search, waiting for a portion: passed between screens without serializing it in the route
     val selectedFood = MutableStateFlow<FoodItem?>(null)
 

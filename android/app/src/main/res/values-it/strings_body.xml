@@ -80,4 +80,5 @@
     <string name="bmi_over">sovrappeso</string>
     <string name="bmi_obese">obesità</string>
     <string name="weight_note">Nota (facoltativa)</string>
+    <string name="hc_rationale">Forza legge solo il numero di passi di ogni giorno, per mostrarlo accanto al tuo obiettivo. Non scrive niente e non legge altri dati di salute.</string>
 </resources>
