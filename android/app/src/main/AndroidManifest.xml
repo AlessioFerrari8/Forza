@@ -3,10 +3,14 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Exact rest timer. If denied (Android 14+) an inexact alarm is used -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- without camera permission the app still installs and works: the code can also be typed by hand -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
 
     <application
         android:name=".ForzaApp"

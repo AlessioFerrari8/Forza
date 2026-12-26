@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
+    <string name="scan_again">Scan again</string>
+    <string name="scan_hint">Frame the barcode inside the band.</string>
+    <string name="scan_looking">Looking up %1$s..</string>
+    <string name="scan_manual">Barcode</string>
+    <string name="scan_not_found">Product %1$s is not on Open Food Facts</string>
+    <string name="scan_permission_body">The camera is needed to read barcodes. You can always type the code instead.</string>
+    <string name="scan_permission_cta">Allow camera</string>
+    <string name="scan_permission_denied">Permission denied: turn it on in the system settings, or type the code.</string>
+    <string name="scan_title">Scan</string>
+    <string name="scan_torch_off">Torch off</string>
+    <string name="scan_torch_on">Torch</string>
+    <string name="scan_unavailable">Open Food Facts can\'t be reached right now. Try again or create the food.</string>
+    <string name="scan_viewfinder_desc">Camera preview for scanning</string>
+</resources>

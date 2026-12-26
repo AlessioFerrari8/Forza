@@ -48,11 +48,11 @@ class CustomFoodViewModel(private val c: AppContainer) : ViewModel() {
 }
 
 @Composable
-fun CustomFoodScreen(nav: NavHostController, date: String, meal: String) {
+fun CustomFoodScreen(nav: NavHostController, date: String, meal: String, ean: String? = null) {
     val vm = forzaViewModel { CustomFoodViewModel(it) }
     var nome by rememberSaveable { mutableStateOf("") }
     var marca by rememberSaveable { mutableStateOf("") }
-    var code by rememberSaveable { mutableStateOf("") }
+    var code by rememberSaveable { mutableStateOf(ean.orEmpty()) }
     val values = rememberSaveable(saver = listSaver(
         save = { it.toList() }, restore = { mutableStateListOf(*it.toTypedArray()) },
     )) { mutableStateListOf("", "", "", "", "", "", "", "") }

@@ -100,6 +100,10 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
         OutlinedTextField(
             search.query, { vm.onQuery(it.take(100)) }, singleLine = true,
             leadingIcon = { Icon(ForzaIcons.Search, null) },
+            trailingIcon = { IconButton(onClick = { nav.navigate(Routes.scan(date, meal)) }) {
+                Icon(ForzaIcons.Barcode, stringResource(R.string.scan_title))
+                }
+            },
             placeholder = { Text(stringResource(R.string.food_search_hint)) },
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
             shape = ControlShape, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),

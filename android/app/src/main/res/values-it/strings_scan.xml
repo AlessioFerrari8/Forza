@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
+    <string name="scan_again">Scansiona ancora</string>
+    <string name="scan_hint">Inquadra il codice a barre dentro la fascia.</string>
+    <string name="scan_looking">Cerco %1$s..</string>
+    <string name="scan_manual">Codice a barre</string>
+    <string name="scan_not_found">Il prodotto %1$s non è su Open Food Facts</string>
+    <string name="scan_permission_body">Serve la fotocamera per leggere i codici a barre. Puoi sempre scrivere il codice a mano.</string>
+    <string name="scan_permission_cta">Consenti fotocamera</string>
+    <string name="scan_permission_denied">Permesso negato: abilitalo dalle impostazioni di sistema o scrivi il codice.</string>
+    <string name="scan_title">Scansiona</string>
+    <string name="scan_torch_off">Spegni torcia</string>
+    <string name="scan_torch_on">Torcia</string>
+    <string name="scan_unavailable">Open Food Facts ora non è raggiungibile. Riprova o crea l\'alimento.</string>
+    <string name="scan_viewfinder_desc">Anteprima della fotocamera per la scansione</string>
+</resources>
