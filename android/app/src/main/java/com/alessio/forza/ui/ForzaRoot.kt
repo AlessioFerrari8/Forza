@@ -37,6 +37,8 @@ import com.alessio.forza.ui.food.GoalsScreen
 import com.alessio.forza.ui.food.CustomFoodScreen
 import com.alessio.forza.ui.food.PortionScreen
 import com.alessio.forza.ui.food.QuickFoodScreen
+import com.alessio.forza.ui.food.RecipeEditorScreen
+import com.alessio.forza.ui.food.RecipesScreen
 import com.alessio.forza.ui.food.QuickFoodViewModel
 import com.alessio.forza.ui.food.ScannerScreen
 import com.alessio.forza.ui.settings.SettingsScreen
@@ -64,6 +66,10 @@ object Routes {
     const val STEPS = "steps"
     const val GOALS = "goals"
     const val SETTINGS = "settings"
+    const val RECIPES = "recipes"
+
+    // In place of the date in the food routes: the food goes to a recipe (its id is in the meal), not the diary
+    const val RECIPE_MODE = "recipe"
     const val NEW_EXERCISE = "exercise/new"
 
     // mode: browse | routine | workout; target: routine or workoutId
@@ -72,6 +78,8 @@ object Routes {
     fun routine(id: String) = "routine/$id"
     fun workout(id: String) = "workout/$id"
     fun addFood(date: String, meal: String) = "food/add/$date/$meal"
+    fun recipe(id: String) = "recipe/$id"
+    fun addIngredient(recipeId: String) = addFood(RECIPE_MODE, recipeId)
     // ean: prefilled when the scanner didn't find the product
     fun customFood(date: String, meal: String, ean: String = "-") = "food/custom/$date/$meal/$ean"
     fun scan(date: String, meal: String) = "food/scan/$date/$meal"
@@ -149,6 +157,8 @@ private fun MainNav() {
                 QuickFoodScreen(nav, e.arguments?.getString("date").orEmpty(), e.arguments?.getString("meal").orEmpty(),
                     e.arguments?.getString("log")?.takeIf { it != "-" })
             }
+            composable(Routes.RECIPES) { RecipesScreen(nav) }
+            composable("recipe/{id}") { e -> RecipeEditorScreen(nav, e.arguments?.getString("id").orEmpty()) }
             composable(Routes.BODY) { BodyScreen(nav) }
             composable(Routes.WEIGHT) { WeightScreen(nav) }
             composable(Routes.MEASURES) { MeasurementScreen(nav) }

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
+    <string name="recipe_add_ingredient">Aggiungi ingrediente</string>
+    <string name="recipe_cooked_hint">Vuoto = somma degli ingredienti crudi (%1$s g)</string>
+    <string name="recipe_cooked_weight">Peso da cotto (facoltativo)</string>
+    <string name="recipe_delete_body">I pasti già nel diario restano come sono.</string>
+    <string name="recipe_delete_q">Eliminare la ricetta?</string>
+    <string name="recipe_ingredients">Ingredienti</string>
+    <string name="recipe_new">Nuova ricetta</string>
+    <string name="recipe_no_ingredients">Nessun ingrediente</string>
+    <string name="recipe_per_portion">A porzione (%1$s g)</string>
+    <string name="recipe_portions">Porzioni</string>
+    <string name="recipes_empty_body">Metti insieme gli ingredienti una volta, poi aggiungi la ricetta al diario a porzioni.</string>
+    <string name="recipes_empty_title">Nessuna ricetta</string>
+    <string name="recipes_title">Ricette</string>
+    <plurals name="recipe_line">
+        <item quantity="one">%1$d porzione · %2$s kcal</item>
+        <item quantity="many">%1$d porzioni · %2$s kcal l\'una</item>
+        <item quantity="other">%1$d porzioni · %2$s kcal l\'una</item>
+    </plurals>
+</resources>

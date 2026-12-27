@@ -37,6 +37,7 @@ import com.alessio.forza.data.db.Per100g
 import com.alessio.forza.data.repo.FoodItem
 import com.alessio.forza.data.repo.Totals
 import com.alessio.forza.ui.Labels
+import com.alessio.forza.ui.Routes
 import com.alessio.forza.ui.components.Chip
 import com.alessio.forza.ui.components.EmptyState
 import com.alessio.forza.ui.components.ForzaCard
@@ -59,7 +60,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class PortionViewModel(private val c: AppContainer, private val logId: String?) : ViewModel() {
+class PortionViewModel(private val c: AppContainer, private val logId: String?, private val recipeId: String?) : ViewModel() {
     val food = MutableStateFlow(c.selectedFood.value)
     val log = MutableStateFlow<FoodLog?>(null)
     val ready = MutableStateFlow(logId == null)
@@ -83,7 +84,12 @@ class PortionViewModel(private val c: AppContainer, private val logId: String?) 
     fun save(date: String, meal: String, grams: Double, then: () -> Unit) = viewModelScope.launch {
         val l = log.value
         val f = food.value ?: return@launch
-        if (l != null) c.foods.updateLog(l.id, grams, meal) else c.foods.addLog(date, meal, f, grams)
+        when {
+            recipeId != null -> c.recipes.addIngredient(recipeId, f, grams)
+            l != null -> c.foods.updateLog(l.id, grams, meal)
+            else -> c.foods.addLog(date, meal, f, grams)
+        }
+
         then()
     }
 
@@ -92,7 +98,8 @@ class PortionViewModel(private val c: AppContainer, private val logId: String?) 
 
 @Composable
 fun PortionScreen(nav: NavHostController, date: String, meal: String, logId: String?) {
-    val vm = forzaViewModel(key = "portion-${logId ?: "new"}") { PortionViewModel(it, logId) }
+    val recipeId = meal.takeIf { date == Routes.RECIPE_MODE }
+    val vm = forzaViewModel(key = "portion-${logId ?: "new"}") { PortionViewModel(it, logId, recipeId) }
     val food by vm.food.collectAsStateWithLifecycle()
     val log by vm.log.collectAsStateWithLifecycle()
     val ready by vm.ready.collectAsStateWithLifecycle()
@@ -142,16 +149,22 @@ fun PortionScreen(nav: NavHostController, date: String, meal: String, logId: Str
                 }
                 listOf(50.0, 100.0, 150.0).forEach { v -> Chip("${fmtInt(v)} g", g == v, { grams = fmtInt(v) }) }
             }
-            SectionLabel(stringResource(R.string.meal_label))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Labels.MEALS.forEach { m -> Chip(stringResource(Labels.meal(m)), mealSel == m, { mealSel = m }) }
+            if (recipeId == null) {
+                SectionLabel(stringResource(R.string.meal_label))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Labels.MEALS.forEach { m -> Chip(stringResource(Labels.meal(m)), mealSel == m, { mealSel = m }) }
+                }
             }
             SectionLabel(stringResource(R.string.nutrition_title))
             NutritionTable(f.per100g, if (valid) g else null)
             Spacer(Modifier.height(16.dp))
-            PrimaryButton(stringResource(if (log != null) R.string.action_save else R.string.food_add_cta), {
+            PrimaryButton(stringResource(when {
+                log != null -> R.string.action_save
+                recipeId != null -> R.string.recipe_add_ingredient
+                else -> R.string.food_add_cta
+            }), {
                 vm.save(date, mealSel, g!!) {
-                    // New log: back to before the search (diary); edit: back one
+                    // New log: back to before the search (diary or recipe); edit: back one
                     if (logId != null || !nav.popBackStack("food/add/{date}/{meal}", inclusive = true)) nav.popBackStack()
                 }
             },

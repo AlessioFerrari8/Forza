@@ -35,6 +35,7 @@ import androidx.navigation.NavHostController
 import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.data.repo.FoodItem
+import com.alessio.forza.data.repo.FoodRepository
 import com.alessio.forza.ui.Labels
 import com.alessio.forza.ui.Routes
 import com.alessio.forza.ui.components.EmptyState
@@ -91,12 +92,15 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val customs by vm.customs.collectAsStateWithLifecycle()
     val search by vm.search.collectAsStateWithLifecycle()
+    val recipeMode = date == Routes.RECIPE_MODE
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var toDelete by remember { mutableStateOf<FoodItem?>(null) }
     val pick: (FoodItem) -> Unit = { vm.select(it); nav.navigate(Routes.portion(date, meal, )) }
 
     Column(Modifier.fillMaxSize().imePadding()) {
-        ForzaTopBar(stringResource(R.string.food_add_to, stringResource(Labels.meal(meal))), onBack = { nav.popBackStack() })
+        val title = if (recipeMode) stringResource(R.string.recipe_add_ingredient)
+            else stringResource(R.string.food_add_to, stringResource(Labels.meal(meal)))
+        ForzaTopBar(title, onBack = { nav.popBackStack() })
         OutlinedTextField(
             search.query, { vm.onQuery(it.take(100)) }, singleLine = true,
             leadingIcon = { Icon(ForzaIcons.Search, null) },
@@ -111,9 +115,12 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
             SecondaryButton(stringResource(R.string.food_custom_new), { nav.navigate(Routes.customFood(date, meal)) },
                 icon = ForzaIcons.Plus, modifier = Modifier.weight(1f))
-            Spacer(Modifier.width(8.dp))
-            SecondaryButton(stringResource(R.string.quick_title), { nav.navigate(Routes.quickFood(date, meal)) },
-                icon = ForzaIcons.Bolt, modifier = Modifier.weight(1f))
+            // a quick entry has only kcal: it makes no sense as an ingredient
+            if (!recipeMode) {
+                Spacer(Modifier.width(8.dp))
+                SecondaryButton(stringResource(R.string.quick_title), { nav.navigate(Routes.quickFood(date, meal)) },
+                    icon = ForzaIcons.Bolt, modifier = Modifier.weight(1f))
+            }
         }
         if (search.query.isNotBlank()) {
             if (search.remoteFailed && !search.loading) {
@@ -133,7 +140,9 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
                 Chip(stringResource(R.string.food_mine), tab == 2, { tab = 2 })
             }
             Spacer(Modifier.height(8.dp))
-            val list = when (tab) { 0 -> recent; 1 -> favorites; else -> customs }
+            val all = when (tab) { 0 -> recent; 1 -> favorites; else -> customs }
+            // no recipes inside recipes
+            val list = if (recipeMode) all?.filter { it.fonte != FoodRepository.FONTE_RECIPE } else all
             when {
                 list == null -> LoadingBox()
                 list.isEmpty() -> EmptyState(

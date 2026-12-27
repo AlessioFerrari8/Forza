@@ -107,6 +107,7 @@ fun DiaryScreen(nav: NavHostController) {
     val list = logs
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         PageTitle(stringResource(R.string.tab_food)) {
+            IconButton(onClick = { nav.navigate(Routes.RECIPES) }) { Icon(ForzaIcons.Recipe, stringResource(R.string.recipes_title)) }
             IconButton(onClick = { nav.navigate(Routes.GOALS) }) { Icon(ForzaIcons.Flame, stringResource(R.string.goals_title)) }
         }
         DateSwitcher(date, vm::shift)

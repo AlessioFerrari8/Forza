@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="recipe_add_ingredient">Add ingredient</string>
+    <string name="recipe_cooked_hint">Empty = sum of the raw ingredients (%1$s g)</string>
+    <string name="recipe_cooked_weight">Cooked weight (optional)</string>
+    <string name="recipe_delete_body">Meals already in the diary stay as they are.</string>
+    <string name="recipe_delete_q">Delete this recipe?</string>
+    <string name="recipe_ingredients">Ingredients</string>
+    <string name="recipe_new">New recipe</string>
+    <string name="recipe_no_ingredients">No ingredients</string>
+    <string name="recipe_per_portion">Per portion (%1$s g)</string>
+    <string name="recipe_portions">Portions</string>
+    <string name="recipes_empty_body">Put the ingredients together once, then log the recipe by portion.</string>
+    <string name="recipes_empty_title">No recipes</string>
+    <string name="recipes_title">Recipes</string>
+    <plurals name="recipe_line">
+        <item quantity="one">%1$d portion · %2$s kcal</item>
+        <item quantity="other">%1$d portions · %2$s kcal each</item>
+    </plurals>
+</resources>
