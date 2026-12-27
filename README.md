@@ -19,7 +19,7 @@ Ever dreamed about an app that contains everything for your training, in just on
 - Automatic steps: read from Health Connect, or typed by hand; last 14 days, 7-day average and days at goal
 - Body e steps: weight log with chart, 7/30-day delta, WHO BMI once height is set, goal delta, notes, 14 measuraments with previous-entry delta (for people that practice gym for competitions, or wants to track precisely their improvments) and manual steps (Today card, 14 days, 7-day average, goal days)
 - Units and language: switch `kg`/`lb`, follows the device language (IT/EN)
-- Completely offline: all data stored on your device
+- Offline-first: everything you log stays on your device. Only food search and barcode lookup need internet
 
 ## Screenshots
 <p align="center">
@@ -44,7 +44,7 @@ If you already have v0.4, install it over the old one: your data stays
 
 ## Permissions
 - Camera: only to scan barcodes
-- Health Connect: only to ready your daily steps
+- Health Connect: only to read your daily steps
 - Notifications: for the rest timer
 
 ## Backend
