@@ -12,6 +12,7 @@ import com.alessio.forza.data.repo.BodyRepository
 import com.alessio.forza.data.repo.ExerciseRepository
 import com.alessio.forza.data.repo.FoodItem
 import com.alessio.forza.data.repo.FoodRepository
+import com.alessio.forza.data.repo.RecipeRepository
 import com.alessio.forza.data.repo.ProfileRepository
 import com.alessio.forza.data.repo.StepsRepository
 import com.alessio.forza.data.repo.WorkoutRepository

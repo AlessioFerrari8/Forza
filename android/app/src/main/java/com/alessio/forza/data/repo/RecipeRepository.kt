@@ -24,7 +24,7 @@ data class RecipeSummary(val recipe: Recipe, val ingredients: List<RecipeIngredi
     val per100g: Per100g = if (weightG > 0) totals.scaled(100.0 / weightG).toPer100g() else Per100g()
 
     fun toItem() = FoodItem(FoodRepository.FONTE_RECIPE, recipe.id, recipe.nome, null, per100g.sanitized(), portionG.takeIf { it > 0 })
-
+}
     fun Totals.scaled(f: Double) = Totals(kcal * f, proteine * f, carbo * f, grassi * f, zuccheri * f, saturi * f, fibre * f, sale * f)
 
     fun Totals.toPer100g() = Per100g(kcal = kcal, proteine = proteine, carbo = carbo, grassi = grassi, zuccheri = zuccheri, saturi = saturi,
@@ -105,4 +105,3 @@ data class RecipeSummary(val recipe: Recipe, val ingredients: List<RecipeIngredi
             const val MAX_WEIGHT_G = 5000.0
         }
     }
-}
