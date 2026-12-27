@@ -1,0 +1,59 @@
+{
+  "hits": [
+    {
+      "brands": [
+        "Nutella",
+        "Ferrero"
+      ],
+      "code": "3017620422003",
+      "image_front_url": "https://images.openfoodfacts.org/images/products/301/762/042/2003/front_it.633.400.jpg",
+      "nutriments": {
+        "energy-kcal_100g": 539,
+        "proteins_100g": 6.3,
+        "carbohydrates_100g": 57.5,
+        "sugars_100g": 56.3,
+        "fat_100g": 30.9,
+        "saturated-fat_100g": 10.6,
+        "salt_100g": 0.107
+      },
+      "product_name": "Nutella",
+      "product_name_it": "Nutella crema spalmabile",
+      "serving_quantity": 15,
+      "serving_quantity_unit": "g"
+    },
+    {
+      "brands": [
+        "Ferrero"
+      ],
+      "code": "8000500310427",
+      "nutriments": {
+        "energy-kcal_100g": 571,
+        "proteins_100g": 7.8,
+        "carbohydrates_100g": 54.4,
+        "sugars_100g": 41.2,
+        "fat_100g": 34.5,
+        "saturated-fat_100g": 9.6,
+        "salt_100g": 0.25
+      },
+      "product_name": "Nutella B-ready",
+      "serving_quantity": 22,
+      "serving_quantity_unit": "g"
+    },
+    {
+      "code": "",
+      "nutriments": {},
+      "product_name": "senza codice"
+    }
+  ],
+  "aggregations": null,
+  "facets": {},
+  "charts": {},
+  "page": 1,
+  "page_size": 20,
+  "page_count": 1,
+  "took": 11,
+  "timed_out": false,
+  "count": 3,
+  "is_count_exact": true,
+  "warnings": null
+}

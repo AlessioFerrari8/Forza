@@ -1,0 +1,12 @@
+{
+  "code": "0000000000017",
+  "product": {
+    "code": "0000000000017",
+    "nutriments": {},
+    "product_name": "",
+    "serving_quantity": "1",
+    "serving_quantity_unit": "piece"
+  },
+  "status": 1,
+  "status_verbose": "product found"
+}

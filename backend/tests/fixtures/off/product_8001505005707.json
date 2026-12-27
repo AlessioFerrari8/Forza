@@ -1,0 +1,24 @@
+{
+  "code": "8001505005707",
+  "product": {
+    "brands": "Mulino Bianco",
+    "code": "8001505005707",
+    "image_url": "https://images.openfoodfacts.org/images/products/800/150/500/5707/front_it.12.400.jpg",
+    "nutriments": {
+      "carbohydrates_100g": "68",
+      "energy-kj_100g": 2017,
+      "energy_100g": 2017,
+      "energy_unit": "kJ",
+      "fat_100g": 20,
+      "fiber_100g": 3.5,
+      "proteins_100g": 7.4,
+      "saturated-fat_100g": 2.1,
+      "sodium_100g": 0.2,
+      "sugars_100g": 24
+    },
+    "product_name": "Pan di Stelle",
+    "serving_size": "3 biscotti (28 g)"
+  },
+  "status": 1,
+  "status_verbose": "product found"
+}
