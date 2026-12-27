@@ -65,6 +65,7 @@ class AppContainer(private val app: Application) {
     val exercises = ExerciseRepository(db, { app.assets.open("exercises-seed.json").bufferedReader().use { it.readText() } }, onChange)
     val workouts = WorkoutRepository(db, exercises, onChange)
     val foods = FoodRepository(db, api, onChange)
+    val recipes = RecipeRepository(db, onChange)
     val body = BodyRepository(db, onChange)
     val steps = StepsRepository(db, ::ownerId, onChange)
     val healthConnect = HealthConnectSteps(app)

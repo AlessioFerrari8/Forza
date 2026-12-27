@@ -228,6 +228,7 @@ class FoodRepository(
     companion object {
         const val FONTE_OFF = "off"
         const val FONTE_QUICK = "veloce"
+        const val FONTE_RECIPE = "ricetta"
         // Name saved when the user writes none (the UI shows the translated label anyway)
         const val QUICK_DEFAULT_NAME = "Veloce"
         const val QUICK_MAX_KCAL = 10_000.0
