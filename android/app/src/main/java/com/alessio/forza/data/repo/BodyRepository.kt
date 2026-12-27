@@ -75,6 +75,7 @@ class StepsRepository(
             val value = v.coerceIn(0, 200_000).toInt()
             val existing = db.stepsDay().get(id)
             if (existing != null && existing.deletedAt == null && existing.passi == value) continue
+            changed = true
             db.stepsDay().upsert(listOf(StepsDay(id, now(), data = date, origine = ORIGIN_HEALTH_CONNECT, passi = value,
                 dirty = true)))
         }

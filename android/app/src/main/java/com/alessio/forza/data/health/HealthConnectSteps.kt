@@ -2,10 +2,12 @@ package com.alessio.forza.data.health
 
 import android.content.Context
 import android.content.Intent
-import android.health.connect.HealthPermissions
-import android.health.connect.TimeRangeFilter
-import android.health.connect.datatypes.StepsRecord
 import androidx.core.net.toUri
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
+import androidx.health.connect.client.time.TimeRangeFilter
 import java.time.LocalDate
 import java.time.Period
 
@@ -14,7 +16,7 @@ enum class HcAvailability { AVAILABLE, NEEDS_UPDATE, UNAVAILABLE }
 
 // Reads steps from Health Connect: read only, nothing else than StepsRecord, summed per local day
 class HealthConnectSteps(private val context: Context) {
-    val permissions: Set<String> = setOf(HealthPermissions.getReadPermission(StepsRecord::class))
+    val permissions: Set<String> = setOf(HealthPermission.getReadPermission(StepsRecord::class))
 
     fun availability(): HcAvailability = when (HealthConnectClient.getSdkStatus(context, PROVIDER)) {
         HealthConnectClient.SDK_AVAILABLE -> HcAvailability.AVAILABLE
@@ -31,7 +33,7 @@ class HealthConnectSteps(private val context: Context) {
     suspend fun readDaily(days: Int, today: LocalDate = LocalDate.now()): Map<String, Long> {
         val start = today.minusDays((days - 1).toLong()).atStartOfDay()
         val end = today.plusDays(1).atStartOfDay()
-        val groups = client().aggregateGroupByPeriod(AggregateGroupByPeriodRequest(metrics, setOf(
+        val groups = client().aggregateGroupByPeriod(AggregateGroupByPeriodRequest(metrics = setOf(
             StepsRecord.COUNT_TOTAL), timeRangeFilter = TimeRangeFilter.between(start, end), timeRangeSlicer = Period.ofDays(1)))
         return groups.associate { g -> g.startTime.toLocalDate().toString() to (g.result[StepsRecord.COUNT_TOTAL] ?: 0L) }
     }
