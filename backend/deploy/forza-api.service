@@ -1,7 +1,7 @@
 # systemd unit for Nest
 
 [Unit]
-Descritpion = Forza API
+Description = Forza API
 Wants = network-online.target
 After = network-online.target
 

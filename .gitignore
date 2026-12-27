@@ -14,8 +14,8 @@ htmlcov/
 !.env.example
 *.db
 *.db-journal
-*.db.wal
-*.dm-shm
+*.db-wal
+*.db-shm
 
 # Editor e OS
 .idea/
