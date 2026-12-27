@@ -38,6 +38,7 @@ import com.alessio.forza.ui.food.CustomFoodScreen
 import com.alessio.forza.ui.food.PortionScreen
 import com.alessio.forza.ui.food.QuickFoodScreen
 import com.alessio.forza.ui.food.QuickFoodViewModel
+import com.alessio.forza.ui.food.ScannerScreen
 import com.alessio.forza.ui.settings.SettingsScreen
 import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.ForzaTheme

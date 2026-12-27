@@ -1,7 +1,6 @@
 package com.alessio.forza.ui.food
 
 import android.Manifest
-import android.graphics.Camera
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
@@ -39,7 +38,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -69,6 +67,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+import android.content.pm.PackageManager
+import androidx.camera.core.Camera
+import androidx.camera.core.CameraSelector
+import androidx.camera.core.ExperimentalGetImage
+import androidx.camera.core.ImageAnalysis
+import androidx.camera.core.Preview
+import androidx.camera.lifecycle.ProcessCameraProvider
+import androidx.camera.view.PreviewView
+import com.google.mlkit.vision.barcode.BarcodeScannerOptions
+import com.google.mlkit.vision.barcode.BarcodeScanning
+import com.google.mlkit.vision.barcode.common.Barcode
+import com.google.mlkit.vision.common.InputImage
 
 sealed interface ScanState {
     data object Scanning : ScanState
@@ -102,10 +112,10 @@ fun ScannerScreen(nav: NavHostController, date: String, meal: String) {
     val state by vm.state.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     var granted by remember {
-        mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA))
+        mutableStateOf(ContextCompat.checkSelfPermission(ctx, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
     }
     var denied by rememberSaveable { mutableStateOf(false) }
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission) { ok ->
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
         granted = ok
         denied = !ok
     }
@@ -152,11 +162,20 @@ fun ScannerScreen(nav: NavHostController, date: String, meal: String) {
                         SecondaryButton(stringResource(R.string.scan_again), vm::reset, modifier = Modifier.weight(1f))
                     }
                 }
+                is ScanState.Unavailable -> {
+                    ErrorBanner(stringResource(R.string.scan_unavailable))
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PrimaryButton(stringResource(R.string.action_retry), { vm.reset(); vm.lookup(s.ean) }, modifier = Modifier.weight(1f))
+                        SecondaryButton(stringResource(R.string.food_custom_new), { nav.navigate(Routes.customFood(date, meal, s.ean)) },
+                            modifier = Modifier.weight(1f))
+                    }
+                }
                 else -> Text(stringResource(R.string.scan_hint), style = MaterialTheme.typography.bodyMedium,
                     color = LocalForzaColors.current.muted)
             }
             if (denied) {
-                Spacer(Modfieir.height(8.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(stringResource(R.string.scan_permission_denied), style = MaterialTheme.typography.bodySmall,
                     color = LocalForzaColors.current.muted)
             }
@@ -225,7 +244,7 @@ private fun CameraBarcode(onCode: (String) -> Unit) {
             } catch (_: Exception) {
                 camera = null
             }
-        }, ContextCompact.getMainExecutor(ctx))
+        }, ContextCompat.getMainExecutor(ctx))
         onDispose {
             if (future.isDone) runCatching { future.get().unbindAll() }
             scanner.close()
