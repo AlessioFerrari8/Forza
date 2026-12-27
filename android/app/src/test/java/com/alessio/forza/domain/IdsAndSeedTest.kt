@@ -39,4 +39,13 @@ class IdsAndSeedTest {
         }
     }
 
+    @Test
+    fun stepsDayIdIsStableAndDependsOnTheSource() {
+        val u = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+        assertEquals(Ids.stepsDayId(u, "2026-12-01", "manuale"), Ids.stepsDayId(u, "2026-12-01", "manuale"))
+        assertTrue(Ids.stepsDayId(u, "2026-12-01", "manuale") != Ids.stepsDayId(u, "2026-12-02", "manuale"))
+        // RFC 4122 test
+        assertEquals("886313e1-3b8a-5372-9b90-0c9aee199e5d", Ids.v5(u, "python.org"))
+    }
+
 }

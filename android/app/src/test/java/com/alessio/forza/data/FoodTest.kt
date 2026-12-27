@@ -15,6 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.RobolectricTestRunner
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 
 // Food diary: custom foods, day totals, favorites
 @RunWith(RobolectricTestRunner::class)
@@ -26,7 +27,7 @@ class FoodTest {
     @Before
     fun setUp() {
         db = memoryDb()
-        foods = FoodRepository(db) {}
+        foods = FoodRepository(db, offlineApi()) {}
     }
 
     @After
@@ -43,7 +44,7 @@ class FoodTest {
         val t = db.foodLog().observeDay("2026-12-01").first().totals()
         assertEquals(380 * 0.5 + 64 * 0.5, t.kcal, 1e-9)
         assertEquals(13 * 0.5 + 3.3 * 0.5, t.proteine, 1e-9)
-        assertEquals(listOf("Latte"), foods.search("alp").map { it.nome }) // also searches the brand
+        assertEquals(listOf("Latte"), foods.search("alp").items.map { it.nome }) // also searches the brand
         assertEquals(2, foods.recent.first().size)
     }
 
@@ -63,7 +64,49 @@ class FoodTest {
         Assert.assertTrue(foods.favorites.first().isEmpty())
     }
 
+    @Test
+    fun copyMealBringsOnlyThatMealToTheOtherDay() = runBlocking {
+        val avena = foods.createCustomFood("Avena", null, null, Per100g(kcal = 380.0, proteine = 13.0, carbo = 60.0, grassi = 7.0), null)
+        foods.addLog("2026-12-01", "colazione", avena, 50.0)
+        foods.addLog("2026-12-01", "pranzo", avena, 80.0)
+        assertEquals(1, foods.copyMeal("2026-12-01", "2026-12-02", "colazione"))
+        val copied = foods.observeDay("2026-12-02").first()
+        assertEquals(listOf("colazione"), copied.map { it.pasto })
+        assertEquals(50.0, copied.single().quantitaG, 1e-9)
+        // the original stays, and the copy has its own id
+        assertEquals(2, foods.observeDay("2026-12-01").first().size)
+        assertEquals(0, foods.copyMeal("2026-12-01", "2026-12-02", "cena"))
+    }
 
+    @Test
+    fun deletingACustomFoodKeepsWhatWasAlreadyLogged() = runBlocking {
+        val avena = foods.createCustomFood("Avena", null, null, Per100g(kcal = 380.0, proteine = 13.0, carbo = 60.0, grassi = 7.0), null)
+        foods.addLog("2026-12-01", "colazione", avena, 50.0)
+        foods.deleteCustomFood(avena.ref)
+        assertTrue(foods.customFoods.first().isEmpty())
+        assertTrue(foods.search("avena").items.isEmpty())
+        // the log holds its own copy of the nutrition values
+        assertEquals(190.0, foods.observeDay("2026-12-01").first().totals().kcal, 1e-9)
+    }
 
-
+    @Test
+    fun kcalPerDayFillsTheEmptyDaysWithZero() = runBlocking {
+        val avena = foods.createCustomFood(
+            "Avena",
+            null,
+            null,
+            Per100g(kcal = 380.0, proteine = 13.0, carbo = 60.0, grassi = 7.0),
+            null
+        )
+        foods.addLog("2026-12-07", "colazione", avena, 50.0)
+        foods.addLog("2026-12-07", "pranzo", avena, 100.0)
+        foods.addLog("2026-12-09", "cena", avena, 25.0)
+        foods.addLog("2026-11-30", "cena", avena, 100.0) // outside the window
+        val week = foods.kcalPerDay(java.time.LocalDate.of(2026, 12, 9), 7).first()
+        assertEquals(7, week.size)
+        val byDay = week.associate { it.first.toString() to it.second }
+        assertEquals(570.0, byDay.getValue("2026-12-07"), 1e-9)
+        assertEquals(0.0, byDay.getValue("2026-12-08"), 1e-9)
+        assertEquals(95.0, byDay.getValue("2026-12-09"), 1e-9)
+    }
 }
