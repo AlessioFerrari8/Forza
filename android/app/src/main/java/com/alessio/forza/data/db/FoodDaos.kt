@@ -76,3 +76,30 @@ interface FavoriteFoodDao {
     @Query("DELETE FROM favorite_food WHERE ref = :ref")
     suspend fun delete(ref: String)
 }
+
+@Dao
+interface RecipeDao {
+    @Query("SELECT * FROM recipe WHERE deletedAt IS NULL ORDER BY nome COLLATE NOCASE")
+    fun observeAll(): Flow<List<Recipe>>
+
+    @Query("SELECT * FROM recipe WHERE id = :id")
+    suspend fun get(id: String): Recipe?
+
+    @Upsert
+    suspend fun upsert(items: List<Recipe>)
+}
+
+@Dao
+interface RecipeIngredientDao {
+    @Query("SELECT * FROM recipe_ingredient WHERE deletedAt IS NULL ORDER BY posizione")
+    fun observeAll(): Flow<List<RecipeIngredient>>
+
+    @Query("SELECT * FROM recipe_ingredient WHERE recipeId = :recipeId AND deletedAt IS NULL ORDER BY posizione")
+    suspend fun listForRecipe(recipeId: String): List<RecipeIngredient>
+
+    @Query("SELECT * FROM recipe_ingredient WHERE id = :id")
+    suspend fun get(id: String): RecipeIngredient?
+
+    @Upsert
+    suspend fun upsert(items: List<RecipeIngredient>)
+}

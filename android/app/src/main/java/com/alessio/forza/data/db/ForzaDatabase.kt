@@ -23,10 +23,10 @@ class Converters {
 
 @Database(
     entities = [ExerciseCustom::class, Routine::class, RoutineExercise::class, Workout::class, WorkoutSet::class, FoodCustom::class, FoodLog::class, FavoriteFood::class,
-    WaterLog::class, WeightLog::class, Measurement::class, StepsDay::class, Profile::class,],
-    version = 4, exportSchema = true,
+    WaterLog::class, WeightLog::class, Measurement::class, StepsDay::class, Profile::class, Recipe::class, RecipeIngredient::class],
+    version = 5, exportSchema = true,
     // new tables only: room writes the migration itself by just comparing schemas/1.json and 2.json
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)]
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4), AutoMigration(from = 4, to = 5)]
 )
 @TypeConverters(Converters::class)
 abstract class ForzaDatabase : RoomDatabase() {
@@ -43,6 +43,8 @@ abstract class ForzaDatabase : RoomDatabase() {
     abstract fun measurements(): MeasurementDao
     abstract fun stepsDay(): StepsDayDao
     abstract fun profile(): ProfileDao
+    abstract fun recipes(): RecipeDao
+    abstract fun recipeIngredients(): RecipeIngredientDao
 
     companion object {
         fun create(context: Context): ForzaDatabase = Room.databaseBuilder(context, ForzaDatabase::class.java, "forza.db").build()
