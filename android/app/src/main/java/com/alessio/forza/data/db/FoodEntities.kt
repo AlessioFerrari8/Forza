@@ -56,8 +56,8 @@ data class FoodLog(
 @Entity(tableName = "recipe")
 data class Recipe(
     @PrimaryKey override val id: String,
-    @SerialName("updatedAt") override val updatedAt: Long,
-    @SerialName("deletedAt") override val deletedAt: Long? = null,
+    @SerialName("updated_at") override val updatedAt: Long,
+    @SerialName("deleted_at") override val deletedAt: Long? = null,
     val nome: String,
     val porzioni: Int = 1,
     // Weight of the finished dish; null = sum of the raw ingredients
@@ -72,7 +72,7 @@ data class Recipe(
 data class RecipeIngredient(
     @PrimaryKey override val id: String,
     @SerialName("updated_at") override val updatedAt: Long,
-    @SerialName("delted_at") override val deletedAt: Long? = null,
+    @SerialName("deleted_at") override val deletedAt: Long? = null,
     @SerialName("recipe_id") val recipeId: String,
     val posizione: Int,
     val fonte: String,
