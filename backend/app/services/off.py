@@ -5,19 +5,18 @@ Data © Open Food Facts contributors, ODbL licence: the app shows the attributio
 """
 
 # only the fields we use: the full products is ten times bigger
-from locale import normalize
 import logging
 import math
 import re
 from typing import Any
 
 import httpx
-from pytest import Session
+from sqlalchemy.orm import Session
 
+from app.config import Settings
+from app.db import now_ms
+from app.models import FoodCache
 from app.schemas.foods import FoodOut, Per100g
-from backend.app.config import Settings
-from backend.app.db import now_ms
-from backend.app.models import FoodCache
 
 log = logging.getLogger("forza.off")
 
@@ -128,7 +127,7 @@ class OffClient:
         self._http = httpx.Client(
             base_url = settings.off_base_url,
             timeout = httpx.Timeout(settings.off_timeout_s, connect = min(5.0, settings.off_timeout_s)),
-            header = { "User-Agent": settings.off_user_agent, "Accept": "application/json" },
+            headers = { "User-Agent": settings.off_user_agent, "Accept": "application/json" },
             transport = transport,
             follow_redirects = True,
         )
@@ -136,10 +135,10 @@ class OffClient:
         # in ms
         self._ttl_ms = settings.off_cache_ttl_days * 24 * 3600 * 1000
         self._neg_ttl_ms = settings.off_negative_cache_ttl_hours * 3600 * 1000
-        
+
     def close(self) -> None:
         self._http.close()
-        
+
     def _get_json(self, url: str, params: dict[str, str]) -> tuple[int, Any]:
         try:
             r = self._http.get(url, params = params)
@@ -154,7 +153,7 @@ class OffClient:
             return 200, r.json()
         except ValueError as exc:
             raise OffUnavailable("invalid JSON") from exc
-        
+
     def _cached(self, db: Session, key: str) -> tuple[FoodCache | None, bool]:
         """(row, still fresh). 'Not found' expires sooner: someone may add the product to OFF"""
         row = db.get(FoodCache, key)
@@ -162,7 +161,7 @@ class OffClient:
             return None, False
         ttl = self._ttl_ms if row.found else self._neg_ttl_ms
         return row, now_ms() - row.fetched_at < ttl
-    
+
     @staticmethod
     def _store(db: Session, key: str, found: bool, payload: Any) -> None:
         row = db.get(FoodCache, key)
@@ -171,7 +170,7 @@ class OffClient:
         else:
             row.found, row.payload, row.fetched_at = found, payload, now_ms()
         db.commit()
-        
+
     def barcode(self, db: Session, ean: str) -> FoodOut | None:
         key = f"barcode:{ean}"
         row, fresh = self._cached(db, key)
@@ -190,15 +189,15 @@ class OffClient:
         food = normalize_product(product, ean)
         self._store(db, key, True, food.model_dump(mode = "json"))
         return food
-    
+
     def search(self, db: Session, query: str, page: int, page_size: int = 20) -> list[FoodOut]:
         key = f"search:{page}:{query}"[:160]
         row, fresh = self._cached(db, key)
         if row is not None and fresh:
             return [FoodOut.model_validate(x) for x in row.payload["risultati"]]
         params = {"q": query, "page": str(page), "page_size": str(page_size), "fields": FIELDS, "langs": "it,en"}
-        
-        try:        
+
+        try:
             _, body = self._get_json(self._search_url, params)
         except OffUnavailable:
             if row is not None:

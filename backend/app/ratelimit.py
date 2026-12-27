@@ -4,12 +4,12 @@ Enough for one uvicorn process. With more processes it would need a shared store
 """
 
 from __future__ import annotations
- 
+
 import math
 import threading
 import time
 from collections import deque
- 
+
 from fastapi import HTTPException, Request, status
 
 
@@ -20,13 +20,13 @@ class SlidingWindowLimiter:
         self.enabled = enabled
         self.max_keys = max_keys
         self._hits: dict[str, deque[float]] = {}
-        self._lock = threading.lock()
-        
+        self._lock = threading.Lock()
+
     def hit(self, key: str) -> float | None:
         """Counts a request. None if allowed, otherwise the seconds to wait."""
         if not self.enabled:
             return None
-        now = time.monotic()
+        now = time.monotonic()
         cutoff = now - self.window_s
         with self._lock:
             q = self._hits.get(key)
@@ -40,7 +40,7 @@ class SlidingWindowLimiter:
                 return max(q[0] + self.window_s - now, 0.0)
             q.append(now)
             return None
-    
+
     def _evict(self, cutoff: float) -> None:
         # memory must not grow forever: drop the clients that are quiet
         stale = [k for k, q in self._hits.items() if not q or q[-1] <= cutoff]
@@ -49,13 +49,13 @@ class SlidingWindowLimiter:
         if len(self._hits) >= self.max_keys:
             for k in sorted(self._hits, key = lambda k: self._hits[k][-1])[: self.max_keys // 10]:
                 del self._hits[k]
-                
+
     def check(self, key: str) -> None:
         wait = self.hit(key)
         if wait is not None:
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail = "Troppe richieste, riprova più tardi",
                                 headers = {"Retry-After": str(max(1, math.ceil(wait)))})
-            
+
 
 def client_ip(request: Request) -> str:
     # behind a reverse proxy uvicorn needs --proxy-headers, or every client has the proxy's IP
