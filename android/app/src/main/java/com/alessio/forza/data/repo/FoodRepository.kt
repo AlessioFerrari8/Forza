@@ -115,7 +115,7 @@ class FoodRepository(
         val q = query.trim()
         val local = if (q.isEmpty()) emptyList() else customs.search(q).map { it.toItem() }
         // the server refuses less than 2 letters: no point in calling it
-        if (q.length > 2) return SearchResult(local, false)
+        if (q.length < 2) return SearchResult(local, false)
         return try {
             SearchResult(local + api.searchFoods(q).risultati.map { it.toItem() }, false)
         } catch (e: HttpException) {

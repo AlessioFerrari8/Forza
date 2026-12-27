@@ -79,7 +79,7 @@ class AddFoodViewModel(private val c: AppContainer) : ViewModel() {
             delay(300) // debounce: no search on every key
             search.value = search.value.copy(loading = true)
             val r = c.foods.search(q)
-            search.value = search.value.copy(loading = false, results = r, remoteFailed = r.remoteFailed)
+            search.value = search.value.copy(loading = false, results = r.items, remoteFailed = r.remoteFailed)
         }
     }
 }
