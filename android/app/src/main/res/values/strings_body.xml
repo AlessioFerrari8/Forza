@@ -83,4 +83,13 @@
     <string name="weight_note">Note (optional)</string>
     <string name="hc_title" translatable="false">Health Connect</string>
     <string name="hc_rationale">Forza only reads your daily step count, to show it next to your goal. It writes nothing and reads no other health data.</string>
+    <string name="hc_connect">Connect Health Connect</string>
+    <string name="hc_connected">Connected: steps come from Health Connect.</string>
+    <string name="hc_error">Couldn\'t read steps from Health Connect.</string>
+    <string name="hc_install">Install</string>
+    <string name="hc_needs_update">Health Connect needs to be installed or updated.</string>
+    <string name="hc_sync_now">Update</string>
+    <string name="hc_syncing">Updating...</string>
+    <string name="hc_unavailable">Health Connect isn\'t available on this phone: type your steps below.</string>
+    <string name="steps_manual">By hand</string>
 </resources>

@@ -81,4 +81,13 @@
     <string name="bmi_obese">obesità</string>
     <string name="weight_note">Nota (facoltativa)</string>
     <string name="hc_rationale">Forza legge solo il numero di passi di ogni giorno, per mostrarlo accanto al tuo obiettivo. Non scrive niente e non legge altri dati di salute.</string>
+    <string name="hc_connect">Collega Health Connect</string>
+    <string name="hc_connected">Collegato: i passi arrivano da Health Connect.</string>
+    <string name="hc_error">Non riesco a leggere i passi da Health Connect.</string>
+    <string name="hc_install">Installa</string>
+    <string name="hc_needs_update">Health Connect va installato o aggiornato.</string>
+    <string name="hc_sync_now">Aggiorna</string>
+    <string name="hc_syncing">Aggiorno...</string>
+    <string name="hc_unavailable">Health Connect non c\'è su questo telefono: scrivi i passi a qui sotto.</string>
+    <string name="steps_manual">A mano</string>
 </resources>

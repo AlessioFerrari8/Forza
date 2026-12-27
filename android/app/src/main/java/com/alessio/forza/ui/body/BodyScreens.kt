@@ -1,5 +1,6 @@
 package com.alessio.forza.ui.body
 
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -20,14 +21,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -36,6 +40,7 @@ import com.alessio.forza.AppContainer
 import com.alessio.forza.R
 import com.alessio.forza.data.db.Measurement
 import com.alessio.forza.data.db.WeightLog
+import com.alessio.forza.data.health.HcAvailability
 import com.alessio.forza.domain.Formulas
 import com.alessio.forza.domain.Units
 import com.alessio.forza.ui.Labels
@@ -44,8 +49,10 @@ import com.alessio.forza.ui.Routes
 import com.alessio.forza.ui.components.ChartPoint
 import com.alessio.forza.ui.components.Chip
 import com.alessio.forza.ui.components.EmptyState
+import com.alessio.forza.ui.components.ErrorBanner
 import com.alessio.forza.ui.components.ForzaCard
 import com.alessio.forza.ui.components.ForzaTopBar
+import com.alessio.forza.ui.components.InfoBanner
 import com.alessio.forza.ui.components.LineChart
 import com.alessio.forza.ui.components.ListGroup
 import com.alessio.forza.ui.components.ListRow
@@ -66,6 +73,7 @@ import com.alessio.forza.ui.theme.ForzaIcons
 import com.alessio.forza.ui.theme.LocalForzaColors
 import com.alessio.forza.ui.theme.NumberStyle
 import com.alessio.forza.ui.weightUnit
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.WhileSubscribed
@@ -84,6 +92,39 @@ class StepsViewModel(private val c: AppContainer) : ViewModel() {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DEFAULT_GOAL)
 
     fun setToday(passi: Int) = viewModelScope.launch { c.steps.setManual(LocalDate.now().toString(), passi) }
+
+    val availability = MutableStateFlow(HcAvailability.UNAVAILABLE)
+    val granted = MutableStateFlow(false)
+    val importing = MutableStateFlow(false)
+    val error = MutableStateFlow(false)
+    val permissions = c.healthConnect.permissions
+
+    // Called when the screen opens and after the permission dialog: with the permission it imports instantly
+    fun refreshStatus() = viewModelScope.launch {
+        availability.value = c.healthConnect.availability()
+        granted.value = try { c.healthConnect.hasPermission() } catch (_: Exception) { false }
+        if (granted.value) {
+            c.prefs.healthConnectEnabled = true
+            import()
+        }
+    }
+
+    fun import() = viewModelScope.launch {
+        if (importing.value) return@launch
+        importing.value = true
+        error.value = false
+        try {
+            c.steps.importDaily(c.healthConnect.readDaily(30))
+        } catch (_: Exception) {
+            // Health Connect can refuse (permission removed in the meantime, too many requests, ...)
+            error.value = true
+        } finally {
+            importing.value = false
+        }
+    }
+
+    fun installIntent() = c.healthConnect.installIntent()
+
 
     private companion object {
         const val DEFAULT_GOAL = 8000
@@ -387,6 +428,16 @@ fun StepsScreen(nav: NavHostController) {
     val vm = forzaViewModel { StepsViewModel(it) }
     val daily by vm.daily.collectAsStateWithLifecycle()
     val goal by vm.goal.collectAsStateWithLifecycle()
+    val availability by vm.availability.collectAsStateWithLifecycle()
+    val granted by vm.granted.collectAsStateWithLifecycle()
+    val importing by vm.importing.collectAsStateWithLifecycle()
+    val error by vm.error.collectAsStateWithLifecycle()
+    val ctx = LocalContext.current
+    // Health Connect has its own permission dialog, no the usual Android one
+    val launcher = rememberLauncherForActivityResult(PermissionController.createRequestPermissionResultContract()) {
+        vm.refreshStatus()
+    }
+    LaunchedEffect(Unit) { vm.refreshStatus() }
     var input by rememberSaveable { mutableStateOf("") }
     val value = input.toIntOrNull()
     val ok = value != null && value in 0..200_000
@@ -394,6 +445,25 @@ fun StepsScreen(nav: NavHostController) {
         ForzaTopBar(stringResource(R.string.steps_title), onBack = { nav.popBackStack() })
         LazyColumn(Modifier.padding(horizontal = 16.dp)) {
             item {
+                SectionLabel(stringResource(R.string.hc_title), Modifier.padding(top = 4.dp))
+                when {
+                    availability == HcAvailability.UNAVAILABLE -> InfoBanner(stringResource(R.string.hc_unavailable))
+                    availability == HcAvailability.NEEDS_UPDATE -> InfoBanner(stringResource(R.string.hc_needs_update),
+                        action = stringResource(R.string.hc_install), onAction = { runCatching { ctx.startActivity(vm.installIntent()) } })
+                    !granted -> ForzaCard {
+                        Text(stringResource(R.string.hc_rationale), style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(12.dp))
+                        PrimaryButton(stringResource(R.string.hc_connect), { launcher.launch(vm.permissions) },
+                            icon = ForzaIcons.Steps, modifier = Modifier.fillMaxWidth())
+                    }
+                    else -> Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(R.string.hc_connected), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        SecondaryButton(stringResource(if (importing) R.string.hc_syncing else R.string.hc_sync_now), { vm.import() },
+                            enabled = !importing, icon = ForzaIcons.Sync)
+                    }
+                }
+                if (error) ErrorBanner(stringResource(R.string.hc_error), Modifier.padding(top = 8.dp))
+                SectionLabel(stringResource(R.string.steps_manual))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     NumberField(input, { input = it }, stringResource(R.string.steps_today_manual), Modifier.weight(1f), decimal = false,
                         isError = input.isNotEmpty() && !ok)

@@ -79,7 +79,13 @@ class TodayViewModel(private val c: AppContainer) : ViewModel() {
     val next = MutableStateFlow<Routine?>(null)
 
     // The next routine is a one-shot query, not a Flow: read it again every time the screen opens
-    fun refresh() = viewModelScope.launch { next.value = c.workouts.nextRoutine() }
+    fun refresh() = viewModelScope.launch {
+        next.value = c.workouts.nextRoutine()
+        // Steps: quiet update from Health Connect if it was connected once. No error on screen here: the steps screen shows them
+        if (c.prefs.healthConnectEnabled) runCatching {
+            if (c.healthConnect.hasPermission()) c.steps.importDaily(c.healthConnect.readDaily(3))
+        }
+    }
 
     fun addWater(ml: Int) = viewModelScope.launch { c.foods.addWater(day, ml) }
     fun undoWater() = viewModelScope.launch {
