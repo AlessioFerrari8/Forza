@@ -1,5 +1,6 @@
 package com.alessio.forza.ui.food
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -57,6 +59,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -67,6 +70,9 @@ class AddFoodViewModel(private val c: AppContainer) : ViewModel() {
     val recent = c.foods.recent.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val favorites = c.foods.favorites.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val customs = c.foods.customFoods.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    // An empty recipe has no values to log
+    val recipes = c.recipes.all.map { l -> l.filter { it.ingredients.isNotEmpty() }.map { it.toItem() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
     val search = MutableStateFlow(SearchUi())
     fun select(f: FoodItem) { c.selectedFood.value = f }
     fun deleteCustom(f: FoodItem) = viewModelScope.launch { c.foods.deleteCustomFood(f.ref) }
@@ -91,6 +97,7 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
     val recent by vm.recent.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val customs by vm.customs.collectAsStateWithLifecycle()
+    val recipes by vm.recent.collectAsStateWithLifecycle()
     val search by vm.search.collectAsStateWithLifecycle()
     val recipeMode = date == Routes.RECIPE_MODE
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -134,23 +141,27 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
                 else -> FoodList(search.results.orEmpty(), pick, footer = stringResource(R.string.off_attribution))
             }
         } else {
-            Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip(stringResource(R.string.food_recent), tab == 0, { tab = 0 })
                 Chip(stringResource(R.string.food_favorites), tab == 1, { tab = 1 })
                 Chip(stringResource(R.string.food_mine), tab == 2, { tab = 2 })
+                if (!recipeMode) Chip(stringResource(R.string.recipes_title), tab == 3, { tab = 3 })
             }
             Spacer(Modifier.height(8.dp))
-            val all = when (tab) { 0 -> recent; 1 -> favorites; else -> customs }
+            val all = when (tab) { 0 -> recent; 1 -> favorites; 2 -> customs; else -> customs }
             // no recipes inside recipes
             val list = if (recipeMode) all?.filter { it.fonte != FoodRepository.FONTE_RECIPE } else all
             when {
                 list == null -> LoadingBox()
                 list.isEmpty() -> EmptyState(
-                    ForzaIcons.Food,
+                    if (tab == 3) ForzaIcons.Recipe else ForzaIcons.Food,
                     stringResource(when (tab) {
-                        0 -> R.string.food_recent_empty; 1 -> R.string.food_fav_empty; else -> R.string.food_mine_empty
+                        0 -> R.string.food_recent_empty; 1 -> R.string.food_fav_empty; 2 -> R.string.food_mine_empty;
+                        else -> R.string.recipes_empty_title
                     }),
-                    stringResource(R.string.food_empty_body),
+                    stringResource(if (tab == 3) R.string.recipes_empty_body else R.string.food_empty_body),
+                    action = if (tab == 3) stringResource(R.string.recipes_title) else null,
+                    onAction = { nav.navigate(Routes.RECIPES) },
                 )
                 else -> FoodList(list, pick, onDelete = if (tab == 2) ({ toDelete = it }) else null)
             }
@@ -173,7 +184,8 @@ private fun FoodList(items: List<FoodItem>, onPick: (FoodItem) -> Unit, onDelete
                     ListRow(
                         title = f.nome,
                         divider = i > 0,
-                        subtitle = (f.marca?.let { "$it · " } ?: "") + stringResource(R.string.per_100g),
+                        subtitle = (if (f.fonte == FoodRepository.FONTE_RECIPE) stringResource(R.string.recipe_badge) + " · " else "") +
+                                (f.marca?.let { "$it · " } ?: "") + stringResource(R.string.per_100g),
                         onClick = { onPick(f) },
                         trailing = {
                             Text(f.per100g.kcal?.let { "${fmtInt(it)} kcal" } ?: "- kcal",

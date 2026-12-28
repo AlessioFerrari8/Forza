@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
     <string name="recipe_add_ingredient">Aggiungi ingrediente</string>
+    <string name="recipe_badge">Ricetta</string>
     <string name="recipe_cooked_hint">Vuoto = somma degli ingredienti crudi (%1$s g)</string>
     <string name="recipe_cooked_weight">Peso da cotto (facoltativo)</string>
     <string name="recipe_delete_body">I pasti già nel diario restano come sono.</string>

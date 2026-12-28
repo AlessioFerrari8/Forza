@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
     <string name="recipe_add_ingredient">Add ingredient</string>
+    <string name="recipe_badge">Recipe</string>
     <string name="recipe_cooked_hint">Empty = sum of the raw ingredients (%1$s g)</string>
     <string name="recipe_cooked_weight">Cooked weight (optional)</string>
     <string name="recipe_delete_body">Meals already in the diary stay as they are.</string>
