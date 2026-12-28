@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 APP_VERSION = "0.5"
@@ -21,6 +21,16 @@ class Settings(BaseSettings):
     # in production there is no /docs page
     env: Literal["development", "production"] = "development"
     database_url: str = "sqlite:///./forza.db"
+
+    # signs the access tokens. No default: without it the server must not start
+    jwt_secret: SecretStr = Field(min_length = 32)
+    access_token_ttl_s: int = Field(900, ge = 60, le = 3600)
+    refresh_token_ttl_days: int = Field(60, ge = 1, le = 365)
+
+    # cost of 1 password hash: 64 MiB of memory make guessing experience
+    argon2_time_cost: int = Field(3, ge = 1)
+    argon2_memory_kib: int = Field(65536, ge = 8192)
+    argon2_parallelism: int = Field(4, ge = 1)
 
     # requests per client IP on /v1/foods, in a sliding window
     rate_limit_enabled: bool = True
