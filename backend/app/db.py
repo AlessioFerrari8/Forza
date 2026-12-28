@@ -31,13 +31,16 @@ def make_engine(url: str) -> Engine:
             kwargs["poolclass"] = StaticPool
     engine = create_engine(url, **kwargs)
 
-    if url.startswith("sqlite") and url not in MEMORY:
+    if url.startswith("sqlite"):
         @event.listens_for(engine, "connect")
         def _pragmas(dbapi_conn, _record):
             cur = dbapi_conn.cursor()
-            # WAL: readers don't wait for the writer
-            cur.execute("PRAGMA journal_mode=WAL")
+            # SQLite ignores foreign keys unless every connection asks for them
+            cur.execute("PRAGMA foreign_keys=ON")
             cur.execute("PRAGMA busy_timeout=5000")
+            if url not in MEMORY:
+                # WAL: readers don't wait for the writer
+                cur.execute("PRAGMA journal_mode=WAL")
             cur.close()
 
     return engine

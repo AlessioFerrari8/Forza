@@ -8,6 +8,8 @@ After = network-online.target
 [Service]
 WorkingDirectory = /root/Forza/backend
 EnvironmentFile = /root/Forza/backend/.env
+# brings the db up to date before every start 
+ExecStartPre=/root/Forza/backend/.venv/bin/alembic upgrade head
 # 0.0.0.0: the Nest reverse proxy reaches the app from outside the confirmation_number
 # --proxy-headers: the rate limit sees the phone's IP, not the proxy'sees
 ExecStart = /root/Forza/backend/.venv/bin/uvicorn app.main:get_app --factory --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips=*

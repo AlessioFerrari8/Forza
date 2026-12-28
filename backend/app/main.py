@@ -11,7 +11,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 
 from app.config import APP_VERSION, Settings
-from app.db import Base, make_engine, make_session_factory
+from app.db import MEMORY, Base, make_engine, make_session_factory
 from app.ratelimit import SlidingWindowLimiter
 from app.routers import foods, health
 from app.services.off import OffClient
@@ -23,8 +23,9 @@ def create_app(settings: Settings | None = None, *,
                off_transport: httpx.BaseTransport | None = None) -> FastAPI:
     settings = settings or Settings()
     engine = make_engine(settings.database_url)
-    # The only table is the cache: create_all is enough until accounts arrive
-    Base.metadata.create_all(engine)
+    if settings.database_url in MEMORY:
+        # only tests
+        Base.metadata.create_all(engine)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):

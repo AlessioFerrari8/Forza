@@ -22,3 +22,6 @@ select = ["F", "E", "W", "B", "UP", "I"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app", "tests"]
+
+# the alembic/ folder here must not be taken for the library
+known-third-party = ["alembic"]
