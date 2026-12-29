@@ -1,4 +1,4 @@
-""" 
+"""
 food cache
 
 Revision ID: 0001
@@ -17,9 +17,9 @@ def upgrade() -> None:
         sa.Column("key", sa.String(160), primary_key = True),
         sa.Column("found", sa.Boolean, nullable = False),
         sa.Column("payload", sa.JSON(), nullable = True),
-        sa.Column("fetched_at", sa.BigInteger, nullable = False),        
+        sa.Column("fetched_at", sa.BigInteger, nullable = False),
     )
     op.create_index("ix_food_cache_fetched_at", "food_cache", ["fetched_at"])
-    
+
 def downgrade() -> None:
     op.drop_table("food_cache")

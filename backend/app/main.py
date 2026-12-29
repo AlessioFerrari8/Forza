@@ -13,9 +13,9 @@ from fastapi.exceptions import RequestValidationError
 from app.config import APP_VERSION, Settings
 from app.db import MEMORY, Base, make_engine, make_session_factory
 from app.ratelimit import SlidingWindowLimiter
-from app.routers import foods, health, account, auth
+from app.routers import account, auth, foods, health
+from app.security import PasswordService, TokenService
 from app.services.off import OffClient
-from backend.app.security import PasswordService, TokenService
 
 log = logging.getLogger("forza")
 
@@ -52,7 +52,8 @@ def create_app(settings: Settings | None = None, *,
     app.state.passwords = PasswordService(settings)
     app.state.tokens = TokenService(settings)
     app.state.auth_limiter = SlidingWindowLimiter(
-        settings.rate_limit_auth_requests, settings.rate_limit_auth_window_s, enabled = settings.rate_limit_enabled
+        settings.rate_limit_auth_requests, settings.rate_limit_auth_window_s,
+        enabled = settings.rate_limit_enabled
     )
     app.state.lookup_limiter = SlidingWindowLimiter(
         settings.rate_limit_lookup_requests, settings.rate_limit_lookup_window_s,

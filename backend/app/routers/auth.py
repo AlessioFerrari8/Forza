@@ -1,11 +1,11 @@
 from __future__ import annotations
- 
+
 import uuid
- 
+
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
- 
+
 from app.db import DB, now_ms
 from app.models import User
 from app.ratelimit import auth_rate_limit
@@ -16,11 +16,11 @@ router = APIRouter(prefix = "/auth", tags = ["auth"], dependencies = [Depends(au
                    responses = { 429: {"description": "Too many requests"} })
 
 @router.post("/register", response_model = TokenPair, status_code = status.HTTP_201_CREATED,
-             response = { 409: {"description": "Email already used"} })
+             responses = { 409: {"description": "Email already used"} })
 def register(body: RegisterRequest, request: Request, db: DB) -> TokenPair:
     state = request.app.state
-    user = User(id = str(uuid.uuid4()), email = body.email, password_hash = state.passwords.hash(body.password),
-                created_at = now_ms())
+    user = User(id = str(uuid.uuid4()), email = body.email,
+                password_hash = state.passwords.hash(body.password), created_at = now_ms())
     db.add(user)
     try:
         # the unique index decides: checking first would let two requests at the same time through
@@ -32,7 +32,8 @@ def register(body: RegisterRequest, request: Request, db: DB) -> TokenPair:
     db.commit()
     return pair
 
-@router.post("/login", response_model = TokenPair, responses = { 401: {"description": "Wrong email or password"} })
+@router.post("/login", response_model = TokenPair,
+             responses = { 401: {"description": "Wrong email or password"} })
 def login(body: LoginRequest, request: Request, db: DB) -> TokenPair:
     state = request.app.state
     # per email too: changing IP doesn't give more guesses on the same account
@@ -47,7 +48,8 @@ def login(body: LoginRequest, request: Request, db: DB) -> TokenPair:
     db.commit()
     return pair
 
-@router.post("/refresh", response_model = TokenPair, responses = {401: {"description": "Session closed or expired"}})
+@router.post("/refresh", response_model = TokenPair,
+             responses = {401: {"description": "Session closed or expired"}})
 def refresh(body: RefreshRequest, request: Request, db: DB) -> TokenPair:
     pair = renew_session(db, request.app.state.tokens, body.refresh_token)
     if pair is None:
@@ -55,7 +57,7 @@ def refresh(body: RefreshRequest, request: Request, db: DB) -> TokenPair:
     return pair
 
 @router.post("/logout", status_code = status.HTTP_204_NO_CONTENT)
-def logout(body: RefreshToken, db: DB) -> None:
+def logout(body: RefreshRequest, db: DB) -> None:
     # an unknown token is fine too: the session is closed anyway
     row = find_token(db, body.refresh_token)
     if row is not None:

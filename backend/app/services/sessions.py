@@ -2,13 +2,13 @@
 
 import uuid
 
-from pytest import Session
 from sqlalchemy import delete, select, update
+from sqlalchemy.orm import Session
 
+from app.db import now_ms
 from app.models import RefreshToken, User
 from app.schemas.auth import TokenPair, UserOut
 from app.security import TokenService, hash_token, new_refresh_token
-from app.db import now_ms
 
 # A phone that loses the signal never sees the answer to its refresh, and tries again with the old token
 RETRY_WINDOW_MS = 60_000
@@ -25,8 +25,8 @@ def open_session(db: Session, tokens: TokenService, user: User, family_id: str |
                         expires_at = now + tokens.refresh_ttl_ms))
     return TokenPair(access_token = tokens.create_access(user.id), refresh_token = refresh,
                      expires_in = tokens.access_ttl_s, user = user_out(user))
-    
-    
+
+
 def find_token(db: Session, refresh: str) -> RefreshToken | None:
     return db.scalar(select(RefreshToken).where(RefreshToken.token_hash == hash_token(refresh)))
 
@@ -34,7 +34,7 @@ def close_family(db: Session, family_id: str) -> None:
     db.execute(update(RefreshToken)
                .where(RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None))
                .values(revoked_at = now_ms()))
-    
+
 def renew_session(db: Session, tokens: TokenService, refresh: str) -> TokenPair | None:
     # trades a refresh token for a new pair. None if it is not valid.
     row = find_token(db, refresh)

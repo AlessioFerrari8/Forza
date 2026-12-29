@@ -1,8 +1,9 @@
 """Alembic setup: the address comes from the app settings, the tables from the models"""
 
+from alembic import context
+
 from app.config import Settings
 from app.db import Base, make_engine
-from alembic import context
 
 
 def run() -> None:
@@ -13,6 +14,6 @@ def run() -> None:
         with context.begin_transaction():
             context.run_migrations()
     engine.dispose()
-    
-    
+
+
 run()

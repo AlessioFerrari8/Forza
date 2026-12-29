@@ -195,7 +195,8 @@ class OffClient:
         row, fresh = self._cached(db, key)
         if row is not None and fresh:
             return [FoodOut.model_validate(x) for x in row.payload["risultati"]]
-        params = {"q": query, "page": str(page), "page_size": str(page_size), "fields": FIELDS, "langs": "it,en"}
+        params = {"q": query, "page": str(page), "page_size": str(page_size),
+                  "fields": FIELDS, "langs": "it,en"}
 
         try:
             _, body = self._get_json(self._search_url, params)

@@ -19,7 +19,8 @@ _ERRORS = { 429: { "description": "Too many requests" },
 def _off_down() -> HTTPException:
     return HTTPException(status.HTTP_502_BAD_GATEWAY, detail = "Open Food Facts non disponibile")
 
-@router.get("/barcode/{ean}", response_model = FoodOut, responses = { 404: { "description": "Product not found"}, **_ERRORS})
+@router.get("/barcode/{ean}", response_model = FoodOut,
+            responses = { 404: { "description": "Product not found"}, **_ERRORS})
 def barcode(ean: Annotated[str, Path(pattern = r"^\d{8,14}$", description = "EAN-8/13, UPC-A/E, GTIN-14")],
             request: Request, db: DB) -> FoodOut:
     try:
