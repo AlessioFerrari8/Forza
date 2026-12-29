@@ -34,6 +34,9 @@ class Settings(BaseSettings):
 
     # requests per client IP on /v1/foods, in a sliding window
     rate_limit_enabled: bool = True
+    # sign in, sign up and password checks: per IP and, for the login, per email too
+    rate_limit_auth_requests: int = Field(10, ge = 1)
+    rate_limit_auth_window_s: int = Field(60, ge = 1)
     rate_limit_lookup_requests: int = Field(60, ge = 1)
     rate_limit_lookup_window_s: int = Field(60, ge = 1)
 

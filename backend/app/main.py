@@ -13,8 +13,9 @@ from fastapi.exceptions import RequestValidationError
 from app.config import APP_VERSION, Settings
 from app.db import MEMORY, Base, make_engine, make_session_factory
 from app.ratelimit import SlidingWindowLimiter
-from app.routers import foods, health
+from app.routers import foods, health, account, auth
 from app.services.off import OffClient
+from backend.app.security import PasswordService, TokenService
 
 log = logging.getLogger("forza")
 
@@ -39,7 +40,7 @@ def create_app(settings: Settings | None = None, *,
     app = FastAPI(
         title = "Forza API",
         version = APP_VERSION,
-        description = "Food data for the Forza app, from Open Food Facts (ODbL).",
+        description = "Accounts and food data for the Forza app. Foods from Open Food Facts (ODbL)",
         lifespan = lifespan,
         docs_url = None if is_prod else "/docs",
         redoc_url = None,
@@ -48,8 +49,14 @@ def create_app(settings: Settings | None = None, *,
     app.state.settings = settings
     app.state.session_factory = make_session_factory(engine)
     app.state.off = OffClient(settings, transport = off_transport)
+    app.state.passwords = PasswordService(settings)
+    app.state.tokens = TokenService(settings)
+    app.state.auth_limiter = SlidingWindowLimiter(
+        settings.rate_limit_auth_requests, settings.rate_limit_auth_window_s, enabled = settings.rate_limit_enabled
+    )
     app.state.lookup_limiter = SlidingWindowLimiter(
-        settings.rate_limit_lookup_requests, settings.rate_limit_lookup_window_s, enabled = settings.rate_limit_enabled
+        settings.rate_limit_lookup_requests, settings.rate_limit_lookup_window_s,
+        enabled = settings.rate_limit_enabled
     )
 
     @app.middleware("http")
@@ -73,7 +80,7 @@ def create_app(settings: Settings | None = None, *,
 
 
 
-    for r in (health.router, foods.router):
+    for r in (health.router, auth.router, account.router, foods.router):
         app.include_router(r, prefix = "/v1")
 
     return app

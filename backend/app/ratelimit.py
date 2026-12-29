@@ -14,7 +14,8 @@ from fastapi import HTTPException, Request, status
 
 
 class SlidingWindowLimiter:
-    def __init__(self, max_requests: int, window_s: float, enabled: bool = True, max_keys: int = 100_000) -> None:
+    def __init__(self, max_requests: int, window_s: float, enabled: bool = True,
+                 max_keys: int = 100_000) -> None:
         self.max_requests = max_requests
         self.window_s = window_s
         self.enabled = enabled
@@ -53,7 +54,8 @@ class SlidingWindowLimiter:
     def check(self, key: str) -> None:
         wait = self.hit(key)
         if wait is not None:
-            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail = "Troppe richieste, riprova più tardi",
+            raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                                detail = "Troppe richieste, riprova più tardi",
                                 headers = {"Retry-After": str(max(1, math.ceil(wait)))})
 
 
@@ -63,3 +65,8 @@ def client_ip(request: Request) -> str:
 
 def lookup_rate_limit(request: Request) -> None:
     request.app.state.lookup_limiter.check(client_ip(request))
+
+
+def auth_rate_limit(request: Request) -> None:
+    # the path in the key: signing in doesn't use up the atetmpts of the other routes
+    request.app.state.auth_limiter.check(f"{request.url.path}|{client_ip(request)}")
