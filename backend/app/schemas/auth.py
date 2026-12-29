@@ -26,6 +26,13 @@ class LoginRequest(_Strict):
 class RefreshRequest(_Strict):
     refresh_token: str = Field(min_length = 16, max_length = 256)
     
+class PasswordConfirm(_Strict):
+    password: AnyPassword
+    
+class PasswordChange(_Strict):
+    current_password: AnyPassword
+    new_password: NewPassword
+    
 class UserOut(BaseModel):
     id: str
     email: str

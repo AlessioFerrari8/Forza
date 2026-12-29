@@ -3,7 +3,7 @@
 import uuid
 
 from pytest import Session
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 
 from app.models import RefreshToken, User
 from app.schemas.auth import TokenPair, UserOut
@@ -53,3 +53,8 @@ def renew_session(db: Session, tokens: TokenService, refresh: str) -> TokenPair 
     pair = open_session(db, tokens, db.get(User, row.user_id), row.family_id)
     db.commit()
     return pair
+
+def set_password(db: Session, user: User, password_hash: str) -> None:
+    # changes the password and signs out every phone. The caller commits
+    user.password_hash = password_hash
+    db.execute(delete(RefreshToken).where(RefreshToken.user_id == user.id))
