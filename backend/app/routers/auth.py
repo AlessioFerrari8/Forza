@@ -9,8 +9,8 @@ from sqlalchemy.exc import IntegrityError
 from app.db import DB, now_ms
 from app.models import User
 from app.ratelimit import auth_rate_limit
-from app.schemas.auth import LoginRequest, RegisterRequest, TokenPair
-from app.services.sessions import open_session
+from app.schemas.auth import LoginRequest, RefreshRequest, RegisterRequest, TokenPair
+from app.services.sessions import close_family, find_token, open_session, renew_session
 
 router = APIRouter(prefix = "/auth", tags = ["auth"], dependencies = [Depends(auth_rate_limit)],
                    responses = { 429: {"description": "Too many requests"} })
@@ -46,3 +46,18 @@ def login(body: LoginRequest, request: Request, db: DB) -> TokenPair:
     pair = open_session(db, state.tokens, user)
     db.commit()
     return pair
+
+@router.post("/refresh", response_model = TokenPair, responses = {401: {"description": "Session closed or expired"}})
+def refresh(body: RefreshRequest, request: Request, db: DB) -> TokenPair:
+    pair = renew_session(db, request.app.state.tokens, body.refresh_token)
+    if pair is None:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail = "Sessione scaduta")
+    return pair
+
+@router.post("/logout", status_code = status.HTTP_204_NO_CONTENT)
+def logout(body: RefreshToken, db: DB) -> None:
+    # an unknown token is fine too: the session is closed anyway
+    row = find_token(db, body.refresh_token)
+    if row is not None:
+        close_family(db, row.family_id)
+        db.commit()

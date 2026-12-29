@@ -19,6 +19,13 @@ class RegisterRequest(_Strict):
     email: Email
     password: NewPassword
     
+class LoginRequest(_Strict):
+    email: Email
+    password: AnyPassword
+    
+class RefreshRequest(_Strict):
+    refresh_token: str = Field(min_length = 16, max_length = 256)
+    
 class UserOut(BaseModel):
     id: str
     email: str
