@@ -13,7 +13,7 @@ from fastapi.exceptions import RequestValidationError
 from app.config import APP_VERSION, Settings
 from app.db import MEMORY, Base, make_engine, make_session_factory
 from app.ratelimit import SlidingWindowLimiter
-from app.routers import account, auth, foods, health
+from app.routers import account, auth, foods, health, sync
 from app.security import PasswordService, TokenService
 from app.services.off import OffClient
 
@@ -40,7 +40,7 @@ def create_app(settings: Settings | None = None, *,
     app = FastAPI(
         title = "Forza API",
         version = APP_VERSION,
-        description = "Accounts and food data for the Forza app. Foods from Open Food Facts (ODbL)",
+        description = "Accounts, sync and food data for the Forza app. Foods from Open Food Facts (ODbL)",
         lifespan = lifespan,
         docs_url = None if is_prod else "/docs",
         redoc_url = None,
@@ -81,7 +81,7 @@ def create_app(settings: Settings | None = None, *,
 
 
 
-    for r in (health.router, auth.router, account.router, foods.router):
+    for r in (health.router, auth.router, account.router, sync.router, foods.router):
         app.include_router(r, prefix = "/v1")
 
     return app
