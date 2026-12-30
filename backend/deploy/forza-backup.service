@@ -1,0 +1,9 @@
+# Started by forza-backup.timer
+[Unit]
+Description = Forza database backup
+
+[Service]
+Type = oneshot
+WorkingDirectory = /root/Forza/backend
+EnvironmentFile = /root/Forza/backend/.env 
+ExecStart = /root/Forza/backend/.venv/bin/python -m app.backup /root/forza-backups

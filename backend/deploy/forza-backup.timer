@@ -1,0 +1,11 @@
+# Every night
+[Unit]
+Description = Forza database backup, every night
+
+[Timer]
+OnCalendar = *-*-* 03:30:00
+# server off at 03:30: the backup starts as soon as it is back
+Persistent = true
+
+[Install]
+WantedBy = timers.target
