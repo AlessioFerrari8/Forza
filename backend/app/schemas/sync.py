@@ -189,6 +189,8 @@ TABLES: dict[str, type[Record]] = {
 class SyncRequest(BaseModel):
     model_config = ConfigDict(extra = "forbid")
 
+    # number of the last change this phone knows; 0 = send me everything
+    cursor: int = Field(0, ge = 0)
     # raw records: each one is checked on its own, so a bad one doesn't stop the others
     changes: dict[str, list[dict[str, Any]]] = Field(default_factory = dict)
 
@@ -209,5 +211,9 @@ class Conflict(BaseModel):
     server_record: dict[str, Any] | None = None
 
 class SyncResponse(BaseModel):
+    cursor: int = Field(description = "To send in the next request. Lower than the one received = "
+                        "the server lost data (old backup): the phone must send everything again")
+    has_more: bool = Field(description = "true = there are more changes, ask again with the new cursor")
     server_time: int = Field(description = "UTC ms")
+    changes: dict[str, list[dict[str, Any]]]
     conflicts: list[Conflict]

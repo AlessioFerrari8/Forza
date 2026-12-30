@@ -40,6 +40,9 @@ class Settings(BaseSettings):
     rate_limit_lookup_requests: int = Field(60, ge = 1)
     rate_limit_lookup_window_s: int = Field(60, ge = 1)
 
+    # records in one sync answer
+    sync_page_size: int = Field(500, ge = 1, le = 5000)
+
     # OFF - Open Food Facts
     off_base_url: str = "https://world.openfoodfacts.org"
     # text search is a separate service (search-a-licious): the old /cgi/search.pl is limited

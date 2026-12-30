@@ -6,7 +6,7 @@ from typing import Any
 from uuid import UUID
 
 from pydantic import ValidationError
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.db import now_ms
@@ -61,13 +61,35 @@ def _save(db: Session, user: User, table: str, raw: dict[str, Any], now: int) ->
     db.flush()
     return row.server_seq
 
-def run_sync(db: Session, user: User, req: SyncRequest) -> SyncResponse:
+def _changes_after(db: Session, user: User, cursor: int, limit: int) -> tuple[list[SyncRecord], bool]:
+    # the next page of changes, oldest first, and whether there are others after it
+
+    # one more than the page: if it is there, another page exists
+    rows = list(db.scalars(select(SyncRecord)
+                           .where(SyncRecord.user_id == user.id, SyncRecord.server_seq > cursor)
+                           .order_by(SyncRecord.server_seq).limit(limit + 1)))
+    return rows[:limit], len(rows) > limit
+
+def run_sync(db: Session, user: User, req: SyncRequest, page_size: int) -> SyncResponse:
     now = now_ms()
     # A write first, even if it changes nothing: SQLite locks the db here, so two phones syncing together go
     # together go one after the other instead of failing halfway
+    last_seq = db.execute(update(User).where(User.id == user.id).values(sync_seq = User.sync_seq)
+                          .returning(User.sync_seq)).scalar_one()
+    # a number we never gave: the db was restored from an old backup. Start again from 0
+    cursor = req.cursor if req.cursor <= last_seq else 0
     db.execute(update(User).where(User.id == user.id).values(sync_seq = User.sync_seq))
 
     results = [_save(db, user, table, raw, now) for table in TABLES for raw in req.changes.get(table, [])]
     conflicts = [r for r in results if isinstance(r, Conflict)]
+    just_saved = {r for r in results if isinstance(r, int)}
+
+    rows, has_more = _changes_after(db, user, cursor, page_size)
+    changes: dict[str, list[dict[str, Any]]] = {}
+    for row in rows:
+        # what this phone has just sent doesn't go back to it
+        if row.server_seq not in just_saved:
+            changes.setdefault(row.table_name, []).append(to_dict(row))
     db.commit()
-    return SyncResponse(server_time = now_ms(), conflicts = conflicts)
+    return SyncResponse(cursor = rows[-1].server_seq if rows else cursor, has_more = has_more,
+                        server_time = now_ms(), conflicts = conflicts)
