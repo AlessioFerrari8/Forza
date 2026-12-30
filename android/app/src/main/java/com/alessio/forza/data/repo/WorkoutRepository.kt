@@ -68,7 +68,7 @@ class WorkoutRepository(
 
     suspend fun renameRoutine(id: String, nome: String, note: String?) {
         val r = routines.get(id) ?: return
-        routines.upsert(listOf(r.copy(nome = nome.trim().take(120), note = note?.trim()?.takeIf { it.isNotEmpty() },
+        routines.upsert(listOf(r.copy(nome = nome.trim().take(120), note = note?.trim()?.take(2000)?.takeIf { it.isNotEmpty() },
             updatedAt = now(), dirty = true)))
         onChange()
     }
@@ -80,7 +80,7 @@ class WorkoutRepository(
             routines.upsert(listOf(r.copy(deletedAt = t, updatedAt = t, dirty = true)))
             routineEx.upsert(routineEx.listForRoutine(id).map { it.copy(deletedAt = t, updatedAt = t, dirty = true )})
         }
-        onChange
+        onChange()
     }
 
     suspend fun duplicateRoutine(id: String, suffix: String): String? {
@@ -107,14 +107,15 @@ class WorkoutRepository(
         db.withTransaction {
             val list = routines.listAll().toMutableList()
             val i = list.indexOfFirst { it.id == id }
+            if (i < 0) return@withTransaction
             val j = (i + delta).coerceIn(0, list.lastIndex)
-            if (i < 0 || i == j) return@withTransaction
+            if (i == j) return@withTransaction
             list.add(j, list.removeAt(i))
             routines.upsert(list.mapIndexedNotNull { idx, r ->
                 if (r.posizione == idx) null else r.copy(posizione = idx, updatedAt = t, dirty = true)
             })
         }
-        onChange
+        onChange()
     }
 
     suspend fun addExerciseToRoutine(routineId: String, exerciseId: String) {
@@ -127,7 +128,7 @@ class WorkoutRepository(
             repsMin = if (timed) null else 8, repsMax = if (timed) null else 12,
             durataTargetS = if (timed) 60 else null, recuperoS = DEFAULT_REST_S, dirty = true,
         )))
-        onChange
+        onChange()
     }
 
     suspend fun updateRoutineExercise(item: RoutineExercise) {
@@ -147,7 +148,7 @@ class WorkoutRepository(
         val e = routineEx.get(id) ?: return
         val t = now()
         routineEx.upsert(listOf(e.copy(deletedAt = t, updatedAt = t, dirty = true)))
-        onChange
+        onChange()
     }
 
     suspend fun moveRoutineExercise(routineId: String, id: String, delta: Int) {
@@ -155,14 +156,15 @@ class WorkoutRepository(
         db.withTransaction {
             val list = routineEx.listForRoutine(routineId).toMutableList()
             val i = list.indexOfFirst { it.id == id }
+            if (i < 0) return@withTransaction
             val j = (i + delta).coerceIn(0, list.lastIndex)
-            if (i < 0 || i == j) return@withTransaction
+            if (i == j) return@withTransaction
             list.add(j, list.removeAt(i))
             routineEx.upsert(list.mapIndexedNotNull { idx, r ->
                 if (r.posizione == idx) null else r.copy(posizione = idx, updatedAt = t, dirty = true)
             })
         }
-        onChange
+        onChange()
     }
 
     // Next suggested routine: the one after the last's
@@ -309,7 +311,7 @@ class WorkoutRepository(
             summary = WorkoutSummary(workoutId, end - w.inizioMs, Formulas.workoutVolume(sd),
                 sd.count(Formulas::isEffective), prs)
         }
-        onChange
+        onChange()
         return summary
     }
 

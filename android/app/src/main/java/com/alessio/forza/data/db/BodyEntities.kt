@@ -75,5 +75,5 @@ data class Profile(
     @SerialName("unita_peso") val unitaPeso: String = "kg",
     val tema: String = "scuro",
     val lingua: String = "it",
-    @Transient override val dirty: Boolean = true
+    @Transient override val dirty: Boolean = false
 ) : SyncEntity

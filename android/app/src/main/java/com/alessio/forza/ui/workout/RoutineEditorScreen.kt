@@ -142,7 +142,7 @@ private fun RoutineItemCard(item: RoutineExercise, ex: Exercise?, onChange: (Rou
         Spacer(Modifier.height(4.dp))
         TargetRow(stringResource(R.string.field_sets), item.serieTarget.toString(),
             { onChange(item.copy(serieTarget = (item.serieTarget - 1).coerceAtLeast(1))) },
-            { onChange(item.copy(serieTarget = (item.serieTarget + 1).coerceAtLeast(20))) })
+            { onChange(item.copy(serieTarget = (item.serieTarget + 1).coerceAtMost(20))) })
         if (ex?.tipo == "tempo") {
             val d = item.durataTargetS ?: 60
             TargetRow(stringResource(R.string.field_duration), "$d s",
