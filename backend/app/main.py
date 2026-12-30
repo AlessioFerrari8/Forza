@@ -10,6 +10,7 @@ import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 
+from app.bodylimit import BodySizeLimit
 from app.config import APP_VERSION, Settings
 from app.db import MEMORY, Base, make_engine, make_session_factory
 from app.ratelimit import SlidingWindowLimiter
@@ -59,6 +60,8 @@ def create_app(settings: Settings | None = None, *,
         settings.rate_limit_lookup_requests, settings.rate_limit_lookup_window_s,
         enabled = settings.rate_limit_enabled
     )
+
+    app.add_middleware(BodySizeLimit, max_bytes = settings.max_body_bytes)
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):

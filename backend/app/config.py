@@ -40,8 +40,11 @@ class Settings(BaseSettings):
     rate_limit_lookup_requests: int = Field(60, ge = 1)
     rate_limit_lookup_window_s: int = Field(60, ge = 1)
 
-    # records in one sync answer
+    # records in one sync answer, and the most a phone can send in one request
     sync_page_size: int = Field(500, ge = 1, le = 5000)
+    sync_max_push: int = Field(1000, ge = 1)
+    # biggest request accepted: 1000 records with long notes stay well below
+    max_body_bytes: int = Field(8 * 1024 * 1024, ge = 1024)
 
     # OFF - Open Food Facts
     off_base_url: str = "https://world.openfoodfacts.org"
