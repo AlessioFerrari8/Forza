@@ -85,6 +85,9 @@ interface RecipeDao {
     @Query("SELECT * FROM recipe WHERE id = :id")
     suspend fun get(id: String): Recipe?
 
+    @Query("SELECT * FROM recipe WHERE dirty = 1")
+    suspend fun dirty(): List<Recipe>
+
     @Upsert
     suspend fun upsert(items: List<Recipe>)
 }
@@ -99,6 +102,9 @@ interface RecipeIngredientDao {
 
     @Query("SELECT * FROM recipe_ingredient WHERE id = :id")
     suspend fun get(id: String): RecipeIngredient?
+
+    @Query("SELECT * FROM recipe_ingredient WHERE dirty = 1")
+    suspend fun dirty(): List<RecipeIngredient>
 
     @Upsert
     suspend fun upsert(items: List<RecipeIngredient>)

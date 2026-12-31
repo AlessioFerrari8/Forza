@@ -1,8 +1,8 @@
 package com.alessio.forza.data.net
 
-import okhttp3.Call
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import retrofit2.Call
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.http.Body
@@ -12,6 +12,7 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 import java.util.concurrent.TimeUnit
+
 
 // The backend routes. The base URL already ends with /v1/
 interface ForzaApi {
@@ -36,6 +37,9 @@ interface ForzaApi {
 
     @HTTP(method = "DELETE", path = "account", hasBody = true)
     suspend fun deleteAccount(@Body body: PasswordConfirm)
+
+    @POST("sync")
+    suspend fun sync(@Body body: SyncRequest): SyncResponse
 
     @GET("foods/barcode/{ean}")
     suspend fun barcode(@Path("ean") ean: String): FoodOut

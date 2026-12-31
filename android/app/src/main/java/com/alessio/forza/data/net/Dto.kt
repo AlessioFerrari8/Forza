@@ -4,6 +4,8 @@ import com.alessio.forza.data.db.Per100g
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 
 // 1 JSON setup for the whole network: unknown keys are ignored, so a newer server doesn't break an old app
 val ForzaJson = Json {
@@ -55,3 +57,24 @@ data class TokenPair(
 ) {
     fun toSession() = Session(accessToken, refreshToken, user.id, user.email)
 }
+
+// Same names as backend/app/schemas/sync.py
+@Serializable
+data class SyncRequest(val cursor: Long, val changes: Map<String, JsonArray>)
+
+@Serializable
+data class SyncConflict(
+    val table: String,
+    val id: String,
+    val reason: String,
+    @SerialName("server_record") val serverRecord: JsonObject? = null,
+)
+
+@Serializable
+data class SyncResponse(
+    val cursor: Long,
+    @SerialName("has_more") val hasMore: Boolean,
+    @SerialName("server_time") val serverTime: Long,
+    val changes: Map<String, JsonArray> = emptyMap(),
+    val conflicts: List<SyncConflict> = emptyList(),
+)
