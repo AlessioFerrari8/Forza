@@ -8,6 +8,8 @@ import com.alessio.forza.data.net.Network
 import androidx.core.content.edit
 import com.alessio.forza.data.db.ForzaDatabase
 import com.alessio.forza.data.health.HealthConnectSteps
+import com.alessio.forza.data.net.EncryptedTokenStore
+import com.alessio.forza.data.net.TokenStore
 import com.alessio.forza.data.repo.BodyRepository
 import com.alessio.forza.data.repo.ExerciseRepository
 import com.alessio.forza.data.repo.FoodItem
@@ -58,7 +60,9 @@ class AppContainer(private val app: Application) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val db: ForzaDatabase = ForzaDatabase.create(app)
     val prefs = LocalPrefs(app)
-    val api: ForzaApi = Network.create(BuildConfig.API_BASE_URL)
+    val tokens: TokenStore = EncryptedTokenStore(app)
+    val api: ForzaApi = Network.create(BuildConfig.API_BASE_URL, tokens)
+
 
     // No-op for now: with sync every change will request a sync
     private val onChange: () -> Unit = {}
