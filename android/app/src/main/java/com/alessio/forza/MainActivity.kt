@@ -38,6 +38,8 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         AppForeground.isForeground = true
+        // What the other phones changed while this one was closed
+        (application as ForzaApp).container.requestSync()
     }
 
     override fun onStop() {

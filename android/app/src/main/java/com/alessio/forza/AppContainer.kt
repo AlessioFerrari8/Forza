@@ -18,6 +18,8 @@ import com.alessio.forza.data.repo.RecipeRepository
 import com.alessio.forza.data.repo.ProfileRepository
 import com.alessio.forza.data.repo.StepsRepository
 import com.alessio.forza.data.repo.WorkoutRepository
+import com.alessio.forza.data.sync.SyncEngine
+import com.alessio.forza.data.sync.SyncWorker
 import com.alessio.forza.domain.Ids
 import com.alessio.forza.platform.RestTimer
 import kotlinx.coroutines.CoroutineScope
@@ -63,9 +65,10 @@ class AppContainer(private val app: Application) {
     val tokens: TokenStore = EncryptedTokenStore(app)
     val api: ForzaApi = Network.create(BuildConfig.API_BASE_URL, tokens)
 
+    val sync = SyncEngine(db, api)
 
-    // No-op for now: with sync every change will request a sync
-    private val onChange: () -> Unit = {}
+    // Called by the repositories at every change
+    private val onChange: () -> Unit = { requestSync(delayS = 5) }
 
     val exercises = ExerciseRepository(db, { app.assets.open("exercises-seed.json").bufferedReader().use { it.readText() } }, onChange)
     val workouts = WorkoutRepository(db, exercises, onChange)
@@ -76,6 +79,10 @@ class AppContainer(private val app: Application) {
     val healthConnect = HealthConnectSteps(app)
     // Food picked in the search, waiting for a portion: passed between screens without serializing it in the route
     val selectedFood = MutableStateFlow<FoodItem?>(null)
+
+    fun requestSync(delayS: Long = 0) {
+        if (tokens.session.value != null) SyncWorker.enqueue(app, delayS)
+    }
 
     // Owner of the data: the local id for now; with accounts it becomes the user
     fun ownerId(): String = prefs.localId
