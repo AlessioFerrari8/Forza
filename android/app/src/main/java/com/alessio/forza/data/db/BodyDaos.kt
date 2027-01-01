@@ -77,6 +77,9 @@ interface StepsDayDao {
     @Query("SELECT * FROM steps_day WHERE dirty = 1")
     suspend fun dirty(): List<StepsDay>
 
+    @Query("DELETE FROM steps_day WHERE id = :id")
+    suspend fun delete(id: String)
+
     @Upsert
     suspend fun upsert(items: List<StepsDay>)
 }
@@ -91,6 +94,9 @@ interface ProfileDao {
 
     @Query("SELECT * FROM profile WHERE dirty = 1")
     suspend fun dirty(): List<Profile>
+
+    @Query("DELETE FROM profile WHERE id = :id")
+    suspend fun delete(id: String)
 
     @Upsert
     suspend fun upsert(items: List<Profile>)

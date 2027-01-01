@@ -28,6 +28,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
+data class LocalAccount(val id: String, val email: String)
 
 // Local-only preferences (not synced)
 class LocalPrefs(context: Context) {
@@ -35,6 +36,21 @@ class LocalPrefs(context: Context) {
 
     // Id of the local data until an account signs in. Created once
     val localId: String = p.getString(K_LOCAL_ID, null) ?: Ids.random().also { id -> p.edit { putString(K_LOCAL_ID, id) } }
+
+    // The account the data on this phone belongs to. It stays when the session expires
+    private val _account = MutableStateFlow(p.getString(K_ACCOUNT_ID, null)?.let {
+        LocalAccount(it, p.getString(K_ACCOUNT_EMAIL, null).orEmpty())
+    })
+    val account: StateFlow<LocalAccount?> = _account
+
+    fun setAccount(a: LocalAccount?) {
+        // commit: after this line the data in the db has changed owner
+        p.edit(commit = true) {
+            putString(K_ACCOUNT_ID, a?.id)
+            putString(K_ACCOUNT_EMAIL, a?.email)
+        }
+        _account.value = a
+    }
 
     // Weights are stored in kg; this only decides what the screens show and what the fields accept
     private val _useLb = MutableStateFlow(p.getBoolean(K_USE_LB, false))
@@ -51,6 +67,8 @@ class LocalPrefs(context: Context) {
         set(v) = p.edit { putBoolean(K_HC, v) }
 
     private companion object {
+        const val K_ACCOUNT_ID = "account_id"
+        const val K_ACCOUNT_EMAIL = "account_email"
         const val K_HC = "health_connect"
         const val K_LOCAL_ID = "local_id"
         const val K_USE_LB = "use_lb"
@@ -84,9 +102,10 @@ class AppContainer(private val app: Application) {
         if (tokens.session.value != null) SyncWorker.enqueue(app, delayS)
     }
 
-    // Owner of the data: the local id for now; with accounts it becomes the user
-    fun ownerId(): String = prefs.localId
+    // Owner of the data: the account, or the local id if there isn't one
+    fun ownerId(): String = prefs.account.value?.id ?: prefs.localId
 
     val profiles = ProfileRepository(db, onChange)
+    val accounts = AccountRepository(db, api, tokens, prefs, sync, ::requestSync)
     val restTimer = RestTimer(app, appScope)
 }
