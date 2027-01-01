@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="it">
+    <string name="account_enter">Log in or sign up</string>
+    <string name="account_none">Now your data is only on this phone</string>
+    <string name="account_title">Account</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_expired_intro">Your session has ended. Log in again to go on saving online: the data on this phone is still here.</string>
+    <string name="auth_intro">With an account your data is also saved on the server, and you find it on your other phones. What you already logged here comes with you.</string>
+    <string name="auth_login">Log in</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_register">Sign up</string>
+    <string name="err_email_taken">There is already an account with this email. Log in instead.</string>
+    <string name="err_invalid">The server refused these values. Check what you typed.</string>
+    <string name="err_network">Can\'t reach the server. Check the connection and try again.</string>
+    <string name="err_other_account">The data on this phone belongs to another account. Log out from the settings first.</string>
+    <string name="err_server">The server has a problem. Try again later.</string>
+    <string name="err_signed_out">Your session has ended. Log in again.</string>
+    <string name="err_too_many">Too many attempts. Wait a minute.</string>
+    <string name="err_unsent">Some changes haven\'t reached the server yet.</string>
+    <string name="err_wrong_login">Wrong email or password.</string>
+    <string name="err_wrong_password">Wrong password.</string>
+    <string name="password_hint">At least %1$d characters</string>
+</resources>

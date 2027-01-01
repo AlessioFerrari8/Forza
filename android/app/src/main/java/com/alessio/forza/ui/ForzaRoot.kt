@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -66,6 +67,7 @@ object Routes {
     const val STEPS = "steps"
     const val GOALS = "goals"
     const val SETTINGS = "settings"
+    const val AUTH = "auth"
     const val RECIPES = "recipes"
 
     // In place of the date in the food routes: the food goes to a recipe (its id is in the meal), not the diary
@@ -101,7 +103,9 @@ fun ForzaRoot(container: AppContainer) {
     ForzaTheme(dark = true) {
         val lb by container.prefs.useLb.collectAsStateWithLifecycle()
         CompositionLocalProvider(LocalContainer provides container, LocalUseLb provides lb) {
-            MainNav()
+            // Another owner = other data: start again with new screens, or the open ones keep showing old data
+            val account by container.prefs.account.collectAsStateWithLifecycle()
+            key(account?.id) { MainNav() }
         }
     }
 }
@@ -165,6 +169,7 @@ private fun MainNav() {
             composable(Routes.STEPS) { StepsScreen(nav) }
             composable(Routes.GOALS) { GoalsScreen(nav) }
             composable(Routes.SETTINGS) { SettingsScreen(nav) }
+            composable(Routes.AUTH) { AuthScreen(nav) }
             composable(Routes.NEW_EXERCISE) { NewExerciseScreen(nav) }
             composable("library/{mode}/{target}", listOf(navArgument("mode") { type = NavType.StringType },
                 navArgument("target") { type = NavType.StringType })) { e ->

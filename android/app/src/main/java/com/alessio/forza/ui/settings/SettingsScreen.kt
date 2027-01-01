@@ -19,6 +19,7 @@ import com.alessio.forza.R
 import com.alessio.forza.ui.LocalContainer
 import com.alessio.forza.ui.LocalUseLb
 import com.alessio.forza.ui.Routes
+import com.alessio.forza.ui.account.AccountSection
 import com.alessio.forza.ui.components.Chip
 import com.alessio.forza.ui.components.ForzaTopBar
 import com.alessio.forza.ui.components.ListGroup
@@ -34,7 +35,10 @@ fun SettingsScreen(nav: NavHostController) {
     Column(Modifier.fillMaxSize()) {
         ForzaTopBar(stringResource(R.string.settings_title), onBack = { nav.popBackStack() })
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            SectionLabel(stringResource(R.string.settings_units), Modifier.padding(top = 4.dp))
+            SectionLabel(stringResource(R.string.account_title), Modifier.padding(top = 4.dp))
+            AccountSection(nav)
+
+            SectionLabel(stringResource(R.string.settings_units))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Chip(stringResource(R.string.unit_kg), !lb, { prefs.setUseLb(false) })
                 Chip(stringResource(R.string.unit_lb), lb, { prefs.setUseLb(true) })
