@@ -92,4 +92,4 @@ def run_sync(db: Session, user: User, req: SyncRequest, page_size: int) -> SyncR
             changes.setdefault(row.table_name, []).append(to_dict(row))
     db.commit()
     return SyncResponse(cursor = rows[-1].server_seq if rows else cursor, has_more = has_more,
-                        server_time = now_ms(), conflicts = conflicts)
+                        server_time = now_ms(), changes = changes, conflicts = conflicts)

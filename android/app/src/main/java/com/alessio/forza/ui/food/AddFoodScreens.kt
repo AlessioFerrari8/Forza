@@ -97,7 +97,7 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
     val recent by vm.recent.collectAsStateWithLifecycle()
     val favorites by vm.favorites.collectAsStateWithLifecycle()
     val customs by vm.customs.collectAsStateWithLifecycle()
-    val recipes by vm.recent.collectAsStateWithLifecycle()
+    val recipes by vm.recipes.collectAsStateWithLifecycle()
     val search by vm.search.collectAsStateWithLifecycle()
     val recipeMode = date == Routes.RECIPE_MODE
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -148,7 +148,7 @@ fun AddFoodScreen(nav: NavHostController, date: String, meal: String) {
                 if (!recipeMode) Chip(stringResource(R.string.recipes_title), tab == 3, { tab = 3 })
             }
             Spacer(Modifier.height(8.dp))
-            val all = when (tab) { 0 -> recent; 1 -> favorites; 2 -> customs; else -> customs }
+            val all = when (tab) { 0 -> recent; 1 -> favorites; 2 -> customs; else -> recipes }
             // no recipes inside recipes
             val list = if (recipeMode) all?.filter { it.fonte != FoodRepository.FONTE_RECIPE } else all
             when {

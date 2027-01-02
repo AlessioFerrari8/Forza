@@ -8,8 +8,8 @@ On the server, from backend/:  .venv/bin/python -m app.reset_password someone@ex
 import secrets
 import sys
 
-from pytest import Session
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.db import make_engine, make_session_factory

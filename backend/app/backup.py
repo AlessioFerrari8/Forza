@@ -1,15 +1,14 @@
 """ Copies the db while the server is running, and keeps the last ones """
 
-from contextlib import closing
-from datetime import datetime
-from pathlib import Path
 import sqlite3
 import sys
+from contextlib import closing
+from datetime import UTC, datetime
+from pathlib import Path
 
 from sqlalchemy import make_url
 
 from app.config import Settings
-
 
 KEEP = 14
 
@@ -34,7 +33,7 @@ def backup(source: Path, folder: Path, now: datetime) -> Path:
 
 def main() -> int:
     if len(sys.argv) != 2:
-        print("usage: python -m app.backend <folder>", file = sys.stderr)
+        print("usage: python -m app.backup <folder>", file = sys.stderr)
         return 2
     source = make_url(Settings().database_url).database
     print(backup(Path(source or ""), Path(sys.argv[1]), datetime.now(UTC)))

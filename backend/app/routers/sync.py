@@ -14,6 +14,6 @@ def sync(body: SyncRequest, request: Request, user: CurrentUser, db: DB) -> Sync
     # Saves the changes of the phone and answers with the ones it has not seen yet
     # Sending the same request twice is safe: the second time changes nothing
     settings = request.app.state.settings
-    if sum(len(records) for records in body.changes.value()) > settings.sync_max_push:
+    if sum(len(records) for records in body.changes.values()) > settings.sync_max_push:
         raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, detail = "Troppi record in una richiesta")
     return run_sync(db, user, body, settings.sync_page_size)
