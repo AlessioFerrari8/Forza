@@ -28,6 +28,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.alessio.forza.AppContainer
 import com.alessio.forza.R
+import com.alessio.forza.ui.account.AuthScreen
 import com.alessio.forza.ui.body.BodyScreen
 import com.alessio.forza.ui.body.MeasurementScreen
 import com.alessio.forza.ui.body.StepsScreen

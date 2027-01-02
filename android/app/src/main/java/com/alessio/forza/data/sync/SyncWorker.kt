@@ -8,7 +8,6 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.alessio.forza.ForzaApp
-import com.google.android.datatransport.cct.internal.NetworkConnectionInfo
 import retrofit2.HttpException
 import java.io.IOException
 import java.util.concurrent.TimeUnit
