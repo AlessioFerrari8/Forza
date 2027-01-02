@@ -25,8 +25,8 @@ android {
         applicationId = "com.alessio.forza"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.5"
+        versionCode = 6
+        versionName = "0.6"
         ksp { arg("room.schemaLocation", "$projectDir/schemas") }
         buildConfigField("String", "API_BASE_URL", "\"$apiUrl\"")
     }
